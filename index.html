@@ -14,7 +14,7 @@ window.addEventListener('error',function(e){show((e.message||'error')+(e.filenam
 window.addEventListener('unhandledrejection',function(e){show('promise: '+(e.reason&&e.reason.message||e.reason))});
 window.addEventListener('load',function(){setTimeout(function(){if(typeof THREE=='undefined')show('โหลด three.js ไม่ได้ (อินเทอร์เน็ต/ถูกบล็อก)');else if(typeof s=='undefined'||typeof Menu=='undefined')show('สคริปต์เกมโหลดไม่ครบ')},3000)})})();
 </script>
-<script src="fonts.js"></script>
+<script src="fonts.js"></script><script src="signpaths.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="settings.js"></script>
 <script src="catalog.js"></script><script src="parts2.js"></script>
