@@ -216,7 +216,7 @@ function shopDecor(){if(typeof Shop=='undefined'||!Shop.scene||Shop.scene.userDa
  for(let i=0;i<10;i++){const cx=-27+i*6;
   [-2.3,2.3].forEach((dx,k)=>{const g=new THREE.Group();g.position.set(cx+dx,.12,-17.7);S.add(g);const p=new THREE.Mesh(new THREE.CylinderGeometry(.22,.17,.34,12),mt(UC[(i+k)%5],{roughness:.6}));p.position.y=.17;g.add(p);
    for(let b=0;b<4;b++){const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.17,1),b%2?leaf:mt(bloom[(b+i)%4],{roughness:.6}));l.position.set((b%2?.07:-.07),.42+b*.09,(b>1?.05:-.05));g.add(l)}});
-  if(i%3==1){const g=new THREE.Group();g.position.set(({1:-12,4:0,7:6})[i],.12,-16.5);   /* kept clear of the tree at x -19 and of the utility poles at x ±16.5 (the umbrella used to cut through them) */S.add(g);const col=UC[i%5];
+  if(i%3==1){const g=new THREE.Group();g.position.set(({1:-10.6,4:1.4,7:7.4})[i],.12,-16.5);   /* beside a shop door, clear of every lamp, pole, traffic light and tree (an umbrella is .95 wide) */S.add(g);const col=UC[i%5];
    const t=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.05,18),mt(0xf5efe6));t.position.y=.72;g.add(t);const l=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.72,8),mt(0x555555));l.position.y=.36;g.add(l);
    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.9,8),mt(0xdddddd));pole.position.set(0,.95,0);g.add(pole);
    const um=new THREE.Mesh(new THREE.ConeGeometry(.95,.4,16),mt(col,{side:THREE.DoubleSide,roughness:.7}));um.position.y=1.95;g.add(um);

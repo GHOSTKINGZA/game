@@ -987,7 +987,7 @@ const SL=[];
   const cone=new THREE.Mesh(new THREE.ConeGeometry(2.4,5.1,24,1,true),new THREE.MeshBasicMaterial({color:0xffd59a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));cone.position.set(0,2.6,dir*1.4);g.add(cone);
   const pool=new THREE.Mesh(new THREE.PlaneGeometry(6.5,6.5),new THREE.MeshBasicMaterial({map:poolTex,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));pool.rotation.x=-Math.PI/2;pool.position.set(0,.03,dir*1.4);g.add(pool);
   g.position.set(x,0,z);scene.add(g);SL.push({bulb,cone,pool})};
- distC(()=>{[-44.7,-32.8,-24.3,-12.2,12.2,24.3,32.8,44.7].forEach(x=>{lamp(x,-7.95,-1);SOB.push([x,-7.95,.14])});[-38.4,-24,-12,0,18,30.1,44.4].forEach(x=>{lamp(x,-16.1,1);SOB.push([x,-16.1,.14])})})}
+ distC(()=>{[-46.8,-32.8,-24.3,-12.2,12.2,24.3,32.8,46.8].forEach(x=>{lamp(x,-7.95,-1);SOB.push([x,-7.95,.14])});[-38.4,-25.3,-12,6,18,30.1,46.8].forEach(x=>{lamp(x,-16.1,1);SOB.push([x,-16.1,.14])})})}
 let slOn=-1;function streetLamps(n){const on=n>.4?1:0,k=Math.max(0,(n-.3)/.7);SL.forEach(l=>{l.pool.material.opacity=on*.75*k;l.cone.material.opacity=on*.06*k;l.cone.visible=l.pool.visible=on&&k>0});if(on!==slOn){slOn=on;SL.forEach(l=>l.bulb.material.color.setHex(on?0xfff1cf:0x555555));SOI_TUBES.forEach(t=>t.material===soiGlowRef[0]?t.visible=!!on:t.material.color.setHex(on?0xe8fbff:0x666666))}}
 
 /* ---------- ประตูหลังร้าน (ผนังซ้าย) เชื่อมไปห้องช่าง ---------- */
