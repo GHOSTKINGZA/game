@@ -11,7 +11,7 @@ const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim
 function label(it){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
  const st=it.next?css('--coin'):it.sel?css('--ac'):'#3b3466';
  x.fillStyle=it.dn||it.lock?'#2a2540':'#f6f1dc';x.fillRect(0,0,256,256);x.lineWidth=12;x.strokeStyle=st;x.strokeRect(6,6,244,244);
- x.textAlign='center';x.textBaseline='middle';x.font='96px sans-serif';x.globalAlpha=it.lock?.4:1;x.fillText(it.icon,128,92);
+ x.textAlign='center';x.textBaseline='middle';x.font='96px "Sign Mitr",sans-serif';x.globalAlpha=it.lock?.4:1;x.fillText(it.icon,128,92);
  x.fillStyle=it.dn||it.lock?'#cfc8ec':'#1d1a33';x.font='26px '+FONT;const name=it.name.length>16?it.name.slice(0,15)+'…':it.name;x.fillText(name,128,170);
  x.fillStyle=it.dn?'#7cff6b':'#9a6a00';x.font='28px '+FONT;x.fillText(it.dn?'✓':it.price,128,214);
  const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}

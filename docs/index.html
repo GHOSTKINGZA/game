@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PC Build 3D ทดสอบ</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Press+Start+2P&family=Sarabun:wght@400;600;700&display=swap">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/@fontsource/unifont@5.3.1/files/unifont-latin-400-normal.woff2">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="ui4.css"><link rel="stylesheet" href="ui6.css"></head><body><div class="app"><div id="hd"></div><div class="box" id="side"></div>
+<div class="main"><div class="stage"><canvas id="cv"></canvas><div id="bubbles"></div><div id="idle"></div><div id="hint"></div><div id="timer"></div><div id="fps"></div><div id="flash"></div></div><div id="cams"></div><div id="tray"></div></div></div>
+<div id="dock"></div><div id="mon"></div><div id="cz"></div><div id="toast"></div><div id="tip"></div><div id="menu"></div>
+<script>
+/* แสดงข้อผิดพลาดบนจอ เพื่อให้ถ่ายภาพหน้าจอส่งมาแก้ได้ */
+(function(){var shown=0;function show(m){try{if(shown++>4)return;var b=document.getElementById('errbox');if(!b){b=document.createElement('div');b.id='errbox';b.style.cssText='position:fixed;left:8px;bottom:8px;max-width:70vw;z-index:99;background:#7f1d1d;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;opacity:.95';b.onclick=function(){b.remove()};document.body.appendChild(b)}b.textContent+=(b.textContent?'\n':'')+'⚠ '+String(m).slice(0,300)}catch(e){}}
+window.addEventListener('error',function(e){show((e.message||'error')+(e.filename?' @'+e.filename.split('/').pop()+':'+e.lineno:''))});
+window.addEventListener('unhandledrejection',function(e){show('promise: '+(e.reason&&e.reason.message||e.reason))});
+window.addEventListener('load',function(){setTimeout(function(){if(typeof THREE=='undefined')show('โหลด three.js ไม่ได้ (อินเทอร์เน็ต/ถูกบล็อก)');else if(typeof s=='undefined'||typeof Menu=='undefined')show('สคริปต์เกมโหลดไม่ครบ')},3000)})})();
+</script>
+<script src="fonts.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="settings.js"></script>
+<script src="catalog.js"></script><script src="parts2.js"></script>
+<script src="game.js"></script>
+<script src="world.js"></script>
+<script src="npcparts.js"></script>
+<script src="npcmaps.js"></script>
+<script src="props3d.js"></script>
+<script src="realism.js"></script>
+<script src="arcade.js"></script>
+<script src="arcade2.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
+<script src="hero_model.js"></script>
+<script src="hero.js"></script>
+<script src="nav.js"></script><script src="shop.js"></script>
+<script src="music.js"></script>
+<script src="screen.js"></script>
+<script src="bench.js"></script>
+<script src="deco.js"></script>
+<script src="guide.js"></script>
+<script src="menu.js"></script>
+<script src="online.js"></script>
+<script src="ui4.js"></script>
+<script src="shelf.js"></script>
+<script src="main.js"></script><script src="meta.js"></script><script src="life.js"></script><script src="fx.js"></script><script src="prodpics.js"></script><script src="town.js"></script><script src="critters.js"></script><script src="survival.js"></script><script src="hotbar.js"></script><script src="pets.js"></script><script src="bustle.js"></script>
+<script src="io.js"></script>
+<script src="pad.js"></script><script src="soi.js"></script>
+<script src="ui5.js"></script>
+<script src="kid.js"></script>
+<script src="envlight.js"></script><script src="perf.js"></script></body></html>
+
+</body></html>

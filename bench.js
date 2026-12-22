@@ -31,7 +31,7 @@ const pcbC=canvas(520,620),pcbTex=new THREE.CanvasTexture(pcbC);pcbTex.anisotrop
  x.fillStyle='rgba(0,0,0,.22)';for(let r=0;r<10;r++)for(let i=0;i<5;i++){x.beginPath();x.arc(40+i*14+(r%2)*7,40+r*14,4,0,7);x.fill()}
  x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=3;[[455,190,40,60],[455,20,40,40],[455,240,40,50],[455,420,40,70]].forEach(([a,b,w,h])=>{rr(x,a,b,w,h,12);x.stroke()});
  x.fillStyle='rgba(0,0,0,.12)';for(let i=0;i<14;i++)x.fillRect(560+((i%2)*18),60+i*30,12,22);
- x.fillStyle='rgba(255,255,255,.5)';x.font='bold 18px system-ui';x.fillText('CABLE MANAGEMENT',30,530);
+ x.fillStyle='rgba(255,255,255,.5)';x.font='bold 18px "Sign Mitr",system-ui';x.fillText('CABLE MANAGEMENT',30,530);
  const t=new THREE.CanvasTexture(c);st0.children[0].material.map=t;st0.children[0].material.needsUpdate=true}
 cpuS.visible=false;psuS.visible=false;gpuS.visible=false;
 const nm=x=>Array.isArray(x.nm)?x.nm[1]:x.nm;
