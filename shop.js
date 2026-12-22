@@ -11,7 +11,7 @@ if(s.day==null)s.day=1;if(s.clock==null)s.clock=OPEN;if(s.open==null)s.open=true
 const hemi=scene.children.find(o=>o.isHemisphereLight);
 const SKY={day:new THREE.Color(0xa8d4f5),dusk:new THREE.Color(0xf29a6b),night:new THREE.Color(0x0c1530)},skyC=new THREE.Color();
 const inLights=[[-2.6,3.4,-1.2],[2.6,3.4,.8],[0,3.4,3.2],[0,3.3,-3.6]].map(([x,y,z])=>{const l=new THREE.PointLight(0xffe2b0,0,16,1.4);l.position.set(x,y,z);scene.add(l);const b=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),new THREE.MeshBasicMaterial({color:0x666655}));b.position.set(x,y,z);b.visible=false;scene.add(b);return{l,b}});
-const lamps=[-9,-3.2,3.2,9].map(x=>{const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,3.4,8),mt(0x2b2f36));pole.position.set(x,1.7,-8.1);scene.add(pole);
+const lamps=[-6.2,-3.2,3.2,6.2].map(x=>{const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,3.4,8),mt(0x2b2f36));pole.position.set(x,1.7,-8.1);scene.add(pole);
  const pm=mt(0x2b2f36),arm=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,.62),pm);arm.position.set(x,3.37,-7.82);scene.add(arm);   /* arm -> cap -> globe, all touching (the globe used to float off the arm) */
  const cap=new THREE.Mesh(new THREE.SphereGeometry(.13,14,6,0,Math.PI*2,0,Math.PI/2),pm);cap.position.set(x,3.3,-7.54);scene.add(cap);
  const rod=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.08,6),pm);rod.position.set(x,3.36,-7.54);scene.add(rod);
@@ -64,7 +64,7 @@ plane(0,0,-16.2,150,2.4,mt(0xaeb0b6),0,-Math.PI/2);
 const facade=(base,win,label,lc)=>tex(256,320,(c,w,h)=>{c.fillStyle=base;c.fillRect(0,0,w,h);for(let r=0;r<4;r++)for(let i=0;i<4;i++){c.fillStyle=(r*3+i*5)%7<2?'#ffe9a8':win;c.fillRect(18+i*59,18+r*55,42,36)}c.fillStyle=lc;c.fillRect(0,240,w,34);c.fillStyle='#fff';c.font=`bold 24px ${World.FT}`;c.textAlign='center';c.fillText(label,w/2,265);c.fillStyle='#2b3440';c.fillRect(20,280,90,40);c.fillRect(146,280,90,40)});
 /* ================= สภาพแวดล้อมรอบร้าน: ตึกแถว ท้องฟ้า เมฆ ต้นไม้ เสาไฟ ป้ายโฆษณา โปรโมชั่น สัตว์ ================= */
 const RR=(a,b)=>a+Math.random()*(b-a),PICK=a=>a[(Math.random()*a.length)|0];
-const SOB=[[-9,-8.1,.1],[-3.2,-8.1,.1],[3.2,-8.1,.1],[9,-8.1,.1]],ALLEYS=[],SOI_TUBES=[],soiGlowRef=[],DIST=[],distC=fn=>{const n=scene.children.length,r=fn();DIST.push(...scene.children.slice(n));return r};   /* trees/lamps hidden when far from the camera */
+const SOB=[[-6.2,-8.1,.1],[-3.2,-8.1,.1],[3.2,-8.1,.1],[6.2,-8.1,.1]],ALLEYS=[],SOI_TUBES=[],soiGlowRef=[],DIST=[],distC=fn=>{const n=scene.children.length,r=fn();DIST.push(...scene.children.slice(n));return r};   /* trees/lamps hidden when far from the camera */
 const OCC=[];function occ(fn){const n=scene.children.length,r=fn(),mats=new Set(),meshes=[];scene.children.slice(n).forEach(o=>o.traverse(m=>{if(m.isMesh){meshes.push(m);(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>x&&mats.add(x))}}));const e={meshes,mats:[...mats].map(m=>({m,o:m.opacity,t:!!m.transparent})),f:1,want:1};meshes.forEach(m=>m.userData.occ=e);OCC.push(e);return r}
 /* --- ตึกแถว --- */
 function houseTex(o){const W=256,H=24+96*o.floors,wins=[];let gy0=0;
@@ -226,11 +226,12 @@ function house(x,z,w,d,floors,face,o){const h=floors*3.1+.5,side=mt(0x8d867d,{ro
    const bt=tex(128,128,(c,W,H)=>{c.fillStyle=o.shopCol;c.fillRect(0,0,W,H);c.fillStyle='#fff';c.fillRect(6,6,W-12,H-12);c.fillStyle=o.shopCol;c.fillRect(10,10,W-20,H-20);c.textAlign='center';c.textBaseline='middle';c.font=`54px ${World.FT}`;c.fillText(ad[0],W/2,H/2-12);
     c.fillStyle='#fff';const n=o.shop.replace(/^ร้าน/,'');let s=24;do{c.font=letter(o.shop)(s);s-=2}while(c.measureText(n).width>W-24&&s>10);c.fillText(n,W/2,H-28)}),sm=new THREE.MeshBasicMaterial({map:bt});
    [1,-1].forEach(sd=>{const pl=new THREE.Mesh(new THREE.PlaneGeometry(.66,.66),sm);pl.rotation.y=sd*Math.PI/2;add(pl,bx0+sd*.028,4.15,fz+face*.6)});box(bx0,4.15,fz+face*.6,.05,.72,.72,bm,scene,false)}}
- for(let f=1;f<floors;f++)if(Math.random()<.55)box(x+RR(-w/3,w/3),f*3.1+.55,fz+face*.17,.72,.46,.32,0xdfe3e8,scene,false);
+ for(let f=o.noInt?2:1;f<floors;f++)if(Math.random()<.55)   /* noInt = arcade: its neon sign hangs where a first-floor unit would be */
+  box(x+RR(-w/3,w/3),f*3.1+.55,fz+face*.17,.72,.46,.32,0xdfe3e8,scene,false);
  if(Math.random()<.6){const tk=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.9,14),mt(PICK([0x3b82c4,0x9aa0a8,0xd4d8dc])));tk.position.set(x+RR(-w/3,w/3),h+.45,z);scene.add(tk)}
  {const px=x+(Math.random()<.5?-1:1)*(w/2-.1),fo=face;   /* รางน้ำฝน + ท่อน้ำทิ้ง + ตะแกรงท่อระบาย + มิเตอร์ไฟ */
   box(x,h-.08,fz+fo*.16,w,.12,.18,PIPE,scene,false);box(px,h/2,fz+fo*.1,.1,h,.1,PIPE,scene,false);box(px,.09,fz+fo*.2,.1,.1,.24,PIPE,scene,false);
-  box(px,.012,fz+fo*.5,.34,.02,.34,GRATE,scene,false);box(x-(px-x)*.55,2.25,fz+fo*.07,.22,.3,.1,METER,scene,false)}
+  box(px,.012,fz+fo*.5,.34,.02,.34,GRATE,scene,false);box(px-Math.sign(px-x)*.17,1.5,fz+fo*.07,.2,.3,.1,METER,scene,false)}
  return h}
 let hi=0;const nextH=()=>{const h=HOUSES[(hi++)%HOUSES.length];return{base:h[0],trim:h[1],shop:h[2],shopCol:h[3]}};
 const sideH={};
@@ -360,7 +361,7 @@ function pole(x,z){const g=new THREE.Group();const p=new THREE.Mesh(new THREE.Cy
  [7.9,7.2].forEach(y=>box(0,y,0,.12,.12,1.7,conc,g));[-.75,-.25,.25,.75].forEach(dz=>box(0,8.0,dz,.07,.14,.07,0xe8e8e8,g,false));
  add(g,x,0,z);return g}
 function wire(a,b,sag){const m=a.clone().lerp(b,.5);m.y-=sag;const cv=new THREE.QuadraticBezierCurve3(a,m,b);const t=new THREE.Mesh(new THREE.TubeGeometry(cv,24,.018,4,false),wireM);scene.add(t)}
-const PX=[-38.7,-24.3,-16.5,16.5,24.3,38.7],PF=[-45,-34,-22,-6,10,26,38,46],near=-8.35,far=-15.6;
+const PX=[-38.7,-30.1,-18.2,18.2,30.1,38.7],PF=[-44.4,-32.4,-18,-6,12,24,38.4,46],near=-8.35,far=-15.6;
 distC(()=>{PX.forEach(x=>{pole(x,near);SOB.push([x,near,.2])});PF.forEach(x=>{pole(x,far);SOB.push([x,far,.2])})});
 {const top=(x,z,dz,y=8.0)=>new THREE.Vector3(x,y,z+dz);
  for(let i=0;i<PX.length-1;i++)[-.75,-.25,.25,.75].forEach((dz,k)=>wire(top(PX[i],near,dz),top(PX[i+1],near,dz),.35+k*.12+(PX[i+1]-PX[i])*.02));
@@ -369,10 +370,10 @@ distC(()=>{PX.forEach(x=>{pole(x,near);SOB.push([x,near,.2])});PF.forEach(x=>{po
  const drop=(H,poles,pz,dz,fz)=>Object.keys(H).forEach(k=>{const x=+k,px=poles.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a);if(Math.abs(px-x)>13)return;
   wire(top(px,pz,dz,7.2),new THREE.Vector3(x+RR(-1.2,1.2),Math.min(H[k]-.7,6.4),fz),.5+Math.abs(px-x)*.04)});
  drop(sideH,PX,near,.75,-5.02);drop(oppH,PF,far,-.5,-17.97);
- wire(top(-16.5,near,.75,7.2),top(-6,far,-.75,7.2),.6);wire(top(16.5,near,.75,7.2),top(10,far,-.75,7.2),.6);
+ wire(top(-18.2,near,.75,7.2),top(-6,far,-.75,7.2),.6);wire(top(18.2,near,.75,7.2),top(12,far,-.75,7.2),.6);
  /* สายพันกันเป็นขด + หม้อแปลง */
- for(let k=0;k<6;k++)wire(top(-16.5,near,RR(-.6,.6),RR(6.6,7.4)),top(16.5,near,RR(-.6,.6),RR(6.6,7.4)),RR(.8,1.6));
- const tf=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.9,12),mt(0x7d838c,{roughness:.6}));tf.position.set(16.5,6.4,near+.4);scene.add(tf)}
+ for(let k=0;k<6;k++)wire(top(-18.2,near,RR(-.6,.6),RR(6.6,7.4)),top(18.2,near,RR(-.6,.6),RR(6.6,7.4)),RR(.8,1.6));
+ const tf=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.9,12),mt(0x7d838c,{roughness:.6}));tf.position.set(18.2,6.4,near+.4);scene.add(tf)}
 /* --- ป้ายโฆษณา --- */
 function billboard(x,y,z,w,h,ry,draw){const g=new THREE.Group();const panel=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex(512,Math.round(512*h/w),draw)}));panel.position.y=h/2+1.2;g.add(panel);
  box(0,h/2+1.2,-.08,w+.25,h+.25,.12,0x2b2f36,g,false);[-w/3,w/3].forEach(dx=>box(dx,.6,-.2,.14,1.4,.14,0x3a3d45,g,false));box(0,1.15,-.25,w,.06,.5,0x3a3d45,g,false);
@@ -977,7 +978,7 @@ const SL=[];
   const cone=new THREE.Mesh(new THREE.ConeGeometry(2.4,5.1,24,1,true),new THREE.MeshBasicMaterial({color:0xffd59a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));cone.position.set(0,2.6,dir*1.4);g.add(cone);
   const pool=new THREE.Mesh(new THREE.PlaneGeometry(6.5,6.5),new THREE.MeshBasicMaterial({map:poolTex,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));pool.rotation.x=-Math.PI/2;pool.position.set(0,.03,dir*1.4);g.add(pool);
   g.position.set(x,0,z);scene.add(g);SL.push({bulb,cone,pool})};
- distC(()=>{[-42,-31,-21,-12.5,11.5,22,31,42].forEach(x=>{lamp(x,-7.95,-1);SOB.push([x,-7.95,.14])});[-38,-26,-14,2,18,30,40].forEach(x=>{lamp(x,-16.1,1);SOB.push([x,-16.1,.14])})})}
+ distC(()=>{[-44.7,-32.8,-24.3,-12.2,12.2,24.3,32.8,44.7].forEach(x=>{lamp(x,-7.95,-1);SOB.push([x,-7.95,.14])});[-38.4,-24,-12,0,18,30.1,44.4].forEach(x=>{lamp(x,-16.1,1);SOB.push([x,-16.1,.14])})})}
 let slOn=-1;function streetLamps(n){const on=n>.4?1:0,k=Math.max(0,(n-.3)/.7);SL.forEach(l=>{l.pool.material.opacity=on*.75*k;l.cone.material.opacity=on*.06*k;l.cone.visible=l.pool.visible=on&&k>0});if(on!==slOn){slOn=on;SL.forEach(l=>l.bulb.material.color.setHex(on?0xfff1cf:0x555555));SOI_TUBES.forEach(t=>t.material===soiGlowRef[0]?t.visible=!!on:t.material.color.setHex(on?0xe8fbff:0x666666))}}
 
 /* ---------- ประตูหลังร้าน (ผนังซ้าย) เชื่อมไปห้องช่าง ---------- */

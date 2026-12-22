@@ -66,7 +66,7 @@ const mynaM=M(0x1f1d1b),beakM=M(0xf2c12e);
 function myna(){const g=new THREE.Group();const b=mesh(new THREE.SphereGeometry(.06,8,6),mynaM,0,.06,0,g);b.scale.set(1,.95,1.5);mesh(new THREE.SphereGeometry(.04,8,6),mynaM,0,.11,.07,g);
  const bk=mesh(new THREE.ConeGeometry(.012,.04,4),beakM,0,.105,.12,g);bk.rotation.x=Math.PI/2;
  const wings=[-1,1].map(sg=>{const w=new THREE.Group();w.position.set(sg*.05,.07,0);const p=mesh(new THREE.PlaneGeometry(.16,.08),new THREE.MeshStandardMaterial({color:0x1f1d1b,side:THREE.DoubleSide}),sg*.08,0,0,w);p.rotation.x=-Math.PI/2;g.add(w);return w});return{g,wings}}
-const perches=[];[[-38.7,-8.35],[-24.3,-8.35],[-16.5,-8.35],[16.5,-8.35],[24.3,-8.35],[38.7,-8.35],[-22,-15.6],[10,-15.6],[38,-15.6]].forEach(([x,z])=>[-.55,.1,.6].forEach(dz=>{if(Math.random()<.6)perches.push(new THREE.Vector3(x,7.98,z+dz))}));
+const perches=[];[[-38.7,-8.35],[-30.1,-8.35],[-18.2,-8.35],[18.2,-8.35],[30.1,-8.35],[38.7,-8.35],[-18,-15.6],[12,-15.6],[38.4,-15.6]].forEach(([x,z])=>[-.55,.1,.6].forEach(dz=>{if(Math.random()<.6)perches.push(new THREE.Vector3(x,7.98,z+dz))}));
 const birds=perches.map(p=>{const b=myna();b.g.position.copy(p);b.g.rotation.y=R(-.4,.4)+(Math.random()<.5?Math.PI/2:-Math.PI/2);return add(Object.assign(b,{kind:'bird',home:p,st:'sit',t:R(1,4),v:new THREE.Vector3()}))});
 function birdTick(b,dt,T){const g=b.g;
  if(b.st=='sit'){b.t-=dt;if(b.t<0){b.t=R(1,4);g.rotation.y+=R(-.6,.6)}g.children[1].position.y=.11+Math.max(0,Math.sin(T*3+b.home.x))*.01;
