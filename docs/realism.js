@@ -242,7 +242,7 @@ const FX=[];
 /* shop decor is hundreds of small static meshes, each with its own material: merge the plain-coloured ones into 4 vertex-coloured meshes (draw calls) */
 const DECM={},decM=(k,ei,ds,mtl)=>DECM[k]||(DECM[k]=Object.assign(new THREE.MeshStandardMaterial({vertexColors:true,roughness:mtl?.35:.75,metalness:mtl?.6:.05,side:ds?THREE.DoubleSide:THREE.FrontSide}),{onBeforeCompile:s=>{s.fragmentShader=s.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive * vColor;')}}),DECM[k].emissive.setScalar(ei),DECM[k]);   /* mt() glows in its own colour (emissive=color): keep that as emissive*vertex colour */
 function mergeDecor(S,list){S.updateMatrixWorld(true);const buck={};
- list.forEach(r=>r.traverse(o=>{const m=o.material;if(!o.isMesh||!m||Array.isArray(m)||m.type!='MeshStandardMaterial'||m.map||m.transparent||m.emissiveMap||(m.emissiveIntensity>0&&m.emissive.getHex()&&m.emissive.getHex()!=m.color.getHex()))return;
+ list.forEach(r=>r.traverse(o=>{const m=o.material;if(!o.isMesh||o.userData.live||!m||Array.isArray(m)||m.type!='MeshStandardMaterial'||m.map||m.transparent||m.emissiveMap||(m.emissiveIntensity>0&&m.emissive.getHex()&&m.emissive.getHex()!=m.color.getHex()))return;
   const ei=m.emissive.getHex()?+m.emissiveIntensity.toFixed(2):0,k=[ei,m.side===THREE.DoubleSide,m.metalness>.4].join();(buck[k]=buck[k]||[]).push(o)}));
  const out=list.slice();
  for(const k in buck){const P=[],N=[],C=[];buck[k].forEach(o=>{const q=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrixWorld),c=o.material.color,a=q.attributes.position.array,n=q.attributes.normal.array;
@@ -252,6 +252,45 @@ function mergeDecor(S,list){S.updateMatrixWorld(true);const buck={};
  return out}
 /* shop floor, round 2: an organised queue (numbered floor spots + rope barrier), a "PC of the month" showcase, a service board
    and tool pegboard behind the counter, and a hanging banner. Everything sits clear of the door->counter walking lines. */
+/* the showcase build: a glass "fish tank" case you can see right through — lit board, liquid cooling with a temperature screen, upright graphics card, ten-coloured fans, sleeved cables */
+function dreamPC(X,Y,Z){const pc=new THREE.Group();pc.position.set(X,Y,Z);
+ const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5},o)),blk=M(0x181b24,{metalness:.45,roughness:.4}),dk=M(0x0b0d13),alu=M(0xcfd5e2,{metalness:.8,roughness:.25}),slv=[M(0xf4f6ff),M(0x9a86ff),M(0x45d6c8)],rgb=[0,1,2].map(()=>new THREE.MeshBasicMaterial({color:0xffffff}));
+ const put=(g,m,x,y,z,ry=0,rz=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(0,ry,rz);o.castShadow=m===blk;pc.add(o);return o},B=(w,h,d,m,x,y,z)=>put(new THREE.BoxGeometry(w,h,d),m,x,y,z);
+ const w=.5,h=.86,d=.74,L=-w/2,R=w/2,F=-d/2,K=d/2;
+ /* frame: floor, roof, solid left wall and back; glass on the right and the front */
+ B(w,.035,d,blk,0,.0175,0);B(w,.03,d,blk,0,h,0);B(.02,h,d,blk,L,h/2,0);B(w,h,.02,blk,0,h/2,K);[[R,K],[L,F]].forEach(([x,z])=>B(.026,h,.026,blk,x,h/2,z));
+ B(.012,.012,d-.04,rgb[0],R-.012,.045,0);B(w-.04,.012,.012,rgb[0],0,.045,F+.012);B(.012,.012,d-.04,rgb[1],R-.012,h-.024,0);B(w-.04,.012,.012,rgb[1],0,h-.024,F+.012);
+ for(let i=0;i<7;i++)B(.006,.5-i*.05,.012,rgb[i%3],L-.011,h/2,-.24+i*.08);   /* light bars on the solid side */
+ B(.1,.3,.006,alu,-.14,.62,K+.011);for(let i=0;i<5;i++)B(.07,.022,.008,dk,-.14,.52+i*.05,K+.013);
+ /* back wall of the chamber: graphite board with traces */
+ const board=T(256,256,(c,W,H)=>{const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1d2540');g.addColorStop(1,'#101526');c.fillStyle=g;c.fillRect(0,0,W,H);c.strokeStyle='rgba(125,211,252,.5)';c.lineWidth=2;for(let i=0;i<14;i++){const y=14+i*17;c.beginPath();c.moveTo(0,y);c.lineTo(60+i*7,y);c.lineTo(90+i*7,y+26);c.lineTo(W,y+26);c.stroke()}c.fillStyle='#e2b354';for(let i=0;i<40;i++)c.fillRect((i*61)%W,(i*97)%H,5,3);});
+ put(new THREE.PlaneGeometry(.5,.54),new THREE.MeshBasicMaterial({map:board}),L+.045,.53,.06,Math.PI/2);B(.03,.55,.51,dk,L+.026,.53,.06);
+ B(.05,.08,.3,alu,L+.07,.765,.1);B(.05,.2,.06,alu,L+.07,.62,.28);                                     /* power-stage heatsinks */
+ [0,1,2,3].forEach(i=>{B(.075,.2,.016,dk,L+.085,.62,-.06-i*.03);B(.012,.2,.018,rgb[i%3],L+.128,.62,-.06-i*.03)});   /* memory */
+ /* liquid cooler: pump with a little screen, two tubes, radiator and fans under the roof */
+ put(new THREE.CylinderGeometry(.085,.085,.07,28),dk,L+.085,.61,.12,0,Math.PI/2);put(new THREE.TorusGeometry(.082,.009,8,32),rgb[2],L+.122,.61,.12,Math.PI/2);
+ const lcd=T(128,128,(c)=>{c.fillStyle='#070b18';c.fillRect(0,0,128,128);c.textAlign='center';c.fillStyle='#7dd3fc';c.font='bold 20px "Sign Mitr",sans-serif';c.fillText('CPU',64,36);c.fillStyle='#fff';c.font='bold 46px "Sign Mitr",sans-serif';c.fillText('42°',68,82);c.fillStyle='#86efac';c.fillRect(34,96,42,6);c.fillStyle='#334155';c.fillRect(76,96,18,6)});
+ put(new THREE.CircleGeometry(.072,28),new THREE.MeshBasicMaterial({map:lcd}),L+.1215,.61,.12,Math.PI/2);
+ const tube=(p,r,m,n=16)=>put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(q=>new THREE.Vector3(...q))),n,r,7),m,0,0,0);
+ [0,.045].forEach(o=>tube([[L+.1,.66,.1+o],[L+.24,.7,.06+o],[L+.27,.76,-.1+o],[L+.24,.8,-.2+o]],.013,dk));
+ B(.3,.035,.62,dk,.02,.825,-.02);
+ const fan=(x,y,z,r,ry,rx,m)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.set(rx,ry,0,'YXZ');g.updateMatrix();const a=(geo,mat,px=0,py=0,pz=0,rz=0)=>{const o=new THREE.Mesh(geo,mat);const mm=new THREE.Matrix4().makeRotationZ(rz);mm.setPosition(px,py,pz);o.geometry.applyMatrix4(mm.premultiply(g.matrix));pc.add(o)};
+  a(new THREE.TorusGeometry(r,r*.1,8,30),m);a(new THREE.TorusGeometry(r*.3,r*.05,6,18),m,0,0,.004);a(new THREE.CircleGeometry(r*.28,18),dk,0,0,.003);for(let i=0;i<7;i++){const t=i*Math.PI*2/7;a(new THREE.PlaneGeometry(r*.62,r*.3),fanM,Math.cos(t)*r*.6,Math.sin(t)*r*.6,0,t+.35)}};
+ const fanM=M(0x596180,{side:THREE.DoubleSide,roughness:.4});
+ [-.21,-.02,.17].forEach((z,i)=>fan(.02,.795,z,.082,0,Math.PI/2,rgb[i]));        /* roof */
+ [.2,.4,.6].forEach((y,i)=>{fan(.12,y+.02,K-.03,.082,Math.PI,0,rgb[(i+1)%3]);fan(.1,y+.02,K+.016,.085,0,0,rgb[(i+1)%3])});     /* back, seen from both sides */
+ /* graphics card standing up, three fans to the glass */
+ B(.07,.21,.56,dk,L+.15,.235,-.05);B(.012,.215,.57,alu,L+.185,.235,-.05);B(.014,.016,.57,rgb[1],L+.187,.335,-.05);[-.235,-.05,.135].forEach((z,i)=>fan(L+.198,.225,z,.076,Math.PI/2,0,rgb[i]));
+ put(new THREE.PlaneGeometry(.3,.05),new THREE.MeshBasicMaterial({transparent:true,map:T(256,44,(c)=>{c.fillStyle='#fff';c.font='italic bold 34px "Sign Kanit",sans-serif';c.textAlign='center';c.fillText('NOVA X9',128,34)})}),L+.187,.366,-.05,Math.PI/2);
+ B(.24,.09,.6,blk,.1,.08,.04);B(.004,.03,.4,rgb[2],.221,.09,.04);                                       /* power supply cover */
+ for(let i=0;i<9;i++)tube([[.0+i*.004,.12,.1+i*.013],[-.02,.26+i*.006,.2+i*.008],[L+.16,.44+i*.004,.25+i*.004],[L+.07,.5+i*.012,.3]],.0055,slv[i%3],10);   /* sleeved cables */
+ for(let i=0;i<6;i++)tube([[.04,.12,-.12+i*.013],[.03,.3,-.1+i*.013],[L+.15,.37,-.09+i*.013],[L+.14,.34,-.09+i*.013]],.0055,slv[i%3],10);
+ const glass=new THREE.MeshStandardMaterial({color:0xbfe6ff,transparent:true,opacity:.1,roughness:.04,metalness:.3,depthWrite:false});
+ [[.004,h-.03,d-.02,R,0],[w-.02,h-.03,.004,0,F]].forEach(([a,b,c,x,z])=>{const o=B(a,b,c,glass,x,h/2,z);o.renderOrder=3});
+ if(Shop.bake)Shop.bake(pc,true);pc.traverse(o=>{o.userData.live=1});
+ /* turns slowly; its lights drift between teal, violet and pink */
+ pc.children.find(o=>o.material===rgb[0]).onBeforeRender=()=>{const t=performance.now()/1000;pc.rotation.y=t*.35;rgb.forEach((m,i)=>m.color.setHSL(.68+.2*Math.sin(t*.5+i*1.6),.9,.64))};
+ return pc}
 function shopDecor2(){if(typeof Shop=='undefined'||!Shop.scene||Shop.scene.userData.rl2)return;const S=Shop.scene;S.userData.rl2=1;
  const g=new THREE.Group();S.add(g);const live=new THREE.Group();S.add(live);
  const mt=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6},o)),glow=c=>new THREE.MeshBasicMaterial({color:c});
@@ -269,10 +308,9 @@ function shopDecor2(){if(typeof Shop=='undefined'||!Shop.scene||Shop.scene.userD
  /* 2. "PC of the month": round plinth, glass cube, slowly turning RGB tower, spotlight ring above */
  {const X=3.2,Z=-1.9;add(new THREE.CylinderGeometry(.62,.68,.5,32),mt(0x1d1a33,{roughness:.35}),X,.25,Z);add(new THREE.TorusGeometry(.64,.02,8,40),glow(0x4fd1c5),X,.5,Z).rotation.x=Math.PI/2;
   add(new THREE.BoxGeometry(.95,1.05,.95),new THREE.MeshStandardMaterial({color:0xdff3ff,transparent:true,opacity:.14,roughness:.05,metalness:.2,depthWrite:false}),X,1.03,Z,live).castShadow=false;
-  const pc=new THREE.Group();pc.position.set(X,.5,Z);live.add(pc);bx(.42,.78,.7,dark,0,.39,0,pc);bx(.005,.68,.6,new THREE.MeshStandardMaterial({color:0x99aacc,transparent:true,opacity:.35,metalness:.3,roughness:.05}),.212,.4,0,pc);
-  [[.18,.6,-.18],[.18,.6,.12],[.18,.3,.12]].forEach(([x,y,z],i)=>{const r=add(new THREE.TorusGeometry(.085,.014,8,24),glow([0xff4fd8,0x4fd1c5,0x7c5cff][i]),x,y,z,pc);r.rotation.y=Math.PI/2});
-  bx(.02,.2,.34,glow(0x7cff6b),.19,.28,-.16,pc);   /* lit GPU edge */
-  const spin=pc.children[0];spin.onBeforeRender=()=>{pc.rotation.y=performance.now()/2600};
+  live.add(dreamPC(X,.53,Z));
+  add(new THREE.CylinderGeometry(.5,.5,.03,40),mt(0x2a2650,{roughness:.25,metalness:.5}),X,.515,Z);[.3,.42].forEach((r,i)=>add(new THREE.TorusGeometry(r+.16,.008,6,48),glow([0xff7ac6,0x8b7cff][i]),X,.12+i*.2,Z).rotation.x=Math.PI/2);
+  {const beam=new THREE.Mesh(new THREE.CylinderGeometry(.42,.66,2.95,32,1,true),new THREE.MeshBasicMaterial({color:0xfff1c4,transparent:true,opacity:.05,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));beam.position.set(X,2.05,Z);live.add(beam)}
   add(new THREE.TorusGeometry(.5,.035,8,40),glow(0xfff1c4),X,3.55,Z).rotation.x=Math.PI/2;[[-1,0],[1,0]].forEach(([s])=>bx(.015,.25,.015,dark,X+s*.5,3.7,Z));
   pl(.8,.32,T(256,100,(c,w,h)=>{c.fillStyle='#b3121f';c.fillRect(0,0,w,h);c.fillStyle='#ffe9a8';c.font='bold 30px "Sign Mitr",sans-serif';c.textAlign='center';c.fillText('PC OF THE MONTH',w/2,42,w-24);c.fillStyle='#fff';c.font='bold 26px "Sign Mitr",sans-serif';c.fillText('สเปกเด็ด ฿49,900',w/2,80,w-24)}),X,.25,Z-.69,Math.PI);
   Shop.addObst(X,Z,.75)}
