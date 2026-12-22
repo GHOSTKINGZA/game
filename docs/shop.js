@@ -106,27 +106,12 @@ const PRODS={
  ice:[['#fce7f3','#be185d','สตรอว์เบอร์รี','ICE CREAM','cup'],['#fef9c3','#a16207','วานิลลา','ICE CREAM','cup'],['#422006','#fde68a','ช็อกโกแลต','ICE CREAM','cup'],['#dcfce7','#15803d','มินต์ช็อก','ICE CREAM','cup'],['#e0f2fe','#0369a1','โซดา','POP','bottle'],['#ffedd5','#c2410c','มะม่วง','SORBET','cup'],['#f3e8ff','#7e22ce','บลูเบอร์รี','ICE CREAM','cup'],['#ffffff','#e11d48','โคน','x6','box']],
  flower:[['#fdf2f8','#db2777','กุหลาบ','','flower'],['#fefce8','#ca8a04','ทานตะวัน','','flower'],['#f0fdf4','#16a34a','กระบองเพชร','','plant'],['#eff6ff','#2563eb','ไฮเดรนเยีย','','flower'],['#fff7ed','#ea580c','ดาวเรือง','','flower'],['#faf5ff','#9333ea','กล้วยไม้','','flower'],['#ecfdf5','#059669','มอนสเตอร่า','','plant'],['#fefce8','#65a30d','ดินปลูก','5 kg','bag']]};
 const prodKind=T=>/มินิมาร์ท/.test(T)?'mart':/ยา|คลินิก/.test(T)?'pharm':/หนังสือ/.test(T)?'book':/ไอที/.test(T)?'it':/มือถือ/.test(T)?'phone':/ถ่าย/.test(T)?'copy':/เกม/.test(T)?'game':/ไอศกรีม/.test(T)?'ice':/ดอกไม้/.test(T)?'flower':/กาแฟ|เบเกอรี่/.test(T)?'bake':'mart';
-const PMAT={};function prodMat(k){if(PMAT[k])return PMAT[k];const W=128,H=160,list=PRODS[k];
- const t=tex(W*8,H,(c)=>{list.forEach(([bg,fg,ti,sub,sh],i)=>{c.save();c.translate(i*W,0);c.beginPath();c.rect(0,0,W,H);c.clip();
-  const fit=(s,px,maxW)=>{c.font=`bold ${px}px ${World.FT}`;const m=c.measureText(s).width;if(m>maxW)c.font=`bold ${Math.floor(px*maxW/m)}px ${World.FT}`};
-  if(sh=='book'){[0,1,2,3].forEach(j=>{const bw=W/4;c.fillStyle=j%2?bg:pshade(bg,-25);c.fillRect(j*bw,0,bw,H);c.fillStyle=fg;c.fillRect(j*bw,14,bw,4);c.fillRect(j*bw,H-18,bw,4);c.save();c.translate(j*bw+bw/2,H/2);c.rotate(-Math.PI/2);fit(ti,15,H-44);c.textAlign='center';c.textBaseline='middle';c.fillText(ti,0,1);c.restore()});c.restore();return}
-  c.fillStyle=sh=="game"?pshade(bg,-10):bg;c.fillRect(0,0,W,H);
-  if(sh=='can'){c.fillStyle='#cbd5e1';c.fillRect(0,0,W,12);c.fillRect(0,H-12,W,12);c.fillStyle=fg;c.fillRect(0,H*.62,W,10)}
-  else if(sh=='bag'){c.fillStyle=pshade(bg,-30);for(let x=0;x<W;x+=12){c.beginPath();c.moveTo(x,0);c.lineTo(x+6,10);c.lineTo(x+12,0);c.fill()}c.fillRect(0,H-8,W,8)}
-  else if(sh=='cup'){c.fillStyle=pshade(bg,-25);c.fillRect(0,0,W,16)}
-  else if(sh=='bottle'){c.fillStyle=fg;c.fillRect(W/2-14,0,28,18);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(12,24,10,H-40)}
-  else if(sh=='pill'){c.fillStyle=fg;c.fillRect(W/2-6,H-50,12,34);c.fillRect(W/2-17,H-39,34,12)}
-  else if(sh=='game'){const g=c.createLinearGradient(0,30,W,H);g.addColorStop(0,bg);g.addColorStop(1,fg);c.fillStyle=g;c.fillRect(0,30,W,H-30);c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.arc(W*.7,H*.62,22,0,7);c.fill();c.fillStyle='#fff';c.fillRect(0,0,W,30)}
-  else if(sh=='flower'||sh=='plant'){c.fillStyle='#b45309';c.fillRect(30,H-50,W-60,46);c.fillStyle='#15803d';c.fillRect(W/2-3,H-95,6,48);
-   if(sh=='flower'){c.fillStyle=fg;for(let a=0;a<6.28;a+=1.05){c.beginPath();c.arc(W/2+Math.cos(a)*16,H-100+Math.sin(a)*16,12,0,7);c.fill()}c.fillStyle='#fde047';c.beginPath();c.arc(W/2,H-100,9,0,7);c.fill()}
-   else{c.fillStyle='#16a34a';[[-20,-80],[18,-90],[0,-112]].forEach(([dx,dy])=>{c.beginPath();c.ellipse(W/2+dx,H+dy,14,24,dx/40,0,7);c.fill()})}}
-  else{c.strokeStyle=fg;c.lineWidth=5;c.strokeRect(5,5,W-10,H-10)}
-  const ty=sh=='game'?19:sh=='flower'||sh=='plant'?26:H*.4;c.fillStyle=sh=='game'?'#111':fg;c.textAlign='center';c.textBaseline='middle';fit(ti,24,W-16);c.fillText(ti,W/2,ty);
-  if(sub){c.font=`bold 13px ${World.FT}`;fit(sub,13,W-16);c.fillStyle=sh=='game'?'#fff':fg;c.fillText(sub,W/2,sh=='game'?H-18:sh=='flower'||sh=='plant'?46:ty+26)}
-  c.restore()})});
- return PMAT[k]=imt(0xffffff,{map:t,emissiveMap:t,roughness:.6})}
+/* smaller pictures on phones and low-memory machines */
+const PMAT={},PSC=/Android|iPhone|iPad/i.test(navigator.userAgent)||(navigator.deviceMemory||8)<=4?.6:1;
+function prodMat(k){if(PMAT[k])return PMAT[k];const t=new THREE.CanvasTexture(ProdArt.canvas(k,PRODS[k],PSC));t.anisotropy=8;return PMAT[k]=imt(0xd2d4d8,{map:t,emissiveMap:t,roughness:.5})}
 function pshade(h,d){const n=parseInt(h.slice(1),16),f=v=>Math.max(0,Math.min(255,v+d));return '#'+((f(n>>16)<<16)|(f(n>>8&255)<<8)|f(n&255)).toString(16).padStart(6,'0')}
-const prodGeo=(w,h,d,cell)=>{const g=new THREE.BoxGeometry(w,h,d),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,(cell+uv.getX(i))/8);return g};
+/* one product for use outside the shops */
+const product=(k,cell,w,h,d,axis)=>new THREE.Mesh(ProdArt.geo(w,h,d,cell,PRODS[k][cell][4],axis),prodMat(k));
 const CLOCK=tex(64,64,(c)=>{c.fillStyle='#fff';c.beginPath();c.arc(32,32,30,0,7);c.fill();c.strokeStyle='#111';c.lineWidth=3;c.stroke();c.lineWidth=2;c.beginPath();c.moveTo(32,32);c.lineTo(32,12);c.moveTo(32,32);c.lineTo(46,36);c.stroke()}),
  STRIP=tex(512,64,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'#dc2626');g.addColorStop(1,'#f59e0b');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font=`bold 34px ${World.FT}`;c.textBaseline='middle';fitText(c,'★ ลดราคา · SALE · สินค้าใหม่ · NEW ★',w/2,h/2,w-24,h*.8,34)}),STRIPM=new THREE.MeshBasicMaterial({map:STRIP});
 /* แสงในร้านแบบ "อบ" ลงพื้น/ผนัง: วงแสงใต้โคม · เงาใต้เคาน์เตอร์ ชั้น โต๊ะ · มุมห้องมืดลง · ผนังสว่างด้านบนมืดด้านล่าง
@@ -149,7 +134,8 @@ function interior(x,fz,w,ID,GH,face,type,shopCol){const g=new THREE.Group(),sgn=
  g.position.set(x,0,fz);g.rotation.y=face<0?0:Math.PI;scene.add(g);
  const B=(lx,ly,lz,bw,bh,bd,m,ob)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),typeof m=='number'?imt(m):m);me.position.set(lx,ly,lz);me.receiveShadow=true;g.add(me);if(ob)zone.obst.push([x+sgn*lx,fz+sgn*lz,bw/2,bd/2]);return me};
  const P=(lx,ly,lz,pw,ph,m,ry=0,rx=0)=>{const me=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),m);me.position.set(lx,ly,lz);me.rotation.set(rx,ry,0,'YXZ');g.add(me);return me};
- const PK=prodKind(type||''),PR=(lx,ly,lz,bw,bh,bd)=>{const me=new THREE.Mesh(prodGeo(bw,bh,bd,(Math.random()*8)|0),prodMat(PK));me.position.set(lx,ly,lz);me.receiveShadow=true;g.add(me);return me};
+ const PK=prodKind(type||'');let prN=(Math.random()*16)|0;   /* goods stand in pairs, like a stocked shelf */
+ const PR=(lx,ly,lz,bw,bh,bd,axis)=>{const cell=(prN++>>1)%8,me=new THREE.Mesh(ProdArt.geo(bw,bh,bd,cell,PRODS[PK][cell][4],axis),prodMat(PK));me.userData.pr=1;me.position.set(lx,ly,lz);me.receiveShadow=true;g.add(me);return me};
  const T=type||'',hw=w/2-.08,floorC={'ร้านกาแฟ':0x8a5a3b,'ร้านเบเกอรี่':0xc99a6b,'ร้านทอง':0x7a1515,'ธนาคาร':0x9aa4b1,'คลินิก':0xdfe7ea,'ร้านยา':0xe6ece9}[T]||0xb9a58c;
  const wallC={'ร้านกาแฟ':0xe8d8c0,'ร้านทอง':0xb3121f,'ร้านยา':0xeaf5ef,'คลินิก':0xf2f7f9,'มินิมาร์ท':0xf5f5f0,'ร้านเสื้อผ้า':0xf5e9f0,'ก๋วยเตี๋ยว':0xf2dfb5}[T]||0xeee6d8;
  const floor=P(0,.012,ID/2,w-.1,ID,imt(floorC,{roughness:.7}),0,-Math.PI/2);P(0,GH-.04,ID/2,w-.1,ID,imt(0xf4f1ea),0,Math.PI/2);
@@ -157,14 +143,19 @@ function interior(x,fz,w,ID,GH,face,type,shopCol){const g=new THREE.Group(),sgn=
  const lampM=new THREE.MeshBasicMaterial({color:0xfff3d6});[-w/4,w/4].forEach(lx=>{B(lx,GH-.08,ID*.35,1,.05,.22,lampM);B(lx,GH-.08,ID*.75,1,.05,.22,lampM)});
  const wood=0x8b5a2b,dark=0x2b2f36,steel=0xb8bec7,col=()=>PICK([0xef4444,0x3b82f6,0x22c55e,0xf59e0b,0xa855f7,0x14b8a6,0xf472b6,0xffffff]);
  const counter=(lx,lz,cw,c1=wood,top=0xd9c7a8)=>{B(lx,.5,lz,cw,1,.6,c1,1);B(lx,1.03,lz,cw+.08,.06,.68,top)};
- const shelfWall=(lx,lz,len,along,rows=4,hgt=2)=>{const sw=along=='z'?.45:len,sd=along=='z'?len:.45;B(lx,hgt/2,lz,sw,hgt,sd,0xd9dce2,1);
-  for(let r=0;r<rows;r++){const y=.3+r*(hgt-.3)/rows;for(let i=0;i<len/.32-1;i++){const o=-len/2+.25+i*.32,bh=.27+Math.random()*.04;along=='z'?PR(lx+(lx<0?.08:-.08),y+bh/2,lz+o,.3,bh,.24):PR(lx+o,y+bh/2,lz+(lz>ID/2?-.08:.08),.24,bh,.3)}}};
+ const shelfWall=(lx,lz,len,along,rows=4,hgt=2)=>{const sw=along=='z'?.45:len,sd=along=='z'?len:.45;zone.obst.push([x+sgn*lx,fz+sgn*lz,sw/2,sd/2]);
+  /* a real shelf: back, two sides, plinth, boards with a coloured price strip */
+  const zz=along=='z',bk=zz?(lx<0?-1:1):(lz>ID/2?1:-1),wd=/book|bake|flower/.test(PK),fr=wd?0xa9743f:0xb4bcc9,bd=wd?0xc89255:0xc9d0db,strip=new THREE.Color(shopCol||'#888').getHex(),
+   S=(o,y,q,l,h,d,m)=>zz?B(lx+q*bk,y,lz+o,d,h,l,m):B(lx+o,y,lz+q*bk,l,h,d,m);   /* o along the shelf, q towards the wall */
+  S(0,hgt/2,.205,len,hgt,.04,wd?0x7d5228:0x8f9aac);[-1,1].forEach(e=>S(e*(len/2-.015),hgt/2,0,.03,hgt,.45,fr));S(0,.135,.01,len-.06,.27,.41,fr);S(0,hgt+.015,0,len,.03,.47,fr);
+  for(let r=0;r<rows;r++){const y=.3+r*(hgt-.3)/rows;S(0,y-.0125,0,len-.06,.025,.44,bd);S(0,y-.018,-.226,len-.06,.045,.012,strip)}
+  for(let r=0;r<rows;r++){const y=.3+r*(hgt-.3)/rows;for(let i=0;i<len/.32-1;i++){const o=-len/2+.25+i*.32,bh=.27+Math.random()*.04;along=='z'?PR(lx+(lx<0?.04:-.04),y+bh/2,lz+o,.28,bh,.25,'x'):PR(lx+o,y+bh/2,lz+(lz>ID/2?-.04:.04),.25,bh,.28)}}};
  const table=(lx,lz,round=1,n=2)=>{const top=round?new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.05,18),imt(0xf5f0e6)):null;if(top){top.position.set(lx,.75,lz);g.add(top)}else B(lx,.75,lz,.9,.05,.6,0xf5f0e6);B(lx,.37,lz,.07,.74,.07,dark);zone.obst.push([x+sgn*lx,fz+sgn*lz,.45,.45]);
   for(let i=0;i<n;i++){const a=i/n*Math.PI*2,cx=lx+Math.cos(a)*.62,cz=lz+Math.sin(a)*.62;B(cx,.45,cz,.36,.05,.36,PICK([0xc0392b,0x2c3e50,0x16a085,0xd35400]));B(cx,.22,cz,.05,.44,.05,dark);B(cx+Math.cos(a)*.16,.68,cz+Math.sin(a)*.16,Math.abs(Math.sin(a))*.3+.05,.45,Math.abs(Math.cos(a))*.3+.05,dark)}};
  const board=(lz,txt,bg,fg)=>{const m=new THREE.MeshBasicMaterial({map:tex(256,96,(c,w2,h2)=>{c.fillStyle=bg;c.fillRect(0,0,w2,h2);c.fillStyle=fg;fitText(c,txt,w2/2,h2/2,w2*.9,h2*.6,36)})});P(0,GH-.55,lz,1.8,.62,m,Math.PI)};
  let keeper=[0,ID-.36];   /* behind the counter (counters sit around ID-1), not inside it */
  if(/กาแฟ|เบเกอรี่/.test(T)){counter(.6,ID-.9,2.6);B(1.4,1.25,ID-.9,.5,.4,.4,0x9aa0a8);B(-.2,1.2,ID-.9,.9,.3,.5,new THREE.MeshStandardMaterial({color:0xffe0b0,transparent:true,opacity:.5,emissive:0xffc070,emissiveIntensity:.4}));
-  for(let i=0;i<5;i++)B(-.6+i*.25,1.12,ID-.9,.14,.1,.14,PICK([0xc68642,0xf4d19b,0x8b4513,0xf472b6]));keeper=[.6,ID-.3];board(ID-.06,T.includes('กาแฟ')?'☕ MENU':'🥐 BAKERY','#3b2a20','#ffe8c2');table(-1.7,1.2,1,3);table(1.6,1.1,1,2);B(-hw+.25,1.2,ID-1.2,.4,.08,1.6,wood);for(let i=0;i<5;i++)PR(-hw+.25,1.39,ID-1.85+i*.32,.22,.3,.24)}
+  for(let i=0;i<5;i++){const y=1.06,q=[0xc68642,0xe0a050,0x8b4513,0xf28bb5,0xd9973f][i];B(-.6+i*.25,y+.01,ID-.9,.19,.015,.19,0xffffff);const bun=new THREE.Mesh(new THREE.SphereGeometry(.08,10,6,0,Math.PI*2,0,Math.PI/2),imt(q));bun.position.set(-.6+i*.25,y+.02,ID-.9);g.add(bun)}   /* buns on plates */keeper=[.6,ID-.3];board(ID-.06,T.includes('กาแฟ')?'☕ MENU':'🥐 BAKERY','#3b2a20','#ffe8c2');table(-1.7,1.2,1,3);table(1.6,1.1,1,2);B(-hw+.25,1.2,ID-1.2,.4,.08,1.6,wood);for(let i=0;i<5;i++)PR(-hw+.25,1.39,ID-1.85+i*.32,.22,.3,.24,'x')}
  else if(/ยา|คลินิก/.test(T)){if(T.includes('ยา')){shelfWall(-hw+.25,ID/2,ID-.6,'z',5);shelfWall(hw-.25,ID/2,ID-.6,'z',5);counter(0,ID-1.0,2.4,0xffffff,0x9ee6c0)}else{counter(1.3,ID-1.0,1.8,0xffffff,0x7dd3fc);for(let i=0;i<4;i++){B(-2.1+i*.55,.45,1.0,.45,.06,.45,0x38bdf8);B(-2.1+i*.55,.7,1.2,.45,.5,.06,0x38bdf8)}zone.obst.push([x+sgn*-1.3,fz+sgn*1.1,1.2,.35]);keeper=[1.3,ID-.36]}
   const cr=new THREE.MeshBasicMaterial({color:0x16a34a});P(0,GH-.6,ID-.06,.5,.16,cr,Math.PI);P(0,GH-.6,ID-.06,.16,.5,cr,Math.PI)}
  else if(/มินิมาร์ท/.test(T)){shelfWall(-1.1,ID/2-.2,2.0,'z',4,1.6);shelfWall(.6,ID/2-.2,2.0,'z',4,1.6);B(0,1,ID-.35,w-1.2,2,.5,0xe5e7eb,1);
@@ -176,7 +167,7 @@ function interior(x,fz,w,ID,GH,face,type,shopCol){const g=new THREE.Group(),sgn=
   for(let i=0;i<8;i++)PR(-1.4+i*.4,.6,ID-1.3,.16,.3,.02);
   if(T.includes('ถ่าย')){[-1.9,1.9].forEach(lx=>{B(lx,.6,1.2,.9,1.2,.7,0xe5e7eb,1);B(lx,1.25,1.2,.9,.1,.7,0x6b7280)});shelfWall(0,ID-.3,w-1.6,'x',3,1.5)}else for(let r=0;r<3;r++)for(let i=0;i<7;i++)PR(-1.8+i*.6,1.1+r*.45,ID-.08,.28,.36,.04);
   board(ID-.06,T.includes('ถ่าย')?'COPY · PRINT':'📱 FIX PHONE','#1e3a8a','#e0f2fe');keeper=[0,ID-.75]}
- else if(/หนังสือ/.test(T)){shelfWall(-hw+.25,ID/2,ID-.4,'z',5,2.2);shelfWall(hw-.25,ID/2,ID-.4,'z',5,2.2);shelfWall(0,ID-.3,w-1.4,'x',5,2.2);B(0,.4,1.8,1.4,.8,.8,wood,1);for(let i=0;i<5;i++){const b=PR(-.5+i*.25,.82,1.8,.22,.04,.28);b.rotation.x=-Math.PI/2}keeper=[1.6,1.5]}
+ else if(/หนังสือ/.test(T)){shelfWall(-hw+.25,ID/2,ID-.4,'z',5,2.2);shelfWall(hw-.25,ID/2,ID-.4,'z',5,2.2);shelfWall(0,ID-.3,w-1.4,'x',5,2.2);B(0,.4,1.8,1.4,.8,.8,wood,1);for(let i=0;i<5;i++){const b=PR(-.5+i*.25,.94,1.8,.2,.29,.05);b.rotation.x=.18}keeper=[1.6,1.5]}
  else if(/ธนาคาร/.test(T)){counter(0,ID-1.1,w-1.2,0x334155,0xe2e8f0);for(let i=-2;i<=2;i++)B(i*1.05,1.4,ID-1.1,.04,.7,.6,new THREE.MeshStandardMaterial({color:0xe0f2fe,transparent:true,opacity:.4}));
   for(let i=0;i<4;i++){B(-1.8+i*.6,.45,1.9,.5,.06,.5,0x1d4ed8);B(-1.8+i*.6,.7,1.68,.5,.5,.06,0x1d4ed8)}zone.obst.push([x+sgn*-.9,fz+sgn*1.85,1.2,.35]);board(ID-.06,'Q 0042  →  3','#0f172a','#22d3ee')}
  else if(/ทอง/.test(T)){const gl=new THREE.MeshStandardMaterial({color:0xfff7d6,transparent:true,opacity:.35}),gold=new THREE.MeshStandardMaterial({color:0xffcc33,emissive:0xffaa00,emissiveIntensity:.5,metalness:.8,roughness:.25});
@@ -1281,11 +1272,11 @@ function frame(){if(pov&&s.view=='shop'){povCam();draw();return}if(camera.fov!=4
  const rr=cur.r*Math.max(1,1.35/camera.aspect),sp=Math.sin(cur.ph);camera.position.set(cur.t[0]+rr*sp*Math.sin(cur.th),cur.t[1]+rr*Math.cos(cur.ph),cur.t[2]+rr*sp*Math.cos(cur.th));camera.lookAt(cur.t[0],cur.t[1],cur.t[2]);draw()}
 /* draw-call saver: static boxes/planes/wires that look identical become one mesh. Set userData.live on any mesh that changes later.
    Runs once, before realism.js adds its toggleable decor. */
-function bake(par,same){const by=new Map();par.children.slice().forEach(o=>{const m=o.material;if(!o.isMesh||o.children.length||!o.visible||o.userData.live||Array.isArray(m)||m.transparent||!same&&(m.type!='MeshStandardMaterial'||!/^(Box|Plane|Tube)/.test(o.geometry.type)))return;
+function bake(par,same){const by=new Map();par.children.slice().forEach(o=>{const m=o.material;if(!o.isMesh||o.children.length||!o.visible||o.userData.live||Array.isArray(m)||m.transparent||!same&&(m.type!='MeshStandardMaterial'||!o.userData.pr&&!/^(Box|Plane|Tube)/.test(o.geometry.type)))return;
  const k=same?m.uuid+o.castShadow:[m.color.getHex(),m.map&&m.map.uuid,m.emissive.getHex(),m.emissiveMap&&m.emissiveMap.uuid,m.emissiveIntensity,m.roughness,m.metalness,m.side,o.castShadow,o.receiveShadow].join();   /* same: only merge meshes sharing one material object */by.has(k)?by.get(k).push(o):by.set(k,[o])});
  by.forEach(list=>{if(list.length<2)return;const a={position:[],normal:[],uv:[]};list.forEach(o=>{o.updateMatrix();const q=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrix);for(const n in a){const v=q.attributes[n].array;for(let i=0;i<v.length;i++)a[n].push(v[i])}q.dispose();par.remove(o)});
   const geo=new THREE.BufferGeometry();for(const n in a)geo.setAttribute(n,new THREE.Float32BufferAttribute(a[n],n=='uv'?2:3));const M=new THREE.Mesh(geo,list[0].material);M.castShadow=list[0].castShadow;M.receiveShadow=list[0].receiveShadow;par.add(M)})}
 [scene,upper,...ZONES.map(z=>z.g)].forEach(p=>bake(p));
 /* upload every shader and texture once (behind the menu) instead of freezing the first time something comes into view */
 function warm(){const off=[],up=upper.visible;upper.visible=true;scene.traverse(o=>{if(o.frustumCulled){o.frustumCulled=false;off.push(o)}});ren.render(scene,camera);off.forEach(o=>o.frustumCulled=true);upper.visible=up}
-return{bake,pcModel,canStand,giveWay,bodies,strayed,renav,port,tunnelWait,restTime,spawn,remove,animals,pigeons,get occ(){return OCC},intMats,DIST,trees,infoBoxes:()=>infoBox.l||[],shadowEvery:3,setMood,infoBox,browse,get cam(){return camera},unglow:g=>g.traverse(o=>{if(o.material)NPCM.delete(o.material)}),addObst:(x,z,r)=>SOB.push([x,z,r]),get sig(){return SIG.st},XW,get cars(){return cars},get sob(){return SOB},warm,anim,goWorkshop,fromWorkshop,respawn,pressCross,get nearBtn(){return !!nearBtn()},get nearPharm(){return !!nearPharm()},heal,hurtFX,figure,randomLook,get nearCab(){const c=nearCab();return c&&c.id},camBtn,enterPOV,exitPOV,togglePOV,get pov(){return pov},newDay,toggleOpen,closeShop,isNight,get hhmm(){return hhmm()},get everyone(){return[...people,sellerP,...KEEPERS]},scene,camera,update,frame,bubbles,queue,arrive,accept,decline,deliver,clear,setView,get view(){return view},people,get zones(){return ZONES},alleys:ALLEYS}})();
+return{bake,PRODS,product,pcModel,canStand,giveWay,bodies,strayed,renav,port,tunnelWait,restTime,spawn,remove,animals,pigeons,get occ(){return OCC},intMats,DIST,trees,infoBoxes:()=>infoBox.l||[],shadowEvery:3,setMood,infoBox,browse,get cam(){return camera},unglow:g=>g.traverse(o=>{if(o.material)NPCM.delete(o.material)}),addObst:(x,z,r)=>SOB.push([x,z,r]),get sig(){return SIG.st},XW,get cars(){return cars},get sob(){return SOB},warm,anim,goWorkshop,fromWorkshop,respawn,pressCross,get nearBtn(){return !!nearBtn()},get nearPharm(){return !!nearPharm()},heal,hurtFX,figure,randomLook,get nearCab(){const c=nearCab();return c&&c.id},camBtn,enterPOV,exitPOV,togglePOV,get pov(){return pov},newDay,toggleOpen,closeShop,isNight,get hhmm(){return hhmm()},get everyone(){return[...people,sellerP,...KEEPERS]},scene,camera,update,frame,bubbles,queue,arrive,accept,decline,deliver,clear,setView,get view(){return view},people,get zones(){return ZONES},alleys:ALLEYS}})();
