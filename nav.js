@@ -44,4 +44,4 @@ function route(a,b){if(!ready)return[b.slice()];const s=free(a[0],a[1]),e=free(b
 /* whole trip through several waypoints */
 function trip(a,pts){const out=[];for(const p of pts){const r=route(a,p);if(!r){continue}out.push(...r);a=out.length?out[out.length-1]:a}return out.length?out:pts.map(p=>p.slice())}
 return{build,solid,route,trip,free,clear,raw,fat,C,X0,Z0,W,H,get ready(){return ready}}};
-const Nav=makeNav({C:.1,X0:-50,Z0:-24.6,W:1000,H:300,LOW:.27,TOP:1.5,R:2});
+const Nav=makeNav({C:.1,X0:-50,Z0:-24.6,W:1000,H:300,LOW:.27,TOP:1.5,R:3});

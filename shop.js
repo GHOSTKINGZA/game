@@ -56,7 +56,7 @@ const fitText=(c,t,cx,cy,maxW,maxH,px,face)=>{let m;c.textBaseline='alphabetic';
 const text=(bg,fg,t,size,sub)=>(c,w,h)=>{if(bg){c.fillStyle=bg;c.fillRect(0,0,w,h)}c.fillStyle=fg;fitText(c,t,w/2,sub?h*.35:h/2,w*.88,h*(sub?.42:.72),size);if(sub)fitText(c,sub,w/2,h*.835,w*.8,h*.15,size)};
 const rep=(t,x,y)=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(x,y);return t};
 const glass=new THREE.MeshStandardMaterial({color:0xbfe6ff,transparent:true,opacity:.14,roughness:.05,metalness:.3,side:THREE.DoubleSide,depthWrite:false});
-const showRings=[];
+
 /* ---------- นอกร้าน ---------- */
 plane(0,-.08,0,160,160,mt(0x6d7076),0,-Math.PI/2);
 plane(0,0,-6.5,150,3,mt(0xffffff,{map:rep(tex(256,256,(c,w)=>{c.fillStyle='#8f9096';c.fillRect(0,0,w,w);c.fillStyle='#bcbdc2';for(let i=0;i<2;i++)for(let j=0;j<2;j++)c.fillRect(i*128+3,j*128+3,122,122)}),100,2)}),0,-Math.PI/2);
@@ -176,7 +176,7 @@ function interior(x,fz,w,ID,GH,face,type,shopCol){const g=new THREE.Group(),sgn=
   for(let i=0;i<8;i++)PR(-1.4+i*.4,.6,ID-1.3,.16,.3,.02);
   if(T.includes('ถ่าย')){[-1.9,1.9].forEach(lx=>{B(lx,.6,1.2,.9,1.2,.7,0xe5e7eb,1);B(lx,1.25,1.2,.9,.1,.7,0x6b7280)});shelfWall(0,ID-.3,w-1.6,'x',3,1.5)}else for(let r=0;r<3;r++)for(let i=0;i<7;i++)PR(-1.8+i*.6,1.1+r*.45,ID-.08,.28,.36,.04);
   board(ID-.06,T.includes('ถ่าย')?'COPY · PRINT':'📱 FIX PHONE','#1e3a8a','#e0f2fe');keeper=[0,ID-.75]}
- else if(/หนังสือ/.test(T)){shelfWall(-hw+.25,ID/2,ID-.4,'z',5,2.2);shelfWall(hw-.25,ID/2,ID-.4,'z',5,2.2);shelfWall(0,ID-.3,w-1.4,'x',5,2.2);B(0,.4,1.4,1.4,.8,.8,wood,1);for(let i=0;i<5;i++){const b=PR(-.5+i*.25,.82,1.4,.22,.04,.28);b.rotation.x=-Math.PI/2}keeper=[1.6,1.5]}
+ else if(/หนังสือ/.test(T)){shelfWall(-hw+.25,ID/2,ID-.4,'z',5,2.2);shelfWall(hw-.25,ID/2,ID-.4,'z',5,2.2);shelfWall(0,ID-.3,w-1.4,'x',5,2.2);B(0,.4,1.8,1.4,.8,.8,wood,1);for(let i=0;i<5;i++){const b=PR(-.5+i*.25,.82,1.8,.22,.04,.28);b.rotation.x=-Math.PI/2}keeper=[1.6,1.5]}
  else if(/ธนาคาร/.test(T)){counter(0,ID-1.1,w-1.2,0x334155,0xe2e8f0);for(let i=-2;i<=2;i++)B(i*1.05,1.4,ID-1.1,.04,.7,.6,new THREE.MeshStandardMaterial({color:0xe0f2fe,transparent:true,opacity:.4}));
   for(let i=0;i<4;i++){B(-1.8+i*.6,.45,1.9,.5,.06,.5,0x1d4ed8);B(-1.8+i*.6,.7,1.68,.5,.5,.06,0x1d4ed8)}zone.obst.push([x+sgn*-.9,fz+sgn*1.85,1.2,.35]);board(ID-.06,'Q 0042  →  3','#0f172a','#22d3ee')}
  else if(/ทอง/.test(T)){const gl=new THREE.MeshStandardMaterial({color:0xfff7d6,transparent:true,opacity:.35}),gold=new THREE.MeshStandardMaterial({color:0xffcc33,emissive:0xffaa00,emissiveIntensity:.5,metalness:.8,roughness:.25});
@@ -444,7 +444,11 @@ function envTick(dt,T){
  for(const a of animals){const g=a.o.g;a.t+=dt;a.timer-=dt;
   if(a.timer<=0){if(a.state=='walk'){a.state=Math.random()<.5?'sit':'sniff';a.timer=RR(2,5)}else{a.state='walk';a.timer=RR(5,11);if(Math.random()<.35)a.dir*=-1}}
   const lim=a.kind=='cat'?7.5:22;if(g.position.x>lim)a.dir=-1;if(g.position.x<-lim)a.dir=1;
-  const walking=a.state=='walk',sp=walking?a.speed:0;g.position.x+=a.dir*sp*dt;g.position.z+=(a.z-g.position.z)*dt;
+  const walking=a.state=='walk',sp=walking?a.speed:0;{   /* pets walk round things, or turn back when there is no way past */
+   const ax=g.position.x+a.dir*.4,far=a.z<-11,z=g.position.z,inside=Nav.solid(g.position.x,z);
+   if(walking&&Nav.solid(ax,z)){a.tz=null;for(let q=.15;q<1.6&&a.tz==null;q+=.15)for(const w of [z+q,z-q])if(a.tz==null&&w<(far?-15.3:-5.5)&&w>(far?-17.6:-7.9)&&!Nav.solid(ax,w)&&!Nav.solid(g.position.x,w))a.tz=w;if(a.tz==null)a.dir*=-1}
+   else if(a.tz!=null&&!Nav.solid(ax,a.z)&&Nav.clear([g.position.x,z],[g.position.x,a.z]))a.tz=null;
+   const nz=z+clamp((a.tz==null?a.z:a.tz)-z,-.7*dt,.7*dt),nx=g.position.x+a.dir*sp*dt;if(inside||!Nav.solid(g.position.x,nz))g.position.z=nz;if(inside||!Nav.solid(nx,g.position.z))g.position.x=nx}
   const ry=a.dir>0?Math.PI/2:-Math.PI/2;let d=ry-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*Math.min(1,dt*5);
   a.ph+=dt*sp*(a.kind=='cat'?14:11);const sw=walking?Math.sin(a.ph)*.6:0;const L=a.o.legs;
   L[0].rotation.x=sw;L[3].rotation.x=sw;L[1].rotation.x=-sw;L[2].rotation.x=-sw;
@@ -453,7 +457,7 @@ function envTick(dt,T){
   a.o.tail.rotation.y=Math.sin(T*(a.kind=='dog'?14:2))*(a.kind=='dog'?.6:.3);g.position.y=walking?Math.abs(Math.sin(a.ph))*.02:0}
  for(const pg of pigeons){const g=pg.o.g;pg.t-=dt;
   const near=people.some(p=>!p.gone&&Math.hypot(p.f.g.position.x-g.position.x,p.f.g.position.z-g.position.z)<1.3)||animals.some(a=>a.kind=='dog'&&Math.hypot(a.o.g.position.x-g.position.x,a.o.g.position.z-g.position.z)<1.2);
-  if(pg.state=='peck'){pg.o.h.position.y=.06+Math.max(0,Math.sin(T*7+pg.t*3))*-.05;pg.o.wings.forEach(w=>w.rotation.z=0);if(pg.t<0){g.rotation.y+=RR(-1,1);pg.t=RR(1,3);g.position.x+=Math.sin(g.rotation.y)*.15;g.position.z+=Math.cos(g.rotation.y)*.15}
+  if(pg.state=='peck'){pg.o.h.position.y=.06+Math.max(0,Math.sin(T*7+pg.t*3))*-.05;pg.o.wings.forEach(w=>w.rotation.z=0);if(pg.t<0){g.rotation.y+=RR(-1,1);pg.t=RR(1,3);const x=g.position.x+Math.sin(g.rotation.y)*.15,z=g.position.z+Math.cos(g.rotation.y)*.15;if(!Nav.solid(x,z)){g.position.x=x;g.position.z=z}}
    if(near){pg.state='fly';pg.t=RR(2.5,4);pg.v.set(RR(-2,2),RR(2.5,3.5),RR(-2,-.6))}}
   else{g.position.addScaledVector(pg.v,dt);pg.v.y-=dt*1.4;if(g.position.z>-6.2){g.position.z=-6.2;pg.v.z=-Math.abs(pg.v.z)-.5}g.position.x=Math.max(-20,Math.min(20,g.position.x));pg.o.wings.forEach((w,i)=>w.rotation.z=(i?-1:1)*Math.sin(T*30)*.9);g.rotation.y=Math.atan2(pg.v.x,pg.v.z);
    if(pg.t<0&&g.position.y<.1){g.position.y=.06;g.position.x=Math.max(-20,Math.min(20,g.position.x));g.position.z=Math.max(-7.6,Math.min(-6.2,g.position.z));pg.state='peck';pg.t=RR(1,3)}
@@ -545,20 +549,52 @@ box(0,8.15,-5.1,12.5,.45,.25,cream,upper);box(0,8.15,4.55,12.5,.45,.22,cream,upp
 upper.visible=false;upper.traverse(o=>{if(o.isMesh)o.castShadow=false});
 sign(3.4,2.05,-5.03,2.6,.6,Math.PI,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'#0f3d1e');g.addColorStop(.5,'#111827');g.addColorStop(1,'#5b0f12');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='#76b900';c.fillRect(0,0,10,h);c.fillStyle='#ed1c24';c.fillRect(w-10,0,10,h);c.textAlign='center';c.textBaseline='middle';c.font=`bold 64px ${World.FT}`;c.fillStyle='#a3e635';c.fillText('GeForce',w/2-140,62);c.fillStyle='#fff';c.fillText('·',w/2+4,62);c.fillStyle='#ff6b6b';c.fillText('Radeon',w/2+140,62);c.fillStyle='#facc15';c.font=`bold 38px ${World.FT}`;c.fillText('✦ จัดสเปคฟรี · ผ่อน 0% ✦',w/2,126)},700,164);
 /* เคสโชว์ */
-function showPC(x,y,z,ry,col){const g=new THREE.Group();box(0,.32,0,.3,.64,.6,0x15171d,g);/* realistic show PC: steel case on feet, interior visible through tempered glass (mobo, cooler, RAM, GPU, PSU shroud, cables) */
- const steel=new THREE.MeshStandardMaterial({color:0x1b1e26,roughness:.45,metalness:.6}),pcb=0x121a28,dk=0x0a0b0e,sil=new THREE.MeshStandardMaterial({color:0xb7bdc9,roughness:.3,metalness:.85}),gold=new THREE.MeshStandardMaterial({color:0xc9a24a,roughness:.3,metalness:.9});
- box(0,.32,0,.3,.64,.6,steel,g);[[-.11,-.24],[.11,-.24],[-.11,.24],[.11,.24]].forEach(([fx,fz])=>box(fx,-.012,fz,.05,.024,.05,0x0a0a0c,g,false));
- box(-.151,.32,0,.004,.6,.56,0x0c0d11,g,false);for(let i=0;i<9;i++)box(-.153,.06+i*.065,0,.003,.012,.5,0x2a2e38,g,false);   /* mesh front panel */
- box(0,.645,.12,.2,.006,.3,0x08090b,g,false);box(-.1,.64,-.27,.03,.012,.03,col,g,false);                              /* top vent + power button */
- box(.151,.32,0,.004,.56,.52,dk,g,false);                                                                              /* interior back plate */
- box(.155,.37,-.04,.006,.36,.32,pcb,g,false);                                                                          /* motherboard */
- box(.162,.46,-.12,.03,.1,.1,sil,g,false);box(.17,.46,-.12,.006,.075,.075,0x1a1d25,g,false);                          /* CPU cooler block */
- [0,1].forEach(i=>{const rm=new THREE.MeshBasicMaterial({color:col});box(.162,.5,-.22+i*.03,.012,.2,.018,0x15171d,g,false);box(.169,.5,-.22+i*.03,.003,.19,.008,rm,g,false);showRings.push({m:rm,o:x*.1+i*.3})});   /* RAM sticks, RGB light bar */
- box(.172,.2,.0,.05,.075,.38,0x20242d,g,false);box(.199,.2,.0,.004,.06,.36,0x0e1015,g,false);box(.17,.15,0,.02,.012,.3,gold,g,false);        /* GPU + backplate + gold pins */
- box(.16,.05,0,.05,.09,.5,0x07080a,g,false);box(.186,.05,0,.003,.015,.3,col,g,false);                                  /* PSU shroud with accent line */
- box(.176,.33,.2,.012,.3,.02,0x15151a,g,false);box(.176,.33,.23,.012,.26,.012,0x1e1e24,g,false);                       /* cable runs */
- const gl=box(.21,.32,0,.006,.58,.54,new THREE.MeshPhysicalMaterial({color:0xaac8e6,transparent:true,opacity:.14,roughness:.04,metalness:.1,clearcoat:1}),g,false);
- [.14,.42].forEach((h,i)=>{const m=new THREE.MeshBasicMaterial({color:col}),r=new THREE.Mesh(new THREE.TorusGeometry(.08,.012,6,24).rotateY(Math.PI/2),m);add(r,.19,h+.04,.12,g);showRings.push({m,o:x*.1+i*.2+z*.07});const hub=box(.188,h+.04,.12,.01,.05,.05,0x0b0c10,g,false)});pack(g);g.rotation.y=ry;add(g,x,y,z);return g}
+/* every PC in the shop: a hollow case with real parts inside, glass on the right (+x) and front (-z). Built once per colour (0 graphite, 1 white), copies share the geometry.
+   hue = base colour of the lights, span = how far the three light groups sit apart */
+const PCT=[];
+function pcModel(hue,span=.1,style=0){const T0=PCT[style]||(PCT[style]=pcBuild(style)),pc=new THREE.Group(),rgb=[0,1,2].map(()=>new THREE.MeshBasicMaterial());
+ T0.children.forEach(o=>{const i=T0.userData.rgb.indexOf(o.material),q=new THREE.Mesh(o.geometry,i<0?o.material:rgb[i]);q.position.copy(o.position);q.rotation.copy(o.rotation);q.castShadow=o.castShadow;q.renderOrder=o.renderOrder;q.userData.live=1;pc.add(q)});
+ const lit=pc.userData.lit=pc.children.find(o=>o.material===rgb[0]);lit.onBeforeRender=()=>{const t=performance.now()/1000;rgb.forEach((m,i)=>m.color.setHSL((hue+span*Math.sin(t*.5+i*1.6)+1)%1,.9,.64))};return pc}
+function pcBuild(style){const pc=new THREE.Group();
+ const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5},o)),blk=style?M(0xaab2c4,{metalness:.1}):M(0x181b24,{metalness:.45,roughness:.4}),dk=style?M(0x5d667e):M(0x0b0d13),alu=M(0xcfd5e2,{metalness:.8,roughness:.25}),slv=[M(0xf4f6ff),M(0x9a86ff),M(0x45d6c8)],rgb=[0,1,2].map(()=>new THREE.MeshBasicMaterial({color:0xffffff}));
+ const put=(g,m,x,y,z,ry=0,rz=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(0,ry,rz);o.castShadow=m===blk;pc.add(o);return o},B=(w,h,d,m,x,y,z)=>put(new THREE.BoxGeometry(w,h,d),m,x,y,z);
+ const w=.5,h=.86,d=.74,L=-w/2,R=w/2,F=-d/2,K=d/2;
+ /* frame: floor, roof, solid left wall and back; glass on the right and the front */
+ B(w,.035,d,blk,0,.0175,0);B(w,.03,d,blk,0,h,0);B(.02,h,d,blk,L,h/2,0);B(w,h,.02,blk,0,h/2,K);[[R,K],[L,F]].forEach(([x,z])=>B(.026,h,.026,blk,x,h/2,z));
+ B(.012,.012,d-.04,rgb[0],R-.012,.045,0);B(w-.04,.012,.012,rgb[0],0,.045,F+.012);B(.012,.012,d-.04,rgb[1],R-.012,h-.024,0);B(w-.04,.012,.012,rgb[1],0,h-.024,F+.012);
+ for(let i=0;i<7;i++)B(.006,.5-i*.05,.012,rgb[i%3],L-.011,h/2,-.24+i*.08);   /* light bars on the solid side */
+ B(.1,.3,.006,alu,-.14,.62,K+.011);for(let i=0;i<5;i++)B(.07,.022,.008,dk,-.14,.52+i*.05,K+.013);
+ /* back wall of the chamber: graphite board with traces */
+ const board=tex(256,256,(c,W,H)=>{const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,style?'#aeb8cf':'#1d2540');g.addColorStop(1,style?'#7d88a6':'#101526');c.fillStyle=g;c.fillRect(0,0,W,H);c.strokeStyle=style?'rgba(70,90,150,.45)':'rgba(125,211,252,.5)';c.lineWidth=2;for(let i=0;i<14;i++){const y=14+i*17;c.beginPath();c.moveTo(0,y);c.lineTo(60+i*7,y);c.lineTo(90+i*7,y+26);c.lineTo(W,y+26);c.stroke()}c.fillStyle='#e2b354';for(let i=0;i<40;i++)c.fillRect((i*61)%W,(i*97)%H,5,3);});
+ put(new THREE.PlaneGeometry(.5,.54),new THREE.MeshBasicMaterial({map:board}),L+.045,.53,.06,Math.PI/2);B(.03,.55,.51,dk,L+.026,.53,.06);
+ B(.05,.08,.3,alu,L+.07,.765,.1);B(.05,.2,.06,alu,L+.07,.62,.28);                                     /* power-stage heatsinks */
+ [0,1,2,3].forEach(i=>{B(.075,.2,.016,dk,L+.085,.62,-.06-i*.03);B(.012,.2,.018,rgb[i%3],L+.128,.62,-.06-i*.03)});   /* memory */
+ /* liquid cooler: pump with a little screen, two tubes, radiator and fans under the roof */
+ put(new THREE.CylinderGeometry(.085,.085,.07,28),dk,L+.085,.61,.12,0,Math.PI/2);put(new THREE.TorusGeometry(.082,.009,8,32),rgb[2],L+.122,.61,.12,Math.PI/2);
+ const lcd=tex(128,128,(c)=>{c.fillStyle='#070b18';c.fillRect(0,0,128,128);c.textAlign='center';c.fillStyle='#7dd3fc';c.font='bold 20px "Sign Mitr",sans-serif';c.fillText('CPU',64,36);c.fillStyle='#fff';c.font='bold 46px "Sign Mitr",sans-serif';c.fillText('42°',68,82);c.fillStyle='#86efac';c.fillRect(34,96,42,6);c.fillStyle='#334155';c.fillRect(76,96,18,6)});
+ put(new THREE.CircleGeometry(.072,28),new THREE.MeshBasicMaterial({map:lcd}),L+.1215,.61,.12,Math.PI/2);
+ const tube=(p,r,m,n=16)=>put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(q=>new THREE.Vector3(...q))),n,r,7),m,0,0,0);
+ [0,.045].forEach(o=>tube([[L+.1,.66,.1+o],[L+.24,.7,.06+o],[L+.27,.76,-.1+o],[L+.24,.8,-.2+o]],.013,dk));
+ B(.3,.035,.62,dk,.02,.825,-.02);
+ const fan=(x,y,z,r,ry,rx,m)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.set(rx,ry,0,'YXZ');g.updateMatrix();const a=(geo,mat,px=0,py=0,pz=0,rz=0)=>{const o=new THREE.Mesh(geo,mat);const mm=new THREE.Matrix4().makeRotationZ(rz);mm.setPosition(px,py,pz);o.geometry.applyMatrix4(mm.premultiply(g.matrix));pc.add(o)};
+  a(new THREE.TorusGeometry(r,r*.1,8,30),m);a(new THREE.TorusGeometry(r*.3,r*.05,6,18),m,0,0,.004);a(new THREE.CircleGeometry(r*.28,18),dk,0,0,.003);for(let i=0;i<7;i++){const t=i*Math.PI*2/7;a(new THREE.BoxGeometry(r*.62,r*.3,.003),fanM,Math.cos(t)*r*.6,Math.sin(t)*r*.6,0,t+.35)}};
+ const fanM=M(style?0xf4f6ff:0x596180);
+ [-.21,-.02,.17].forEach((z,i)=>fan(.02,.795,z,.082,0,Math.PI/2,rgb[i]));        /* roof */
+ [.2,.4,.6].forEach((y,i)=>{fan(.12,y+.02,K-.03,.082,Math.PI,0,rgb[(i+1)%3]);fan(.1,y+.02,K+.016,.085,0,0,rgb[(i+1)%3])});     /* back, seen from both sides */
+ /* graphics card standing up, three fans to the glass */
+ B(.07,.21,.56,dk,L+.15,.235,-.05);B(.012,.215,.57,alu,L+.185,.235,-.05);B(.014,.016,.57,rgb[1],L+.187,.335,-.05);[-.235,-.05,.135].forEach((z,i)=>fan(L+.198,.225,z,.076,Math.PI/2,0,rgb[i]));
+ put(new THREE.PlaneGeometry(.3,.05),new THREE.MeshBasicMaterial({transparent:true,map:tex(256,44,(c)=>{c.fillStyle='#fff';c.font='italic bold 34px "Sign Kanit",sans-serif';c.textAlign='center';c.fillText('NOVA X9',128,34)})}),L+.187,.366,-.05,Math.PI/2);
+ B(.24,.09,.6,blk,.1,.08,.04);B(.004,.03,.4,rgb[2],.221,.09,.04);                                       /* power supply cover */
+ for(let i=0;i<9;i++)tube([[.0+i*.004,.12,.1+i*.013],[-.02,.26+i*.006,.2+i*.008],[L+.16,.44+i*.004,.25+i*.004],[L+.07,.5+i*.012,.3]],.0055,slv[i%3],10);   /* sleeved cables */
+ for(let i=0;i<6;i++)tube([[.04,.12,-.12+i*.013],[.03,.3,-.1+i*.013],[L+.15,.37,-.09+i*.013],[L+.14,.34,-.09+i*.013]],.0055,slv[i%3],10);
+ const glass=new THREE.MeshPhysicalMaterial({color:0xbfe6ff,transparent:true,opacity:.1,roughness:.04,metalness:.3,depthWrite:false});
+ [[.004,h-.03,d-.02,R,0],[w-.02,h-.03,.004,0,F]].forEach(([a,b,c,x,z])=>{const o=B(a,b,c,glass,x,h/2,z);o.renderOrder=3});
+ pack(pc);bake(pc,true);pc.children.forEach(o=>o.castShadow=false);
+ /* one plain box throws the shadow instead of 13,000 triangles */
+ put(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}),0,h/2,0).castShadow=true;pc.userData.rgb=rgb;pc.children.forEach(o=>{o.geometry.userData.shared=1});return pc}
+/* hues chosen as calm pairs, every other case white */
+let pcN=0;const PCHUE=[[.52,.06],[.92,.05],[.72,.08],[.44,.06],[.08,.04],[.6,.1],[.85,.08],[.5,.12]];
+function showPC(x,y,z,ry){const i=pcN++,g=pcModel(...PCHUE[i%PCHUE.length],i%2);g.scale.setScalar(.74);g.rotation.y=ry;add(g,x,y,z);return g}
 /* draw-call saver: bake a model's opaque parts into one matte + one metal mesh (colour per vertex); animated (Basic) and glass (Physical) parts stay separate */
 const PACK=[[.8,.05],[.38,.75]].map(([roughness,metalness])=>new THREE.MeshStandardMaterial({vertexColors:true,roughness,metalness}));
 /* NPC joints: merge every plain-coloured piece into one vertex-coloured flat mesh (1-2 draw calls per joint instead of one per colour) */
@@ -568,8 +604,8 @@ function packVC(j){NPCVC.forEach((mat,dbl)=>{const P=[],N=[],C=[];j.children.fil
 function pack(g){PACK.forEach((mat,metal)=>{const P=[],N=[],C=[];g.children.filter(o=>o.isMesh&&o.material.type=='MeshStandardMaterial'&&(o.material.metalness>.4)==!!metal).forEach(o=>{o.updateMatrix();const q=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrix),c=o.material.color,a=q.attributes.position.array;for(let i=0;i<a.length;i+=3){C.push(c.r,c.g,c.b);P.push(a[i],a[i+1],a[i+2]);N.push(q.attributes.normal.array[i],q.attributes.normal.array[i+1],q.attributes.normal.array[i+2])}g.remove(o);o.geometry.dispose()});
  if(!P.length)return;const geo=new THREE.BufferGeometry();[['position',P],['normal',N],['color',C]].forEach(([n,a])=>geo.setAttribute(n,new THREE.Float32BufferAttribute(a,3)));const m=new THREE.Mesh(geo,mat);m.castShadow=m.receiveShadow=true;g.add(m)})}
 function table(x,z,w,d){box(x,.72,z,w,.08,d,World.mats.counter);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>box(x+a*(w/2-.1),.34,z+b*(d/2-.1),.09,.68,.09,0x2d3038))}
-table(-3.4,-4.2,2.6,.8);table(3.4,-4.2,2.6,.8);[-4.1,-2.7,2.7,4.1].forEach((x,i)=>showPC(x,.76,-4.2,-Math.PI/2,0x00e5ff));
-table(-2.9,1.1,1.8,1);showPC(-3.35,.76,1.1,.7,0xff33aa);
+table(-3.4,-4.2,2.6,.8);table(3.4,-4.2,2.6,.8);[-4.1,-2.7,2.7,4.1].forEach((x,i)=>showPC(x,.76,-4.2,-Math.PI/2));
+table(-2.9,1.1,1.8,1);showPC(-3.35,.76,1.1,.7);
 /* animated cartoon dancer shown on the shop displays (drawn live on a canvas; original character, no video) */
 const DANCE=(()=>{const cv=document.createElement('canvas');cv.width=320;cv.height=180;const t=new THREE.CanvasTexture(cv);t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;let last=-1;
  const limb=(c,x,y,a1,l1,a2,l2,w,col)=>{const x1=x+Math.sin(a1)*l1,y1=y+Math.cos(a1)*l1,x2=x1+Math.sin(a2)*l2,y2=y1+Math.cos(a2)*l2;c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(x,y);c.lineTo(x1,y1);c.lineTo(x2,y2);c.stroke();return[x2,y2]};
@@ -617,7 +653,7 @@ box(-2.45,.81,.9,.4,.04,.25,0x222222);box(-2.45,.94,.88,.06,.22,.06,0x222222);bo
 sign(-5.96,2.95,-1.4,3.4,.5,Math.PI/2,plate('อุปกรณ์ · COMPONENTS',66),1024,150);
 /* ผนังจอขวา */
 [-3.2,-1.4,.4].forEach((z,i)=>{box(5.95,1.85,z,.07,.96,1.6,0x0c0d10);dscr(5.9,1.85,z,1.5,.86,-Math.PI/2)});
-table(5.35,-1.4,.9,4.4);[-2.9,-1.5,-.1].forEach(z=>showPC(5.35,.76,z,Math.PI,0x7cff6b));
+table(5.35,-1.4,.9,4.4);[-2.9,-1.5,-.1].forEach(z=>showPC(5.35,.76,z,Math.PI));
 sign(5.96,2.95,-1.4,3.4,.5,-Math.PI/2,text('#14181f','#fff','จอ · เครื่องโชว์',64),1024,150);
 /* กระถางต้นไม้ */
 [[-5.4,3.4],[5.4,2.6],[5.4,-4.3]].forEach(([x,z])=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.28,.2,.45,14),mt(0xb5651d));p.castShadow=true;add(p,x,.23,z);for(let i=0;i<5;i++){const l=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),mt(0x2f8f45));l.castShadow=true;add(l,x+Math.cos(i*1.26)*.16,.62+(i%2)*.2,z+Math.sin(i*1.26)*.16)}});
@@ -898,13 +934,13 @@ const queue=()=>people.filter(p=>p.kind=='cust');
 function arrive(){if(!s.open){toast('🔒 '+L(['ร้านปิดอยู่ — เปิดร้านก่อนถึงจะมีลูกค้า','The shop is closed — open it to get customers']));return false}const q=queue();if(q.length>=SLOTS.length)return false;const cu=K.customer(s.money,q.map(p=>p.cu.name[0])),look=randomLook(cu.female),from=firstCust?port(false,0,0,10):port(false,side()*16,0,8),sg=Math.sign(from.x),p=spawn('cust',from.x,from.z,look);firstCust=false;cu.limit=cu.limit||Math.round((300+Math.random()*180)/30)*30;p.cu=cu;p.look=look;p.ready=false;const slot=SLOTS[q.length];
  go(p,[[from.x,-6.3],[sg*1.2,-6.1],DOOR_OUT,DOOR_IN,slot],()=>{p.ready=true;p.face=0;p.pat=p.patMax=110+Math.random()*80;chime();if(s.started){say([`${cu.name[0]}เข้าร้านแล้ว! คลิกที่ลูกค้าเพื่อคุย`,`${cu.name[1]} is waiting — click to talk`]);toast(L([`🔔 ${cu.name[0]}รออยู่ที่เคาน์เตอร์`,`🔔 ${cu.name[1]} is at the counter`]))}ui()});ui();return true}
 const chime=()=>{tone(988,.18,'sine',.05);tone(784,.3,'sine',.05,.16)};
-function reslot(){queue().forEach((p,i)=>{const to=SLOTS[i],end=p.path.length?p.path[p.path.length-1]:null;if(end){p.path[p.path.length-1]=to.slice()}else if(Math.hypot(p.f.g.position.x-to[0],p.f.g.position.z-to[1])>.05){p.ready=false;go(p,[to],()=>{p.ready=true;p.face=0;ui()})}})}
+function reslot(){queue().forEach((p,i)=>{const to=SLOTS[i],end=p.path.length?p.path[p.path.length-1]:null;if(end){p.path=Nav.trip([p.f.g.position.x,p.f.g.position.z],[...p.path.slice(0,-1),to])}else if(Math.hypot(p.f.g.position.x-to[0],p.f.g.position.z-to[1])>.05){p.ready=false;go(p,[to],()=>{p.ready=true;p.face=0;ui()})}})}
 function leave(p,msg){const z=p.f.g.position.z,to=port(false,side()*16,0,8),out=[DOOR_OUT,[Math.sign(to.x)*1.5,-6.3],[to.x,-6.4],[to.x,to.z]];p.kind='leaving';p.text=msg||'';p.hold=msg?2.4:0;go(p,z>-4.6?[DOOR_IN,...out]:out.slice(1),()=>remove(p));reslot();ui()}
 const accept=p=>leave(p,L([p.cu.female?'ขอบคุณค่ะ เดี๋ยวกลับมารับนะคะ':'ขอบคุณครับ เดี๋ยวกลับมารับนะครับ','Thanks! I\'ll be back to pick it up']));
 const decline=p=>leave(p,L(['ไม่เป็นไร ไว้โอกาสหน้า 😢','Oh well, maybe next time 😢']));
 /* ลูกค้ากลับมารับเครื่อง */
 function deliver(cu,look,done){const from=port(false,0,0,10),p=spawn('pickup',from.x,from.z,look||randomLook(cu.female));p.speed=2.6;p.cu=cu;
- const pc=showPC(2.75,1.08,1.68,-Math.PI/2,0x00e5ff);p.box=pc;
+ const pc=showPC(2.75,1.08,1.68,-Math.PI/2);p.box=pc;
  go(p,[[from.x,-6.3],DOOR_OUT,DOOR_IN,[2.6,-1],[3.35,.7]],()=>{p.face=0;chime();p.text=L([p.cu.female?'ว้าว สวยมากค่ะ! ขอบคุณค่ะ ❤':'ว้าว สวยมากครับ! ขอบคุณครับ ❤','Wow, it looks great! Thank you ❤']);p.cheer=3;setTimeout(done,0);
   p.wait=3.2;p.after=()=>{scene.remove(pc);pc.position.set(0,.82,.36);pc.rotation.y=-Math.PI/2;pc.userData.pc=1;p.f.g.add(pc);p.carry=true;leave(p,L(['บ๊ายบาย 👋','Bye 👋']));p.hold=0}})}
 function clear(){while(people.length){const p=people[0];if(p.box&&!p.carry)scene.remove(p.box);remove(p)}tCust=1.2}
@@ -1093,7 +1129,16 @@ let navDirty=false;
 function renav(){navDirty=true}   /* call after adding or removing furniture */
 function navTick(){if(!navDirty||typeof Life=='undefined')return;navDirty=false;const C=typeof Critters!='undefined'&&Critters.all||[],B=typeof Bustle!='undefined'&&Bustle.riders||[];
  Nav.build(scene,new Set([...people,sellerP,...KEEPERS].map(p=>p.f.g).concat(cars.map(c=>c.g),animals.map(o=>o.o.g),C.map(o=>o.g),B.map(r=>r.g),(Life.flock||[]).map(b=>b.g),Life.movers||[],pigeons.map(b=>b.o.g),typeof Realism!='undefined'?Realism.items.filter(o=>!o.visible):[],doors.map(d=>d.g),[backDoor,bdPanel,ceil])),
-  [SHOPZ,...ZONES].map(Z=>({x:Z.x,z:Z.fz,hx:Z.door,hz:.45})).concat([{x:-6,z:BDOOR.z,hx:.75,hz:.42}]))}
+  [SHOPZ,...ZONES].map(Z=>({x:Z.x,z:Z.fz,hx:Z.door,hz:.45})).concat([{x:-6,z:BDOOR.z,hx:.75,hz:.42}]));
+ /* whoever set off before this map existed (page load, new furniture) gets a fresh route */
+ [...people,sellerP].forEach(p=>{if(p.path&&p.path.length)p.path=Nav.trip([p.f.g.position.x,p.f.g.position.z],p.path)})}
+/* people give way: a walker is pushed off anyone nearer than two shoulders, leaning to its right so two who meet head-on pass each other */
+const bodies=()=>[sellerP.f.g,...people.filter(p=>!p.gone).map(p=>p.f.g),...(typeof Life!='undefined'&&Life.movers||[]),...KEEPERS.map(k=>k.f.g)];
+/* pushed off course so the next step would enter an object → plan again from here (at most twice a second) */
+function strayed(p,g,sx,sz,T){if(!Nav.solid(g.position.x+sx,g.position.z+sz)||Nav.solid(g.position.x,g.position.z)||T-(p.rr||-9)<.5)return false;p.rr=T;p.path=Nav.trip([g.position.x,g.position.z],p.path);return true}
+function giveWay(g,dt,all,p){if((p.sq=(p.sq||0)-dt)>0)return;   /* boxed in for .8 s: slip past for a moment instead of standing there */
+ const ox=g.position.x,oz=g.position.z;for(const o of all){if(o===g)continue;let dx=g.position.x-o.position.x,dz=g.position.z-o.position.z;const d=Math.hypot(dx,dz);if(d>.56||d<1e-4)continue;const k=Math.min(.56-d,dt*1.3)/d,x=g.position.x+(dx-dz*.7)*k,z=g.position.z+(dz+dx*.7)*k;if(!Nav.solid(x,z)&&rules(x,z)){g.position.x=x;g.position.z=z}}
+ const h=p.at||(p.at=[ox,oz,0]);if(Math.hypot(h[0]-ox,h[1]-oz)>.35){h[0]=ox;h[1]=oz;h[2]=0}else if((h[2]+=dt)>.8){h[2]=0;p.sq=1.2}}
 function rules(x,z){const R=.24;
  if(x<-5.3&&x>-6.6&&Math.abs(z-BDOOR.z)<.42&&z>-4)return true;
  for(const Z of [SHOPZ,...ZONES]){if(Math.abs(x-Z.x)>Z.w/2)continue;const dz=(z-Z.fz)*-Z.face;if(dz<=-(.15+R))continue;
@@ -1153,7 +1198,8 @@ function povTick(dt){if(!pov)return false;const p=pov.p,g=p.f.g;if(p.gone){exitP
  if(!(pov.y>.05)&&!canStand(g.position.x,g.position.z)){pov.stuckT=(pov.stuckT||0)+dt;if(pov.stuckT>.35){pov.stuckT=0;unstick(g.position)}}else pov.stuckT=0;   /* never trapped: inside a wall/prop after a teleport, faint, crash or a pushing NPC -> step to the nearest open spot */
  let moving=false;if(f||r){const sp=(crouch?1:run?4.5:2.2)*(s.hurt?.85-.25*(s.hurt-1):1)*(typeof Surv!='undefined'?Surv.slow:1)*dt,fx=Math.sin(pov.yaw),fz=Math.cos(pov.yaw),len=Math.hypot(f,r);
   const mx=(fx*f-fz*r)/len*sp,mz=(fz*f+fx*r)/len*sp,x=g.position.x,z=g.position.z;
-  slide(g.position,mx,mz,canStand);moving=Math.hypot(g.position.x-x,g.position.z-z)>sp*.2;
+  {const near=[...bodies().filter(o=>o!==g).map(o=>[o,.42]),...animals.map(a=>[a.o.g,.3])];   /* the player cannot walk through people or pets, but can always step away */
+   slide(g.position,mx,mz,(x,z)=>canStand(x,z)&&!near.some(([o,r])=>{const n=Math.hypot(o.position.x-x,o.position.z-z);return n<r&&n<Math.hypot(o.position.x-g.position.x,o.position.z-g.position.z)}))}moving=Math.hypot(g.position.x-x,g.position.z-z)>sp*.2;
   if(pov.third)turn(g,Math.atan2(mx,mz),dt*1.5)}
  if(!pov.third)g.rotation.y=pov.yaw;   /* 3rd person: the body only turns while walking, so the camera can orbit round to see the face */
  if(g.position.x<-5.78&&g.position.x>-6.8&&Math.abs(g.position.z-BDOOR.z)<.5&&!going)goWorkshop();   /* only at our back door, not any spot that far left (e.g. a soi) */
@@ -1188,10 +1234,10 @@ function update(dt,T){
   {const W=people.filter(p=>p.kind=='walk'),cap=Math.max(1,Math.round((typeof Settings!='undefined'&&Settings.st.q=='low'?5:9)*crowd));if(W.length>cap){const far=W.map(p=>[p,p.f.g.position.distanceTo(camera.position)]).filter(a=>a[1]>16&&!seen(a[0].f.g.position.x,a[0].f.g.position.z)).sort((a,b)=>b[1]-a[1])[0];if(far)remove(far[0])}}   /* as night falls, quietly drop walkers far from view */
   if(people.filter(p=>p.kind=='walk').length<Math.max(1,Math.round((typeof Settings!='undefined'&&Settings.st.q=='low'?5:9)*crowd))){const opp=Math.random()<.45,z=opp?-16.95-Math.random()*.3:-6.25-Math.random()*.4,   /* middle of each pavement, clear of shop fronts and the kerb line */from=port(opp,RR(-40,40),0,14),to=port(opp,from.x,9,45),p=spawn('walk',from.x,from.z);go(p,[[from.x,z],[to.x,z],[to.x,to.z]],()=>remove(p))}}
  if((tLook-=dt)<=0){tLook=10+Math.random()*14;if(s.open&&people.filter(p=>p.kind=='look').length<2)browse()}
- let near=false;
+ let near=false;const BOD=bodies();
  for(const p of people.slice()){if(p.gone)continue;const g=p.f.g;p.t+=dt;let moving=false;if(p.ctl){if(nearDoor(g))near=true;continue}
   if(p.path.length){const [tx,tz]=p.path[0],dx=tx-g.position.x,dz=tz-g.position.z,d=Math.hypot(dx,dz);p.v=lerp(p.v==null?p.speed*.4:p.v,p.speed*(p.path.length==1&&p.kind!='walk'?Math.max(.35,Math.min(1,d/.8)):1),Math.min(1,dt*3));const step=p.v*dt;
-   if(d<=step){g.position.x=tx;g.position.z=tz;p.path.shift();if(!p.path.length){p.v=p.speed*.4;const f=p.done;p.done=null;f&&f();if(p.gone)continue}}else{g.position.x+=dx/d*step;g.position.z+=dz/d*step;moving=true;turn(g,Math.atan2(dx,dz),dt)}}
+   if(d<=step){g.position.x=tx;g.position.z=tz;p.path.shift();if(!p.path.length){p.v=p.speed*.4;const f=p.done;p.done=null;f&&f();if(p.gone)continue}}else{if(strayed(p,g,dx/d*step,dz/d*step,T))continue;g.position.x+=dx/d*step;g.position.z+=dz/d*step;moving=true;turn(g,Math.atan2(dx,dz),dt);if(p.path.length>1||d>.7)giveWay(g,dt,BOD,p)}}
   if(!moving&&p.face!==null)turn(g,p.face,dt);
   if(p.cheer>0)p.cheer-=dt;
   anim(p,dt,moving,{carry:p.carry,cheer:p.cheer>0,wave:p.kind=='cust'&&p.ready&&!moving});
@@ -1209,7 +1255,7 @@ function update(dt,T){
   let want=Math.abs(c.v);if(SIG.st!='car'&&dist>-.2&&dist<12&&!(SIG.st=='yellow'&&dist<1.2))want=Math.max(0,Math.min(want,(dist-.1)*1.3));
   for(const o of cars){if(o===c||Math.sign(o.v)!==dir)continue;const gap=(o.g.position.x-c.g.position.x)*dir;if(gap>0&&gap<9)want=Math.min(want,Math.max(0,(gap-3.6)*1.1))}   /* keep a gap to the car ahead */
   c.sp+=(want-c.sp)*Math.min(1,dt*(want<c.sp?3.5:1.2));c.g.position.x+=dir*c.sp*dt;const W=c.g.children[0].userData.wheels;if(W)for(const w of W)w.rotation.z-=c.sp*dt/.3;if(Math.abs(c.g.position.x)>56){c.g.position.x=-dir*56;c.wait=restTime()}}   /* wraps inside the dark end tunnels */
- showRings.forEach(r=>r.m.color.setHSL((T*.15+r.o+10)%1,.95,.55));
+
  if((cullT-=dt)<=0){cullT=.3;const c=camera.position;ZONES.forEach(z=>{z.g.visible=Math.hypot(c.x-z.x,c.z-z.fz)<27});KEEPERS.forEach(k=>{k.f.g.visible=k.ctl||k.f.g.position.distanceTo(c)<22});DIST.forEach(o=>{o.visible=Math.hypot(c.x-o.position.x,c.z-o.position.z)<36});people.forEach(p=>{if(p.kind=='walk'&&!p.ctl)p.f.g.visible=Math.hypot(c.x-p.f.g.position.x,c.z-p.f.g.position.z)<45})}   /* far shops: skip their insides and staff (fog hides them anyway) */
  KEEPERS.forEach(k=>{if(k.ctl||!k.f.g.visible)return;k.t+=dt;anim(k,dt,false,{})});
  sellerP.t+=dt;if(!sellerP.ctl){const g=sellerP.f.g;if(sellerP.path&&sellerP.path.length){const [tx,tz]=sellerP.path[0],dx=tx-g.position.x,dz=tz-g.position.z,d=Math.hypot(dx,dz),st=1.5*dt;
@@ -1242,4 +1288,4 @@ function bake(par,same){const by=new Map();par.children.slice().forEach(o=>{cons
 [scene,upper,...ZONES.map(z=>z.g)].forEach(p=>bake(p));
 /* upload every shader and texture once (behind the menu) instead of freezing the first time something comes into view */
 function warm(){const off=[],up=upper.visible;upper.visible=true;scene.traverse(o=>{if(o.frustumCulled){o.frustumCulled=false;off.push(o)}});ren.render(scene,camera);off.forEach(o=>o.frustumCulled=true);upper.visible=up}
-return{bake,canStand,renav,port,tunnelWait,restTime,spawn,remove,animals,pigeons,get occ(){return OCC},intMats,DIST,trees,infoBoxes:()=>infoBox.l||[],shadowEvery:3,setMood,infoBox,browse,get cam(){return camera},unglow:g=>g.traverse(o=>{if(o.material)NPCM.delete(o.material)}),addObst:(x,z,r)=>SOB.push([x,z,r]),get sig(){return SIG.st},XW,get cars(){return cars},get sob(){return SOB},warm,anim,goWorkshop,fromWorkshop,respawn,pressCross,get nearBtn(){return !!nearBtn()},get nearPharm(){return !!nearPharm()},heal,hurtFX,figure,randomLook,get nearCab(){const c=nearCab();return c&&c.id},camBtn,enterPOV,exitPOV,togglePOV,get pov(){return pov},newDay,toggleOpen,closeShop,isNight,get hhmm(){return hhmm()},get everyone(){return[...people,sellerP,...KEEPERS]},scene,camera,update,frame,bubbles,queue,arrive,accept,decline,deliver,clear,setView,get view(){return view},people,get zones(){return ZONES},alleys:ALLEYS}})();
+return{bake,pcModel,canStand,giveWay,bodies,strayed,renav,port,tunnelWait,restTime,spawn,remove,animals,pigeons,get occ(){return OCC},intMats,DIST,trees,infoBoxes:()=>infoBox.l||[],shadowEvery:3,setMood,infoBox,browse,get cam(){return camera},unglow:g=>g.traverse(o=>{if(o.material)NPCM.delete(o.material)}),addObst:(x,z,r)=>SOB.push([x,z,r]),get sig(){return SIG.st},XW,get cars(){return cars},get sob(){return SOB},warm,anim,goWorkshop,fromWorkshop,respawn,pressCross,get nearBtn(){return !!nearBtn()},get nearPharm(){return !!nearPharm()},heal,hurtFX,figure,randomLook,get nearCab(){const c=nearCab();return c&&c.id},camBtn,enterPOV,exitPOV,togglePOV,get pov(){return pov},newDay,toggleOpen,closeShop,isNight,get hhmm(){return hhmm()},get everyone(){return[...people,sellerP,...KEEPERS]},scene,camera,update,frame,bubbles,queue,arrive,accept,decline,deliver,clear,setView,get view(){return view},people,get zones(){return ZONES},alleys:ALLEYS}})();
