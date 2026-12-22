@@ -68,40 +68,12 @@ const pn=(x,y,z,w,h,ry,m)=>{const mm=m&&m.isTexture?new THREE.MeshBasicMaterial(
 const bx=(x,y,z,w,h,d,c,par=sc)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c=='number'?M(c,0,{roughness:.8}):c);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;par.add(o);return o};
 /* retail-packaging look: dark body, accent swoosh, product illustration, model name, spec strip, barcode */
 const MODEL={GPU:['XG-7800','16GB GDDR7'],CPU:['Core Z9 7700','8C / 16T'],RAM:['DDR5 6000','32GB KIT'],SSD:['NV-4000','1TB NVMe'],PSU:['PRO 850W','80+ GOLD'],FAN:['AERO 120','ARGB'],RGB:['LUMA STRIP','5V ARGB']};
-const boxTex=(label,col)=>tex(256,256,(c,w,h)=>{const m=MODEL[label]||['',''];
- c.fillStyle='#0d0f14';c.fillRect(0,0,w,h);
- const bg=c.createLinearGradient(0,0,w,h);bg.addColorStop(0,col);bg.addColorStop(.55,'#12141a');bg.addColorStop(1,'#07080b');c.fillStyle=bg;c.fillRect(0,0,w,h);
- c.fillStyle=col;c.globalAlpha=.55;c.beginPath();c.moveTo(0,h*.62);c.lineTo(w,h*.3);c.lineTo(w,h*.42);c.lineTo(0,h*.76);c.fill();c.globalAlpha=1;     /* swoosh */
- c.fillStyle='#fff';c.font='bold 22px "Sign Mitr",system-ui';c.textAlign='left';c.fillText('.COM',14,28);c.font='bold 11px "Sign Mitr",system-ui';c.fillStyle='rgba(255,255,255,.7)';c.fillText('GAMING SERIES',14,42);
- c.textAlign='right';c.fillStyle='#fff';c.font='900 40px "Sign Mitr",system-ui';c.fillText(label,w-14,40);
- /* illustration */
- c.save();c.translate(w/2,h*.5);c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=10;c.shadowOffsetY=4;
- const grad=(x0,y0,x1,y1,a,b)=>{const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g};
- const fan=(x,y,r)=>{c.fillStyle='#050608';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle='#2a2e38';for(let i=0;i<7;i++){c.beginPath();c.moveTo(x,y);c.arc(x,y,r*.9,i*.9,i*.9+.55);c.fill()}c.fillStyle='#111';c.beginPath();c.arc(x,y,r*.22,0,7);c.fill()};
- if(label=='GPU'){c.fillStyle=grad(-70,-22,70,28,'#3b4150','#15181f');c.fillRect(-72,-24,144,50);fan(-34,1,21);fan(26,1,21);c.fillStyle=col;c.fillRect(-72,24,144,3);c.fillStyle='#c9a24a';c.fillRect(-50,26,70,5)}
- else if(label=='CPU'){c.fillStyle='#1a1d25';c.fillRect(-42,-42,84,84);c.fillStyle=grad(-30,-30,30,30,'#e1e5ec','#8d939c');c.fillRect(-30,-30,60,60);c.fillStyle='#4a505b';c.font='bold 11px "Sign Mitr",system-ui';c.textAlign='center';c.fillText(m[0].toUpperCase(),0,-4);c.fillText('LGA',0,10);c.fillStyle='#c9a24a';for(let i=-3;i<=3;i++){c.fillRect(-46,i*10-1,4,3);c.fillRect(42,i*10-1,4,3);c.fillRect(i*10-1,-46,3,4);c.fillRect(i*10-1,42,3,4)}}
- else if(label=='RAM'){c.fillStyle=grad(0,-20,0,24,'#444a58','#1a1d25');c.fillRect(-74,-22,148,40);c.fillStyle='#0b0c10';for(let i=0;i<8;i++)c.fillRect(-64+i*17,-14,13,22);c.fillStyle='#c9a24a';for(let i=0;i<30;i++)c.fillRect(-72+i*4.9,18,3,6)}
- else if(label=='SSD'){c.fillStyle='#1d5e3a';c.fillRect(-72,-14,144,30);c.fillStyle='#0b0c10';[-52,-8,28].forEach((x,i)=>c.fillRect(x,-9,i?30:34,20));c.fillStyle='#c9a24a';for(let i=0;i<10;i++)c.fillRect(-72,-12+i*3,4,2)}
- else if(label=='PSU'){c.fillStyle=grad(-60,-40,60,40,'#3a3f4c','#14161c');c.fillRect(-62,-40,124,80);fan(0,0,30);c.strokeStyle='#555';c.lineWidth=1.2;for(let r=8;r<30;r+=7){c.beginPath();c.arc(0,0,r,0,7);c.stroke()}c.fillStyle=col;c.fillRect(-62,36,124,4)}
- else if(label=='FAN'){fan(0,0,46);c.strokeStyle=col;c.lineWidth=4;c.beginPath();c.arc(0,0,50,0,7);c.stroke()}
- else{c.strokeStyle=col;c.lineWidth=10;c.lineCap='round';c.beginPath();c.moveTo(-70,10);c.bezierCurveTo(-30,-30,30,50,70,0);c.stroke()}
- c.restore();c.shadowColor='transparent';
- /* model name + spec */
- c.textAlign='left';c.fillStyle='#fff';c.font='bold 20px "Sign Mitr",system-ui';c.fillText(m[0],14,h-52);c.fillStyle=col;c.font='bold 13px "Sign Mitr",system-ui';c.fillText(m[1],14,h-36);
- c.fillStyle='rgba(255,255,255,.12)';c.fillRect(0,h-26,w,26);
- c.fillStyle='#fff';for(let i=0;i<38;i++){const bw=1+((i*7)%3);c.fillRect(w-96+i*2.3,h-22,bw*.9,18)}      /* barcode */
- c.font='9px "Sign Mitr",system-ui';c.fillStyle='rgba(255,255,255,.75)';c.fillText('RGB • HIGH PERF • 3Y WARRANTY',14,h-9);
- c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=3;c.strokeRect(1.5,1.5,w-3,h-3)});
+const partTex=(label,face)=>{const t=new THREE.CanvasTexture(ProdArt.part(label,face,MODEL[label]));t.anisotropy=8;return t};   /* art lives in prodart.js */
 const PRODUCTS=[['GPU','#a3202a'],['CPU','#1f58b8'],['RAM','#242830'],['SSD','#c98b00'],['PSU','#1f8a4c'],['FAN','#6d3fa0'],['RGB','#0b7d86']];
 /* proper retail box: art on the front/back, branded side panels, dark lid; face = which side looks at the shopper ('+x','-x','+z','-z') */
-const sideTex=(label,col)=>tex(128,256,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'#0b0c10');g.addColorStop(.5,col);g.addColorStop(1,'#0b0c10');c.fillStyle=g;c.fillRect(0,0,w,h);
- c.fillStyle='rgba(0,0,0,.35)';c.fillRect(0,h*.68,w,h*.32);c.save();c.translate(w/2+12,h*.42);c.rotate(-Math.PI/2);c.fillStyle='#fff';c.font='900 46px "Sign Mitr",system-ui';c.textAlign='center';c.fillText(label,0,0);c.restore();
- c.fillStyle='#fff';c.font='bold 18px "Sign Mitr",system-ui';c.textAlign='center';c.fillText('.COM',w/2,h*.78);c.fillStyle='rgba(255,255,255,.6)';c.font='9px "Sign Mitr",system-ui';['• RGB SYNC','• 3Y WARRANTY','• PREMIUM'].forEach((s,i)=>c.fillText(s,w/2,h*.85+i*12));
- c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=3;c.strokeRect(1.5,1.5,w-3,h-3)});
-const lidTex=col=>tex(128,128,(c,w,h)=>{c.fillStyle='#14161c';c.fillRect(0,0,w,h);c.fillStyle=col;c.fillRect(0,h*.42,w,h*.16);c.fillStyle='#fff';c.font='bold 20px "Sign Mitr",system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('.COM',w/2,h/2+1);c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=3;c.strokeRect(1.5,1.5,w-3,h-3)});
-const boxSets={};const productMats=(i,face='+z')=>{const k=i%PRODUCTS.length,key=k+face;if(boxSets[key])return boxSets[key];const [lb,col]=PRODUCTS[k],sh=(m)=>new THREE.MeshStandardMaterial({map:m,roughness:.38,metalness:.08});
- const art=productMat(k),side=sh(sideTex(lb,col)),lid=sh(lidTex(col)),F={'+x':0,'-x':1,'+z':4,'-z':5}[face],B=F^1,arr=[side,side,lid,lid,side,side];arr[F]=art;arr[B]=art;return boxSets[key]=arr};
-let boxMats;const productMat=i=>{boxMats=boxMats||PRODUCTS.map(p=>new THREE.MeshStandardMaterial({map:boxTex(p[0],p[1]),roughness:.42,metalness:.08}));return boxMats[i%boxMats.length]};
+const boxSets={};const productMats=(i,face='+z')=>{const k=i%PRODUCTS.length,key=k+face;if(boxSets[key])return boxSets[key];const [lb]=PRODUCTS[k],sh=(m)=>new THREE.MeshStandardMaterial({map:m,roughness:.38,metalness:.08});
+ const art=productMat(k),side=sh(partTex(lb,'side')),lid=sh(partTex(lb,'lid')),F={'+x':0,'-x':1,'+z':4,'-z':5}[face],B=F^1,arr=[side,side,lid,lid,side,side];arr[F]=art;arr[B]=art;return boxSets[key]=arr};
+let boxMats;const productMat=i=>{boxMats=boxMats||PRODUCTS.map(p=>new THREE.MeshStandardMaterial({map:partTex(p[0],'front'),roughness:.42,metalness:.08}));return boxMats[i%boxMats.length]};
 {const fl=new THREE.Mesh(new THREE.PlaneGeometry(60,60),mats.benchFloor);fl.rotation.x=-Math.PI/2;fl.position.y=-7;fl.receiveShadow=true;sc.add(fl);
  pn(0,1,-12,44,18,0,mats.benchWall);pn(0,1,20,44,18,Math.PI,mats.benchWall);pn(-22,1,0,40,18,Math.PI/2,mats.benchWall);pn(22,1,0,40,18,-Math.PI/2,mats.benchWall);
  const ce=pn(0,9.5,0,44,40,0,M(0xe9ecf2,0,{roughness:1,metalness:0}));ce.rotation.x=Math.PI/2;
