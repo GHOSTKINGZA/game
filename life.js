@@ -98,7 +98,7 @@ function shopTick(dt){if((tShop-=dt)<=0){const hr=(typeof s!='undefined'?s.clock
  shoppers.slice().forEach(p=>{p.t+=dt;const g=p.f.g;let moving=false;
   if(p.path.length){const [x,z]=p.path[0],dx=x-g.position.x,dz=z-g.position.z,d=Math.hypot(dx,dz);
    if(d<.06){p.path.shift();if(!p.path.length){if(p.after){g.rotation.y=p.face;p.hold=p.wait}else{dropShopper(p);return}}}
-   else{const st=Math.min(d,p.speed*dt);g.position.x+=dx/d*st;g.position.z+=dz/d*st;g.rotation.y=Math.atan2(dx,dz);moving=true}}
+   else{const st=Math.min(d,p.speed*dt);if(Shop.strayed(p,g,dx/d*st,dz/d*st,p.t))return;g.position.x+=dx/d*st;g.position.z+=dz/d*st;if(p.path.length>1)Shop.giveWay(g,dt,Shop.bodies(),p);g.rotation.y=Math.atan2(dx,dz);moving=true}}
   else if(p.hold>0){p.hold-=dt;if(p.hold<=0){p.path=Nav.trip([g.position.x,g.position.z],p.after);p.after=null}}
   Shop.anim(p,dt,moving)})}
 
