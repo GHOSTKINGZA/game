@@ -30,8 +30,8 @@ const trayKey=k=>k=='mobo'?(O().b=='i'?'mbI':'mbA'):k=='cpu'?(O().b=='i'?'cpuI':
 const done=k=>k=='ram'?ramN()>=O().ram:got(trayKey(k));
 const pname=k=>{const t=trayKey(k);if(t=='paste')return L(['ซิลิโคน','thermal paste']);try{const x=partFor(t);return k=='case'?L(x.n):x.name}catch(e){return t}};
 function groups(){const q=O(),p=spec(),g=[['panel'],['psu'],['mobo'],['cpu'],['paste','cooler'],['ram'],q.gpu?['nvme','gpu']:['nvme'],['fan'],['cab']];
- if(p.strip||K.DESK.some(k=>p[k]))g.push(['extra']);g.push(['power']);return g}
-const FOCUS={panel:'all',psu:'psu',mobo:'mobo',cpu:'cpu',paste:'cpu',cooler:'cpu',ram:'ramgpu',nvme:'ramgpu',gpu:'ramgpu',fan:'all',cab:'all',extra:'desk',power:'desk'};
+ if(p.strip||K.DESK.some(k=>p[k]))g.push(['extra']);g.push(['rear'],['power']);return g}
+const FOCUS={panel:'all',psu:'psu',mobo:'mobo',cpu:'cpu',paste:'cpu',cooler:'cpu',ram:'ramgpu',nvme:'ramgpu',gpu:'ramgpu',fan:'all',cab:'all',extra:'desk',rear:'desk',power:'desk'};
 const zc=z=>({x:z[0]+z[2]/2,y:z[1]+z[3]/2});
 function info(){if(!s.job)return null;
  const st=steps(),n=st.length,i=st.findIndex(x=>!x[1]());
@@ -51,8 +51,9 @@ function info(){if(!s.job)return null;
   if(p.strip&&!s.led)r.act=['เปิดแท็บ 🌈 RGB แล้วกดติดแถบไฟ','Open 🌈 RGB and install the light strip'];
   else{const k=K.DESK.find(k=>p[k]&&!s.desk[k]);r.key=k;r.tab='parts';r.act=k?['เลือก “'+K.get(p[k]).name+'” ในถาดเพื่อวางบนโต๊ะ','Pick “'+K.get(p[k]).name+'” in the tray to place it on the desk']:['เกือบเสร็จแล้ว','Almost done']}
   r.focus='desk';return r}
+ if(key=='rear'){r.act=['กดปุ่ม “🔌 หลังเครื่อง” ในแถบล่าง แล้วเสียบสายไฟ AC · เปิดสวิตช์ PSU · สายจอ · USB · LAN หรือ Wi-Fi','Press “🔌 Rear I/O” in the bottom bar, then plug AC · flip the PSU switch · display · USB · LAN or Wi-Fi'];r.key='io';r.focus='desk';return r}
  if(key=='power'){r.act=['กดปุ่ม ⏻ เปิดเครื่อง (POST) ที่แถบด้านข้าง','Press ⏻ Power On (POST) in the side panel'];r.focus='desk';
-  if(Object.keys(s.cab).some(id=>C[id].g&&!s.cab[id].neat))r.warn.push(['ยังมีสายที่ไม่ได้ร้อยผ่านช่องจัดสาย (คะแนนจัดสายจะไม่เต็ม)','Some cables are not routed through the grommet (lower cable score)']);return r}
+  if(RQ().some(id=>s.cab[id]&&!s.cab[id].neat&&!s.cab[id].w))r.warn.push(['ยังมีสายที่ไม่ได้จัด: แตะที่สาย หรือกด 🪄 จัดให้อัตโนมัติ ในแท็บสายในเคส (คะแนนจัดสายจะไม่เต็ม)','Some cables are untidy: tap a cable or press 🪄 Auto-tidy in the Cables tab (lower cable score)']);return r}
  const k=grp.find(x=>!done(x));if(!k)return r;key=k;r.focus=FOCUS[k]||'all';
  const t=trayKey(k),nm=pname(k);r.key=t;r.tab='parts';
  if(k=='paste'){r.act=s.sel=='paste'?['ลากไปวางที่กรอบกลางซีพียู','Drag it onto the CPU outline']:['เลือก “ซิลิโคน” ในถาด แล้ววางที่ซีพียู','Pick “thermal paste” in the tray and put it on the CPU']}
@@ -64,6 +65,7 @@ function info(){if(!s.job)return null;
 const esc=t=>String(t).replace(/[<>&]/g,'');
 function render(r){
  if(!r){stepEl.style.display='none';return}
+ if(window.Kid&&Kid.on){stepEl.style.display='block';stepEl.className='kid5';stepEl.innerHTML=Kid.card(r,groups());return}stepEl.className='';   /* beginner mode: a bigger, friendlier card */
  const pct=Math.round(Math.min(r.i<0?r.n:r.i,r.n)/r.n*100);
  stepEl.style.display='block';
  stepEl.innerHTML=`<div class="sb"><b>${r.i<0?'✓':L(['ขั้นที่','Step'])+' '+(r.i+1)+'/'+r.n}</b> <span>${esc(L(r.title))}</span></div><div class="pb"><i style="width:${pct}%"></i></div>`
@@ -109,17 +111,21 @@ function autoBuild(){if(!s.job)return;if(s.job.mode=='shop'&&!s.autoBuilt&&typeo
  const own=k=>{if(s.own[k]>0)return true;if(!buy(k)){fail.push(k);return false}s.own[k]=(s.own[k]||0)+1;return true};
  const put=k=>{if(own(k))place(k);screws().forEach(x=>{s.scr[x.k]=100})};
  s.panelOn=false;s.rear=false;
+ const rl=RL();rl.cpu=1;if(!rl.paste)rl.paste='pea';   /* skip the CPU-triangle and paste pop-ups: they used to stop the auto-build half way */
+ if(s.inst.cooler&&!s.inst.paste&&own('paste')){s.inst.paste=1;s.var.paste='paste';s.own.paste--}   /* cooler already on without paste */
  ['psu',trayKey('mobo'),trayKey('cpu'),'paste','cooler'].forEach(k=>{if(!got(k)&&!(k=='paste'&&s.inst.paste))put(k)});
  let n=0;while(ramN()<q.ram&&n++<8&&!fail.length)put(trayKey('ram'));
  if(!got('nvme'))put('nvme');if(q.gpu&&!got('gpu'))put('gpu');
  n=0;while(s.fn<p.fans&&n++<10&&!fail.length)put('fan');
  if(p.strip&&!s.led)put('led');
- RQ().forEach(id=>{if(!s.cab[id]&&s.inst[C[id].need]){s.cab[id]={neat:!!C[id].g};log('cab',id)}else if(s.cab[id]&&C[id].g)s.cab[id].neat=true});
- ['sfan','fp'].forEach(id=>{if(!s.cab[id]&&s.inst[C[id].need]){s.cab[id]={neat:false};log('cab',id)}});   /* optional FAN / F_PNL leads: plug them too so nothing is left dangling */
+ RQ().forEach(id=>{if(!s.cab[id]&&s.inst[C[id].need]){s.cab[id]={neat:true};log('cab',id)}else if(s.cab[id]&&!s.cab[id].w)s.cab[id].neat=true});
+ ['sfan','fp','usb3','hda'].forEach(id=>{if(!s.cab[id]&&s.inst[C[id].need]){s.cab[id]={neat:true};log('cab',id)}});   /* optional FAN / F_PNL leads: plug them too so nothing is left dangling */
  K.DESK.forEach(k=>{if(p[k]&&!s.desk[k]){if(buy(k))s.desk[k]=1;else fail.push(k)}});
+ if(s.inst.psu&&s.inst.mobo)IO.all();
  screws().forEach(x=>{s.scr[x.k]=100});   /* also tighten parts the player had already placed by hand (put() only tightened after a fresh install) */
  s.sel=null;changed();setCam('all');sig='';
- if(fail.length)say(['⚡ ประกอบได้บางส่วน — เงินไม่พอซื้อบางชิ้น','⚡ Partly built — not enough money for some parts']);
+ const miss=['psu',trayKey('mobo'),trayKey('cpu'),'paste','cooler','nvme',...(q.gpu?['gpu']:[])].filter(k=>!got(k));if(ramN()<q.ram)miss.push('ram');
+ if(fail.length||miss.length)say(['⚡ ประกอบได้บางส่วน — '+(fail.length?'เงินไม่พอซื้อบางชิ้น':'ยังขาด '+miss.map(k=>P[k]?P[k].n[0]:k).join(', ')),'⚡ Partly built — '+(fail.length?'not enough money for some parts':'still missing '+miss.map(k=>P[k]?P[k].n[1]:k).join(', '))]);
  else{say(['⚡ ประกอบครบแล้ว! กด ⏻ เปิดเครื่อง (POST) เพื่อทดสอบ','⚡ All built! Press ⏻ Power On (POST) to test']);tone(523,.1,'triangle',.07);tone(659,.1,'triangle',.07,.08);tone(784,.16,'triangle',.07,.16)}
  ui()}
 function undo(){

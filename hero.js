@@ -6,7 +6,7 @@ const DIR='models/heroine/hero-',HEAD=1,mats=[];let tpl=null,clips=[],ready=fals
 /* โมเดลใหม่ (Meshy): rigged = ท่ายืน, walk/run = คลิปท่าเดิน/วิ่ง ส่วนท่าอื่นที่ไม่มีจะใช้ idle แทน (acts[name]||acts.idle) */
 function loadNew(){if(typeof THREE.GLTFLoader=='undefined')return load();
  const L=new THREE.GLTFLoader(),p=u=>new Promise((a,b)=>L.load(u,a,undefined,b));
- Promise.all(['rigged','walk','run','jump'].map(n=>p(DIR+n+'.glb'))).then(([r,w,u,j])=>{
+ Promise.all(['rigged','walk','run','jump'].map(n=>p((window.HERO_URLS&&window.HERO_URLS[n])||DIR+n+'.glb'))).then(([r,w,u,j])=>{
   tpl=r.scene;tpl.scale.setScalar(1.09);   /* 1.7 ม. -> ~1.86 ม. เท่าตัวเดิม */
   const c=(a,n)=>{const k=a.animations[0].clone();k.name=n;return k};
   clips=[c(r,'idle'),c(w,'walk'),c(u,'run'),c(j,'jump')];
@@ -49,7 +49,9 @@ function anim(p,dt,moving,o){const h=p.f.hero;let n='idle',ts=1;
  if(o.air)n='jump';else if(o.crouch)n=moving?'crouchwalk':'crouch';else if(moving)n=o.run?'run':'walk';else if(o.type)n='type';else if(o.wave)n='wave';
  if(n=='jump')ts=2.2;   /* คลิปกระโดด 1.9 วิ -> เร่งให้พอดีเวลาลอยจริง */
  if(n=='walk')ts=Math.max(.6,Math.min(1.6,(p.v||1.4)/1.5));
- h.play(n,n=='jump'?.12:.22,ts);h.mixer.update(dt);if(n=='idle')pose(p.f.g,h,dt);swing(p.f.g,h,dt)}
+ h.play(n,n=='jump'?.12:.22,ts);h.mixer.update(dt);
+ if(n=='idle'||!h.acts[n])pose(p.f.g,h,dt,POSES[n]?n:'idle');   /* no clip for this action (type, wave, crouch...): pose the bones ourselves instead of leaving the rig's T-pose */
+ swing(p.f.g,h,dt)}
 /* shortcut: one spring per character, not per strand; back hair trails the movement. Real strand physics needs hair bones in the model */
 const now=new THREE.Vector3(),goal=new THREE.Vector3(),fwd=new THREE.Vector3();
 function swing(g,h,dt){dt=Math.min(.05,dt||0);if(!dt)return;g.getWorldPosition(now);const s=h.s||(h.s={last:now.clone(),vel:new THREE.Vector3(),t:0});s.t+=dt;
@@ -63,11 +65,18 @@ function hairMat(src,sway){const m=src.clone();mats.push(m);m.onBeforeCompile=sh
  return m}
 /* ท่ายืนเท่: มือขวาเท้าเอว แขนซ้ายปล่อยสบาย เอียงคอ หายใจเบาๆ — หันกระดูกไปตามทิศที่ต้องการ (พิกัดตัวละคร หน้า=+z) จึงไม่ขึ้นกับแกนของโมเดล */
 const POSE=[['RightArm','RightForeArm',-.62,-.78,-.04],['RightForeArm','RightHand',.78,-.6,.12],['LeftArm','LeftForeArm',.2,-.98,0],['LeftForeArm','LeftHand',.08,-.98,.16],['neck','Head',.05,1,0],['Head','head_end',.11,1,.04]];
+/* พิมพ์คีย์บอร์ด: แขนท่อนบนลง ท่อนล่างยื่นไปข้างหน้า ก้มหน้ามองจอ · โบกมือ: แขนขวายกขึ้นแล้วแกว่ง */
+const POSES={idle:POSE,
+ type:[['RightArm','RightForeArm',-.22,-.86,.46],['RightForeArm','RightHand',-.1,-.22,1],['LeftArm','LeftForeArm',.22,-.86,.46],['LeftForeArm','LeftHand',.1,-.22,1],['neck','Head',0,1,.12],['Head','head_end',0,.9,.42]],
+ wave:[['RightArm','RightForeArm',-.85,.5,.12],['RightForeArm','RightHand',-.08,1,.1],['LeftArm','LeftForeArm',.2,-.98,0],['LeftForeArm','LeftHand',.08,-.98,.16],['neck','Head',.05,1,0],['Head','head_end',.11,1,.04]],
+ crouch:POSE,crouchwalk:POSE};
 const va=new THREE.Vector3(),vb=new THREE.Vector3(),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),q3=new THREE.Quaternion();
-function pose(g,h,dt){h.b=h.b||{};h.t=(h.t||0)+dt;h.w=Math.min(1,h.cur&&h.cur.getEffectiveWeight()||0);
- for(const [a,c,x,y,z] of POSE){const bone=h.b[a]||(h.b[a]=g.getObjectByName(a)),tip=h.b[c]||(h.b[c]=g.getObjectByName(c));if(!bone||!tip)continue;
+function pose(g,h,dt,kind='idle'){h.b=h.b||{};h.t=(h.t||0)+dt;h.w=Math.min(1,h.cur&&h.cur.getEffectiveWeight()||0);
+ for(const [a,c,x0,y0,z] of POSES[kind]){let x=x0,y=y0;
+  if(kind=='type'&&a.endsWith('ForeArm'))y+=.07*Math.sin(h.t*12+(a[0]=='R'?0:1.9));   /* fingers tapping */
+  if(kind=='wave'&&a=='RightForeArm')x+=.55*Math.sin(h.t*7);const bone=h.b[a]||(h.b[a]=g.getObjectByName(a)),tip=h.b[c]||(h.b[c]=g.getObjectByName(c));if(!bone||!tip)continue;
   bone.updateWorldMatrix(true,true);bone.getWorldPosition(va);tip.getWorldPosition(vb).sub(va).normalize();
-  va.set(x,y+(a[0]=='R'?.015*Math.sin(h.t*1.8):0),z).normalize().applyQuaternion(g.getWorldQuaternion(q1));
+  va.set(x,y+(kind=='idle'&&a[0]=='R'?.015*Math.sin(h.t*1.8):0),z).normalize().applyQuaternion(g.getWorldQuaternion(q1));
   q2.setFromUnitVectors(vb,va);bone.getWorldQuaternion(q3).premultiply(q2);bone.parent.getWorldQuaternion(q1).invert();
   bone.quaternion.slerp(q3.premultiply(q1),h.w)}}
 function onReady(f){ready?f():waiters.push(f)}

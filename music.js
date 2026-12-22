@@ -4,7 +4,9 @@ const Music=(()=>{
 const SONGS=[
  {n:['Lo-fi ร้านคอม','Lo-fi Shop'],bpm:76,root:57,wave:'triangle',drums:1,prog:[[0,3,7,10],[-4,0,3,7],[3,7,10,14],[-2,2,5,9]]},
  {n:['ค่ำคืนชิลๆ','Chill Night'],bpm:62,root:53,wave:'sine',drums:0,prog:[[0,4,7,11],[-3,0,4,7],[5,9,12,16],[-5,-1,2,5]]},
- {n:['อาร์เคด 8-bit','8-bit Arcade'],bpm:118,root:60,wave:'square',drums:2,prog:[[0,4,7,12],[5,9,12,17],[7,11,14,19],[5,9,12,17]]}];
+ {n:['อาร์เคด 8-bit','8-bit Arcade'],bpm:118,root:60,wave:'square',drums:2,prog:[[0,4,7,12],[5,9,12,17],[7,11,14,19],[5,9,12,17]]},
+ {n:['ตลาดนัดยามเย็น','Evening Market'],bpm:96,root:55,wave:'triangle',drums:1,prog:[[0,2,7,9],[5,7,12,14],[3,7,10,12],[-2,2,5,9]]},
+ {n:['ฝนพรำหน้าร้าน','Rainy Window'],bpm:66,root:50,wave:'sine',drums:0,prog:[[0,3,7,10],[5,8,12,15],[-2,2,5,9],[3,7,10,14]]}];
 const st={on:true,i:0,vol:.45,shuffle:false};
 let files=[],playing=false,bus,an,data,gen,timer=null,step=0,next=0,noiseBuf,el=null,smooth=0,onchange=()=>{};
 const total=()=>SONGS.length+files.length,isFile=()=>st.i>=SONGS.length;

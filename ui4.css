@@ -256,3 +256,57 @@ html .dsk #clock{background:#ffffff14;border-radius:8px;padding:4px 10px;font:60
 html #side>.sfold{align-self:flex-start;flex:none;font-size:14px;padding:4px 12px;border-radius:99px}
 html #side.fold{width:max-content;min-width:0;height:max-content;min-height:0;padding:6px}
 html #side.fold>:not(.sfold){display:none!important}
+
+/* landscape phones (821–899px): keep the 3D view first and tall enough */
+@media(max-width:899px){html .main{order:2}html #side{order:3}}
+@media(max-width:899px) and (orientation:landscape){html #cv{height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:200px}}
+/* phone bench: the part-category chips wrapped onto one 700px row and widened the whole page */
+@media(max-width:899px){html #tray .cats{flex-wrap:wrap;max-width:100%;min-width:0}}
+
+/* หน้าผลตรวจเครื่องบนจอคอม: การ์ดเกรด + ช่องสถิติ */
+html .wb .rph{display:flex;gap:16px;align-items:center;padding:14px;border-radius:16px;background:linear-gradient(135deg,#ffffff17,#ffffff05);border:1px solid #ffffff22}
+html .wb .rpg{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;flex:none;background:conic-gradient(from 200deg,#fde047,#f97316,#fde047);box-shadow:0 0 26px #facc1550,inset 0 0 0 7px #0d1220}
+html .wb .rpg.gA{background:conic-gradient(from 200deg,#4ade80,#22d3ee,#4ade80);box-shadow:0 0 26px #22d3ee40,inset 0 0 0 7px #0d1220}
+html .wb .rpg.gB{background:conic-gradient(from 200deg,#60a5fa,#a78bfa,#60a5fa);box-shadow:0 0 26px #60a5fa40,inset 0 0 0 7px #0d1220}
+html .wb .rpg.gC{background:conic-gradient(from 200deg,#fb923c,#f87171,#fb923c);box-shadow:0 0 26px #fb923c40,inset 0 0 0 7px #0d1220}
+html .wb .rpg b{font:800 48px/1 var(--rd);color:#fff;text-shadow:0 2px 10px #000b}
+html .wb .rps{flex:1;min-width:0;font-family:var(--rd)}html .wb .rps small{opacity:.7;font-size:12px}html .wb .rps div{font-size:15px;opacity:.9}html .wb .rps div b{font:800 32px/1.1 var(--rd);opacity:1}
+html .wb .rps em{display:block;margin-top:6px;font-style:normal;font-weight:700;color:#fde68a}
+html .wb .rpb{display:block;height:6px;border-radius:9px;background:#ffffff1c;overflow:hidden;margin-top:7px}html .wb .rpb.big{height:10px}
+html .wb .rpb s{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#4fd1c5,#4ade80);text-decoration:none}
+html .wb .rpgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
+html .wb .rpt{position:relative;padding:9px 10px 9px 44px;border-radius:12px;background:#ffffff0d;border:1px solid #ffffff17;font-family:var(--rd)}
+html .wb .rpt i{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:22px}
+html .wb .rpt small{display:block;font-size:11px;opacity:.65}html .wb .rpt b{font-size:15px}
+html .wb .rpt.ok b{color:#86efac}html .wb .rpt.warn b{color:#fcd34d}html .wb .rpt.bad b{color:#fca5a5}
+html .wb .rpx{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;border-radius:12px;background:#fbbf2412;border:1px dashed #fbbf2466;font-family:var(--rd)}
+html .wb .rpx.on{background:#22c55e12;border:1px solid #22c55e55}html .wb .rpx small{display:block;opacity:.75;font-size:12px}
+html .wb .rpx button{flex:none;background:#fbbf24;color:#2a1a00;border-color:#fbbf24;font-weight:700}
+html .wb .rpon{font-weight:800;color:#86efac;padding:3px 12px;border-radius:99px;background:#22c55e26}
+html .wb .rpm{margin:10px 0;padding:10px 12px;border-radius:12px;font-weight:700;font-family:var(--rd)}html .wb .rpm.ok{background:#22c55e1c;color:#86efac}html .wb .rpm.bad{background:#ef44441c;color:#fca5a5}
+html .wb .rpgo{width:100%;padding:12px;font-size:16px;justify-content:center}
+@media(max-width:520px){html .wb .rpg{width:70px;height:70px}html .wb .rpg b{font-size:38px}html .wb .rpgrid{grid-template-columns:1fr 1fr}}
+
+/* แท็บสายในเคส: หัวคะแนน + การ์ดสาย */
+html #tray .cabh{flex:0 0 238px;display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:12px;background:var(--p2);border:2px solid var(--bd);box-shadow:var(--sh);font-family:var(--rd)}
+html #tray .cabh .cht{display:flex;justify-content:space-between;align-items:center}html #tray .cabh .cht em{font-style:normal;font-weight:800;font-size:18px}
+html #tray .cabh .cht em.ok{color:#16a34a}html #tray .cabh .cht em.mid{color:#d97706}html #tray .cabh .cht em.low{color:#dc2626}
+html #tray .cabh .cbar{height:8px;border-radius:9px;background:#0002;overflow:hidden}html #tray .cabh .cbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#f59e0b,#22c55e)}
+html #tray .cabh .cbtn{display:flex;gap:6px}html #tray .cabh .cbtn button{flex:1;font-size:13px;padding:6px 4px}html #tray .cabh small{font-size:11px;opacity:.75;line-height:1.3}
+html #tray .it.itc{width:156px;align-items:stretch;text-align:left;gap:6px;padding:8px;font-family:var(--rd)}
+html #tray .itc .cw{display:flex;align-items:center;gap:6px;font-weight:700;font-size:12px;line-height:1.25}html #tray .itc .cw svg{flex:none}
+html #tray .itc .chip{align-self:flex-start;font:700 11px var(--rd);padding:2px 8px;border-radius:99px;color:inherit}
+html #tray .itc .chip.c0{background:#e5e7eb;color:#374151}html #tray .itc .chip.c1{background:#fef3c7;color:#92400e}html #tray .itc .chip.c2{background:#dcfce7;color:#166534}html #tray .itc .chip.c3{background:#dbeafe;color:#1e40af}html #tray .itc .chip.c4{background:#fee2e2;color:#991b1b;animation:lpl 1s infinite alternate}
+html #tray .it.itc.dn{opacity:1;border-color:#86efac}
+
+@keyframes lpl{to{background:#fecaca}}
+/* แผงจัดสายด้านข้าง */
+html .cabsec h3 i.ok{background:#dcfce7;color:#166534}html .cabsec h3 i.mid{background:#fef3c7;color:#92400e}html .cabsec h3 i.low{background:#fee2e2;color:#991b1b}
+html .cabsec .cpb i{background:linear-gradient(90deg,#f59e0b,#22c55e)}
+html .cabsec .cbtn2{display:flex;gap:6px;margin:8px 0 4px}html .cabsec .cbtn2 button{flex:1;font-size:13px;padding:7px 4px}
+html .cabsec .chint{display:block;font-size:11.5px;opacity:.75;line-height:1.35;margin-bottom:6px;font-family:var(--rd)}
+html .cabsec .cabl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+html .cabsec .cabl li{display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:6px;padding:5px 6px;border-radius:9px;background:var(--p2);border:1px solid var(--bd);cursor:pointer;font:600 12px/1.25 var(--rd)}
+html .cabsec .cabl li:hover{border-color:var(--ac)}html .cabsec .cabl li.sel{outline:2px solid #facc15}
+html .cabsec .cabl .chip{font:700 10.5px var(--rd);font-style:normal;padding:2px 7px;border-radius:99px;white-space:nowrap}
+html .cabsec .chip.c1{background:#fef3c7;color:#92400e}html .cabsec .chip.c2{background:#dcfce7;color:#166534}html .cabsec .chip.c3{background:#dbeafe;color:#1e40af}html .cabsec .chip.c4{background:#fee2e2;color:#991b1b}

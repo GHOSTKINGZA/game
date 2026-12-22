@@ -1,0 +1,87 @@
+/* ui6.css — "cozy café" skin. Loads last; only overrides colours, fonts, borders, shadows and motion from ui4.css.
+   Warm paper + latte panels, cocoa text, soft rounded corners, gentle shadows, nothing that bobs or shakes. */
+html:root[data-theme]{--px:"Kanit","Sarabun",system-ui,sans-serif;--rd:"Kanit","Sarabun",system-ui,sans-serif;--r:16px;
+ --c1:#d98c6a;--c2:#e8b85c;--c3:#8fb996;--c4:#8aa8c4;--c5:#b8a3c9;--c6:#e3a3a8;--soft:0 2px 0 rgba(110,80,60,.22),0 6px 16px rgba(110,80,60,.12)}
+html:root[data-theme=light]{--bg:#efe4d2;--p:#fdf8ef;--p2:#f6ecdc;--p3:#ecdcc4;--glass:#fdf8efee;--tx:#4a3428;--mu:#8a7462;--bd:#d9c6ad;--ac:#8fb996;--on-ac:#233a27;--ac2:#d98c6a;--coin:#b07a1e;--ok:#5f9a68;--wr:#d9963e;--bad:#c4645a;--shd:rgba(110,80,60,.25);--scr:transparent}
+html:root[data-theme=dark]{--bg:#2b211c;--p:#3a2d26;--p2:#45362d;--p3:#524036;--glass:#3a2d26ee;--tx:#f5e9d8;--mu:#c9b49c;--bd:#5e4a3d;--ac:#9cc6a3;--on-ac:#1c2e20;--ac2:#e39a78;--coin:#f0c672;--ok:#9cc6a3;--wr:#e8b85c;--bad:#e08a80;--shd:rgba(0,0,0,.35);--scr:transparent;
+ --soft:0 2px 0 rgba(0,0,0,.35),0 6px 16px rgba(0,0,0,.25)}
+
+/* calm: no scanlines, no grid, no bobbing logo, no pulsing or shaking */
+html body::before,html #menu .mm.main::before{display:none}
+html .logo3,html #menu .mbtn button.go,html #menu .mm.main,html .bubble.urgent,html #step.shk,html #cams button.big.warn,html .it.nx,html .tl.nx{animation:none!important}
+html .logo3{color:var(--ac2);filter:none;transform:none}
+html .bubble.urgent{box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 45%,transparent)}
+html .dlr b.urg,html .pq.urg,html #timer.urgent{animation:cozyPulse 2.4s ease-in-out infinite}
+@keyframes cozyPulse{50%{opacity:.7}}
+
+html h1,html h2,html h3,html .money,html .clk,html button,html .seg button,html #step .sb,html .ttl,html kbd,html .grade,html .grade4,html ol.lb,html .wal,html #timer,html #toast,html .opn{font-family:var(--px);font-weight:500}
+html h2,html .ttl{font-weight:600}
+
+/* soft buttons: rounded, warm outline, gentle lift on hover, settle on press */
+html button{border:2px solid var(--bd);border-radius:var(--r);box-shadow:var(--soft);padding:7px 14px;font-size:15px;background:var(--p2);color:var(--tx);transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease}
+html button:hover:not(:disabled){transform:translateY(-1px);border-color:var(--bd);background:var(--p3);box-shadow:0 3px 0 var(--shd),0 8px 18px rgba(110,80,60,.14);filter:none}
+html button:active:not(:disabled){transform:translateY(1px);box-shadow:0 1px 0 var(--shd)}
+html button.on,html button.go,html .nav button.on,html #hd .nav button.on,html .seg button.on,html #cams button.fun.on,html #menu button.go,html #menu button.on,html #menu .mbtn button.go{background:var(--ac);color:var(--on-ac);border-color:color-mix(in srgb,var(--ac) 75%,#000)}
+html button.warn,html #cams button.big.warn{background:var(--c1);color:#fff;border-color:color-mix(in srgb,var(--c1) 80%,#000)}
+html button:disabled{box-shadow:none;opacity:.5}
+html .ic{stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* panels: paper cards */
+html .box,html #side,html .card,html #side .card,html #side .sec,html #tray,html #cams,html .mn,html .mm,html #dock,html .sum,html .want,html #idle>div,html #hd,html #menu .mm.main{background:var(--p);border:2px solid var(--bd);border-radius:20px;box-shadow:var(--soft)}
+html #side .card,html #side .sec,html .card,html .want{box-shadow:0 1px 0 var(--shd)}
+html .mn h2,html .mm h2{display:table;margin:0 auto 10px;background:var(--p2);color:var(--tx);border:2px solid var(--bd);border-radius:999px;padding:3px 18px;box-shadow:none;transform:none}
+html #side h3{color:var(--ac2)}
+html .speech{background:var(--p2);border-radius:14px;border:1px solid var(--bd)}
+
+/* top bar chips: muted, each its own soft tint */
+html .money,html #hd .money{background:#f3e2b8;color:#6b4a14;border:2px solid #e2cb94;border-radius:99px;box-shadow:none}
+html #hd .clk{background:#dfe8f0;color:#3d5266;border:2px solid #c3d3e0;border-radius:99px;box-shadow:none}
+html #hd .opn{border:2px solid #e6c2b4;border-radius:99px;box-shadow:none;background:#f1d6cb;color:#7a3e2a}
+html #hd .opn.on{background:#d7e8d8;color:#2f5a36;border-color:#bcd6bf}
+html #hd .nav,html .seg{background:transparent;border:0;gap:6px}
+html #hd .nav button:nth-child(5n+1):not(.on),html #cams>button:not(.on):nth-child(5n+1),html .mbtn button:nth-child(5n+1){background:#f5e6d6}
+html #hd .nav button:nth-child(5n+2):not(.on),html #cams>button:not(.on):nth-child(5n+2),html .mbtn button:nth-child(5n+2){background:#eef0dc}
+html #hd .nav button:nth-child(5n+3):not(.on),html #cams>button:not(.on):nth-child(5n+3),html .mbtn button:nth-child(5n+3){background:#e3ede4}
+html #hd .nav button:nth-child(5n+4):not(.on),html #cams>button:not(.on):nth-child(5n+4),html .mbtn button:nth-child(5n+4){background:#e6ebf1}
+html #hd .nav button:nth-child(5n+5):not(.on),html #cams>button:not(.on):nth-child(5n+5),html .mbtn button:nth-child(5n+5){background:#efe6ee}
+html[data-theme=dark] #hd .nav button:not(.on),html[data-theme=dark] #cams>button:not(.on),html[data-theme=dark] .mbtn button,html[data-theme=dark] button:not(.on):not(.go):not(.warn){background:var(--p2);color:var(--tx)}
+html[data-theme=dark] .money,html[data-theme=dark] #hd .clk,html[data-theme=dark] #hd .opn{filter:brightness(.82) saturate(.8)}
+
+/* tray items, progress bars, toast */
+html #tray .it,html .it{border:2px solid var(--bd);border-radius:14px;box-shadow:0 1px 0 var(--shd);background:var(--p2)}
+html #tray .it.sel,html .it.sel{background:var(--ac);color:var(--on-ac)}
+html .it.nx,html .tl.nx,html #tray .it.nx{border-color:var(--c2)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--c2) 40%,transparent)}
+html .pb2,html .bar,html #step .pb{border:2px solid var(--bd);border-radius:99px;background:var(--p2)}
+html .pb2 i,html .bar i,html #step .pb i{background:var(--ac);border-radius:99px}
+html #toast{background:var(--p);color:var(--tx);border:2px solid var(--bd);border-radius:18px;box-shadow:var(--soft)}
+html #step,html .bubble{border:2px solid var(--bd);border-radius:18px;box-shadow:var(--soft)}
+html select,html input[type=number],html #menu select,html .nickbox input,html #onl textarea,html #onl input[type=number],html #onl input:not([type]){border:2px solid var(--bd);border-radius:12px;background:var(--p)}
+
+/* title screen: warm light, no stripes */
+html #menu{background:radial-gradient(ellipse at 50% 35%,rgba(253,240,220,.55),rgba(214,190,160,.85) 75%);backdrop-filter:blur(3px)}
+html[data-theme=dark] #menu{background:radial-gradient(ellipse at 50% 35%,rgba(90,66,52,.6),rgba(30,22,18,.92) 75%)}
+html #menu .mm.main{box-shadow:var(--soft)}
+html .ttl{color:var(--tx);-webkit-text-stroke:0;text-shadow:0 2px 0 var(--p3);font-weight:600}
+
+/* town shop product pictures */
+html .up4l img.pp{width:56px;height:56px;flex:none;border-radius:14px;background:var(--p2);border:2px solid var(--bd);padding:2px}
+
+/* item bar (10 slots, keys 1…0) */
+#hotbar{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;z-index:6;max-width:calc(100% - 16px);display:flex;gap:6px;padding:6px;background:color-mix(in srgb,var(--p) 88%,transparent);border:2px solid var(--bd);border-radius:18px;box-shadow:var(--soft);backdrop-filter:blur(4px)}
+#hotbar .hs{position:relative;width:52px;height:52px;padding:3px;border-radius:12px;background:var(--p2);box-shadow:none;display:grid;place-items:center}
+#hotbar .hs.empty{opacity:.45}
+/* bottom of the view, from the edge up: item bar → walk-up prompts (F) → nothing else; the hint line steps aside while a prompt shows */
+.stage{--bb:8px}.stage.hasbar{--bb:88px}
+html .vs #hint{bottom:var(--bb)}.stage.hasbar #hint,.stage.hasbar #surv{bottom:var(--bb)}@media(max-width:560px){html body .stage.hasbar #surv{bottom:auto}}
+@media(min-width:901px){html .vs #hint{left:50%;max-width:calc(100% - 380px)}}
+#acts{position:absolute;left:50%;bottom:var(--bb);transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#acts button{pointer-events:auto;font-size:16px;padding:9px 18px;white-space:nowrap}
+.stage:has(#acts button[style*="block"]) #hint{visibility:hidden}
+/* survival bars in the cozy palette */
+html #surv .b{background:color-mix(in srgb,var(--p) 90%,transparent);color:var(--tx);border:2px solid var(--bd);box-shadow:var(--soft)}html #surv .t{background:var(--p3)}html #surv .hp .f{background:#d9776a}html #surv .fd .f{background:#e0b25a}@media (max-width:640px){.stage.hasbar{--bb:54px}}
+#hotbar .hs img{width:40px;height:40px;pointer-events:none}
+#hotbar .hs i{position:absolute;left:4px;top:1px;font:600 11px var(--px);font-style:normal;color:var(--mu)}
+#hotbar .hs b{position:absolute;right:3px;bottom:1px;font:600 11px var(--px);color:var(--tx);background:var(--p);border-radius:6px;padding:0 3px}
+@media (max-width:640px){#hotbar{gap:3px;padding:4px;bottom:6px}#hotbar .hs{width:32px;height:32px;padding:1px;border-radius:9px}#hotbar .hs img{width:26px;height:26px}#hotbar .hs i{font-size:9px;left:2px;top:0}#hotbar .hs b{font-size:9px}}
+
+@media(prefers-reduced-motion:reduce){html *{animation:none!important;transition:none!important}}

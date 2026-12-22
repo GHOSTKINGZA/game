@@ -15,18 +15,24 @@ const DESKI={mon:{n:['จอมอนิเตอร์','Monitor'],e:'🖥️'}
 const C={atx:{n:['สาย ATX 24 พิน','24-pin ATX'],s:'ATX24',c:'#f5c542',a:[422,470],b:[552,218],g:[598,218],need:'mobo',req:1,gx:590},
 eps:{n:['สาย CPU EPS 8 พิน','8-pin CPU EPS'],s:'EPS8',c:'#4aa8ff',a:[422,492],b:[360,66],g:[332,31],need:'mobo',req:1,gx:335},
 pcie:{n:['สาย PCIe การ์ดจอ','PCIe GPU power'],s:'PCIe',c:'#ff6b6b',a:[422,514],b:[515,258],g:[598,270],need:'gpu',req:1,gx:606},
-sfan:{n:['สายพัดลมเคส (ทางเลือก)','Case fan (optional)'],s:'FAN',c:'#6ee7a0',a:[240,110],b:[312,117],need:'mobo'},
-fp:{n:['สายหน้าเคส F_PANEL (ทางเลือก)','Front panel (optional)'],s:'F_PNL',c:'#c792ea',a:[745,470],b:[510,343],need:'mobo'}};
+sfan:{n:['สายพัดลมเคส (ทางเลือก)','Case fan (optional)'],s:'FAN',c:'#6ee7a0',a:[240,110],b:[312,117],need:'mobo',nr:[]},
+fp:{n:['สายหน้าเคส F_PANEL (ทางเลือก)','Front panel (optional)'],s:'F_PNL',c:'#c792ea',a:[745,470],b:[510,343],need:'mobo',g:[510,398],gx:510},
+usb3:{n:['สาย USB 3.0 หน้าเคส (ทางเลือก)','Front USB 3.0 (optional)'],s:'USB3',c:'#3b82f6',a:[748,420],b:[540,240],need:'mobo',g:[598,250],gx:612},
+hda:{n:['สายเสียงหน้าเคส HD_AUDIO (ทางเลือก)','Front HD_AUDIO (optional)'],s:'AUDIO',c:'#f97316',a:[748,540],b:[372,352],need:'mobo',g:[372,398],gx:372},
+sata:{n:['สาย SATA ข้อมูล (บอร์ด → SSD ลูกค้า)','SATA data (board → customer SSD)'],s:'SATA',c:'#e2412f',a:[455,350],b:[614,452],need:'mobo',hdd:1,nr:[[455,428],[614,428]]},
+satap:{n:['สายไฟ SATA (PSU → SSD ลูกค้า)','SATA power (PSU → customer SSD)'],s:'SATA PWR',c:'#cbd5e1',a:[422,536],b:[652,452],need:'psu',req:1,hdd:1,nr:[[560,536],[560,428],[652,428]]}};
+const hdd=()=>!!(s.job&&s.job.spec&&s.job.spec.hdd);   /* this job comes with the customer's 2.5" SATA SSD to wire up */
 
 /* ---------- สถานะ ---------- */
-const fresh=()=>({inst:{},scr:{},cab:{},own:{},var:{},desk:{},led:false,spent:0,fn:0,sel:null,hold:null,drag:null,hint:null,hintT:-9,pw:false,fail:false,booted:false,panelOn:true,xray:false,rear:false,cam:'all',tab:'parts',res:null});
+const fresh=()=>({io:{},esd:false,route:null,inst:{},scr:{},cab:{},own:{},var:{},desk:{},led:false,spent:0,fn:0,sel:null,hold:null,drag:null,hint:null,hintT:-9,pw:false,fail:false,booted:false,panelOn:true,xray:false,rear:false,cam:'all',tab:'parts',res:null});
 let s=Object.assign({lang:'th',mute:false,t:0,pt:{x:-99,y:-99},money:50000,goal:0,won:false,rep:0,jobs:0,job:null,view:'shop',started:false,
- rgb:{mode:'rainbow',color:'#00e5ff',speed:1,bright:1,preview:false},theme:'wood',dim:false,wall:'aurora'},fresh());
+ rgb:{mode:'rainbow',color:'#00e5ff',speed:1,bright:1,preview:false},theme:'garage',dim:false,wall:'aurora'},fresh());
 const L=a=>a[s.lang=='th'?0:1],say=a=>{s.hint=a;s.hintT=s.t},baht=n=>'฿'+Math.round(n).toLocaleString();
 const IDLE=K.defaultSpec(),spec=()=>s.job?s.job.spec:IDLE;
 const O=()=>{const p=spec(),c=K.get(p.cpu),m=K.get(p.mb),r=K.get(p.ram),g=p.gpu?K.get(p.gpu):null;return{b:c.br=='Intel'?'i':'a',cpu:c.name,sk:c.sk,mb:m.name,m:r.type,ram:p.qty,gpu:g?g.name:0,pcie:g?g.pcie:0}};
 const slots=()=>K.get(spec().mb).slots,CS=()=>K.get(spec()['case']);
-const ramN=()=>[1,2,3,4].reduce((a,i)=>a+(s.inst['ram'+i]?1:0),0),RQ=()=>['atx','eps'].concat(O().gpu&&O().pcie?['pcie']:[]);
+const RL=()=>s.rl||(s.rl={});
+const ramN=()=>[1,2,3,4].reduce((a,i)=>a+(s.inst['ram'+i]?1:0),0),RQ=()=>['atx','eps'].concat(O().gpu&&O().pcie?['pcie']:[],hdd()?['sata','satap']:[]);
 const got=id=>{if(id in DESKI)return !!s.desk[id];if(id=='led')return s.led;if(id=='fan')return s.fn>=CS().slots;const a=P[id].al;return a=='ram'?ramN()>=slots():!!s.inst[a||id]};
 
 /* ---------- ถาดอุปกรณ์ + ราคา ---------- */
@@ -44,7 +50,7 @@ const pay=v=>{if(s.job&&s.job.mode=='budget')s.job.wallet+=v;else s.money+=v};
 const TRAY=()=>['psu','mbI','mbA','cpuI','cpuA','paste','cooler','fan','rD4','rD5','nvme'].concat(O().gpu?['gpu']:[],['led'],K.DESK.filter(k=>spec()[k]));
 const addV=(id,al,e)=>{P[id]=Object.assign({},P[al=='ram'?'ram1':al],{al,e});delete P[id].sc;delete P[id].zs};
 addV('mbI','mobo','🟦');addV('mbA','mobo','🟥');addV('cpuI','cpu','🧠');addV('cpuA','cpu','🧠');addV('rD4','ram','📟');addV('rD5','ram','📟');
-const RX=()=>slots()==4?[462,488,514,540]:[514,540],rk=()=>{for(let i=1;i<=slots();i++)if(!s.inst['ram'+i])return 'ram'+i};
+const RX=()=>slots()==4?[462,488,514,540]:[514,540],rk=()=>{for(const i of (slots()==4&&O().ram==2?[2,4,1,3]:[1,2,3,4]))if(i<=slots()&&!s.inst['ram'+i])return 'ram'+i};
 ['rD4','rD5'].forEach(k=>Object.defineProperty(P[k],'z',{get:()=>{const k2=rk();return[RX()[(k2?+k2[3]:1)-1]||462,75,18,95]},enumerable:true}));
 [2,3,4].forEach(i=>P['ram'+i]=Object.assign({},P.ram1,{n:['แรม แท่ง '+i,'RAM '+i]}));
 [1,2,3,4].forEach(i=>Object.defineProperty(P['ram'+i],'z',{get:()=>[RX()[i-1]||462,75,18,95],enumerable:true,configurable:true}));
@@ -52,7 +58,7 @@ const FS=[[200,110],[730,100],[730,220],[730,340]];
 P.fan={n:['พัดลมเคส','Case fan'],e:'🌬️',get z(){const f=FS[Math.min(s.fn,3)];return[f[0]-40,f[1]-40,80,80]}};
 
 /* ถ้ามีการรื้อชิ้นส่วน ต้องเปิดเครื่องทดสอบใหม่ */
-const changed=()=>{s.pw=false;s.booted=false;s.res=null};
+const changed=()=>{s.pw=false;s.booted=false;s.res=null;if(s.rl)delete s.rl.xmp};
 const ORDK=['cooler','gpu','ram4','ram3','ram2','ram1','nvme','cpu','mobo','psu'];
 function pull(p){if(s.fn){const f=FS[s.fn-1];if(inZ([f[0]-40,f[1]-40,80,80],p,0)){s.fn--;s.own.fan=(s.own.fan||0)+1;changed();tone(350,.12,'triangle');say(['ถอดพัดลมออกแล้ว','Fan removed']);ui();return}}for(const id in s.cab)if(pts(id).some(q=>Math.hypot(q[0]-p.x,q[1]-p.y)<(s.cab[id].neat?10:16))){delete s.cab[id];changed();tone(300,.1);say(['ถอดสายออกแล้ว','Cable unplugged']);ui();return}
  const k=ORDK.find(k=>s.inst[k]&&inZ(P[k].z,p,0));
@@ -62,7 +68,7 @@ function pull(p){if(s.fn){const f=FS[s.fn-1];if(inZ([f[0]-40,f[1]-40,80,80],p,0)
  if(k=='mobo'&&['cpu','ram1','ram2','ram3','ram4','nvme','gpu'].some(x=>s.inst[x]))return w(['ถอดชิ้นส่วนที่อยู่บนเมนบอร์ดก่อน','Remove the parts on the motherboard first']);
  if(k=='cpu'&&s.inst.cooler)return w(['ถอดชุดระบายความร้อนก่อน','Remove the cooler first']);
  if(Object.keys(s.cab).some(c=>C[c].need==k||(k=='psu'&&C[c].req)))return w(['ถอดสายที่เสียบอยู่ก่อน (เครื่องมือ ✋ แล้วคลิกที่สาย)','Unplug the cables first (✋ tool, click the cable)']);
- const v=s.var[k];s.own[v]=(s.own[v]||0)+1;delete s.inst[k];delete s.var[k];if(k=='cpu')delete s.inst.paste;
+ const v=s.var[k];s.own[v]=(s.own[v]||0)+1;delete s.inst[k];delete s.var[k];if(k=='cpu'){delete s.inst.paste;delete RL().cpu;delete RL().paste}
  if(P[k].sc)P[k].sc.forEach((_,i)=>delete s.scr[k+i]);changed();tone(350,.12,'triangle');say(['ถอดออกแล้ว — ชิ้นส่วนกลับไปอยู่ในถาด','Removed — the part is back in your tray']);ui()}
 
 const sd=id=>P[id].sc.every((_,i)=>(s.scr[id+i]||0)>=100);
@@ -76,8 +82,9 @@ function steps(){const q=O(),p=spec(),d=q.gpu&&q.pcie?' / PCIe':'',extra=K.DESK.
  [[`ใส่ RAM DDR${q.m[1]} จำนวน ${q.ram} แท่ง`,`Install ${q.ram} × DDR${q.m[1]} RAM`],()=>ramN()>=q.ram],
  [[q.gpu?`NVMe + ${q.gpu} (ขันสกรู)`:'NVMe SSD (ใช้กราฟิกออนบอร์ด)',q.gpu?`NVMe + ${q.gpu} (screws)`:'NVMe SSD (using iGPU)'],()=>s.inst.nvme&&sd('nvme')&&(!q.gpu||(s.inst.gpu&&sd('gpu')))],
  [[`ติดพัดลมเคส ${p.fans} ตัว`,`Install ${p.fans} case fan(s)`],()=>s.fn>=p.fans],
- [['เสียบสาย 24-pin / EPS'+d,'Plug 24-pin / EPS'+d],()=>RQ().every(i=>s.cab[i])]];
+ [['เสียบสาย 24-pin / EPS'+d+(hdd()?' / SATA':''),'Plug 24-pin / EPS'+d+(hdd()?' / SATA':'')],()=>RQ().every(i=>s.cab[i])]];
  if(p.strip||extra.length)o.push([['ติดไฟ RGB / จัดอุปกรณ์บนโต๊ะ','RGB strip / desk gear'],()=>(!p.strip||s.led)&&extra.every(k=>s.desk[k])]);
+ o.push([['ต่อสายหลังเครื่อง: ไฟ AC · จอ · USB · LAN/Wi-Fi','Rear I/O: AC · display · USB · LAN/Wi-Fi'],()=>!!window.IO&&IO.done()]);
  o.push([['กดปุ่มเปิดเครื่อง','Press the power button'],()=>s.booted]);return o}
 const screws=()=>{const o=[];for(const id in P)if(P[id].sc&&s.inst[id])P[id].sc.forEach((q,i)=>o.push({k:id+i,x:q[0],y:q[1],z:P[id].zs}));return o};
 const inZ=(z,p,d=8)=>p.x>z[0]-d&&p.x<z[0]+z[2]+d&&p.y>z[1]-d&&p.y<z[1]+z[3]+d,near=(p,q,r=16)=>Math.hypot(p.x-q[0],p.y-q[1])<r;
@@ -86,13 +93,45 @@ function tone(f,d,ty='sine',v=.06,dl=0){if(s.mute)return;v*=Settings.gain();if(v
 const okS=()=>[523,659,784].forEach((f,i)=>tone(f,.15,'triangle',.07,i*.09)),bad=()=>{tone(130,.25,'sawtooth',.05);if(typeof Guide!='undefined')Guide.shake()};
 /* cable geometry (2D plane coords, shared with 3D) */
 const mid=(a,b,k=55)=>[(a[0]+b[0])/2,(a[1]+b[1])/2+k];
+/* เส้นทางสาย 3 แบบ: เพิ่งเสียบ (ห้อยโค้ง) · เรียบร้อย (ร้อยหลังถาดผ่านช่องยาง หรือเดินชิดขอบ) · จัดเอง (ผู้เล่นลากจุดดัด r.w) */
+const crv=(P,n)=>new THREE.CatmullRomCurve3(P.map(q=>new THREE.Vector3(q[0],q[1],0)),false,'centripetal').getPoints(n).map(v=>[v.x,v.y]);
+const poly=P=>{const o=[];for(let i=0;i<P.length-1;i++){const [x0,y0]=P[i],[x1,y1]=P[i+1],n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/8));for(let k=0;k<n;k++)o.push([x0+(x1-x0)*k/n,y0+(y1-y0)*k/n])}o.push(P[P.length-1]);return o};
 function pts(id){const c=C[id],r=s.cab[id],o=[];
- if(r.neat){const n=12;for(let i=0;i<=n;i++)o.push([c.g[0]+(c.b[0]-c.g[0])*i/n,c.g[1]+(c.b[1]-c.g[1])*i/n])}
- else{const m=mid(c.a,c.b);for(let i=0;i<=24;i++){const t=i/24,u=1-t;o.push([u*u*c.a[0]+2*u*t*m[0]+t*t*c.b[0],u*u*c.a[1]+2*u*t*m[1]+t*t*c.b[1]])}}return o}
-function blk(id){const c=C[id];if(!c.g||s.cab[id].neat)return null;for(const p of pts(id).map(q=>({x:q[0],y:q[1]}))){
+ if(r.w)return crv([c.a,...r.w,c.b],40);
+ if(r.neat){if(c.nr)return poly([c.a,...c.nr,c.b]);const n=12;for(let i=0;i<=n;i++)o.push([c.g[0]+(c.b[0]-c.g[0])*i/n,c.g[1]+(c.b[1]-c.g[1])*i/n]);return o}
+ const m=mid(c.a,c.b);for(let i=0;i<=24;i++){const t=i/24,u=1-t;o.push([u*u*c.a[0]+2*u*t*m[0]+t*t*c.b[0],u*u*c.a[1]+2*u*t*m[1]+t*t*c.b[1]])}return o}
+function blk(id){if(s.cab[id].neat)return null;for(const p of pts(id).map(q=>({x:q[0],y:q[1]}))){
  if(s.inst.cooler&&Math.hypot(p.x-400,p.y-120)<58)return 'cooler';if(s.inst.gpu&&inZ(P.gpu.z,p,0))return 'gpu';if((s.inst.ram1||s.inst.ram2)&&inZ([484,75,46,95],p,0))return 'ram'}return null}
-function cableScore(){let sum=0,w=[];RQ().forEach(id=>{const c=C[id],r=s.cab[id];if(!r){w.push(L(['ยังไม่เสียบ ','Unplugged: '])+L(c.n));return}
- if(r.neat){sum+=100;return}const b=blk(id);sum+=b?20:55;w.push(L(c.n)+(b?L([' บังการไหลของอากาศ ('+b+')',' blocks airflow ('+b+')']):L([' ยังไม่ร้อยสาย',' not routed']))+' ⚠')});return{pct:Math.round(sum/RQ().length),w}}
+function cableScore(){let sum=0,w=[];const ids=RQ();ids.forEach(id=>{const c=C[id],r=s.cab[id];if(!r){w.push(L(['ยังไม่เสียบ ','Unplugged: '])+L(c.n));return}
+ if(r.neat){sum+=100;return}const b=blk(id);
+ if(r.w){sum+=b?35:95;if(b)w.push(L(c.n)+L([' (จัดเอง) พาดผ่าน ',' (hand-routed) crosses '])+b+' ⚠');return}
+ sum+=b?20:55;w.push(L(c.n)+(b?L([' บังการไหลของอากาศ ('+b+')',' blocks airflow ('+b+')']):L([' ยังไม่ได้จัด',' not tidied']))+' ⚠')});
+ Object.keys(s.cab).filter(id=>!ids.includes(id)&&!s.cab[id].neat&&!s.cab[id].w).forEach(id=>w.push('· '+L(C[id].n)+L([' ยังไม่ได้จัด (ไม่หักคะแนน)',' not tidied (no penalty)'])));
+ return{pct:ids.length?Math.round(sum/ids.length):100,w}}
+/* จัดสายเอง: เลือกสาย แล้วลากจุดดัดสีเหลือง 3 จุด */
+let rdrag=null;
+function routePick(id){const r=s.cab[id];if(!r)return;s.route=id;if(!r.w){const c=C[id],m=mid(c.a,c.b,30);r.w=[.25,.5,.75].map(t=>{const u=1-t;return[u*u*c.a[0]+2*u*t*m[0]+t*t*c.b[0],u*u*c.a[1]+2*u*t*m[1]+t*t*c.b[1]]})}r.neat=false;
+ tone(700,.05,'triangle');say(['ลากจุดสีเหลืองเพื่อดัดสาย ให้เลี่ยงฮีตซิงก์ แรม และการ์ดจอ (เลี่ยงได้ = คะแนนจัดสายเกือบเต็ม)','Drag the yellow points to bend the cable around the cooler, RAM and GPU']);ui()}
+const routeHandles=()=>{const r=s.route&&s.cab[s.route];return r&&r.w?r.w.map((q,i)=>({id:s.route,i,x:q[0],y:q[1]})):[]};
+function toggleNeat(id){const r=s.cab[id],c=C[id];r.neat=!r.neat;delete r.w;if(s.route==id)s.route=null;tone(r.neat?600:300,.08,'triangle');
+ say(r.neat?(c.g?['ร้อยสายผ่านช่องยางไปหลังถาดเรียบร้อย ✓ ดูได้ที่มุม "ด้านหลัง"','Routed behind the tray through the grommet ✓ (see the "Rear" view)']:['เดินสายชิดขอบเรียบร้อย ✓','Run tidily along the edges ✓']):['ดึงสายออกมา สายพาดผ่านชิ้นส่วน','Cable pulled loose: it now crosses parts']);ui()}
+/* แผงจัดสายด้านข้าง: คะแนน ปุ่มจัดอัตโนมัติ/จัดเอง และรายการสายที่เสียบแล้ว (แตะเพื่อจัด) */
+function cabSide(cs){const ids=Object.keys(s.cab),cls=cs.pct>=90?'ok':cs.pct>=60?'mid':'low';
+ return `<details class="sec cabsec" ${s.cabOpen!==false?'open':''} ontoggle="s.cabOpen=this.open"><summary><h3>🔌 ${L(['จัดสาย','Cables'])}<i class="${cls}">${cs.pct}%</i></h3><div class="pb2 cpb"><i style="width:${cs.pct}%"></i></div></summary>
+ <div class="cbtn2"><button class="go" onclick="tidyAll()">🪄 ${L(['จัดให้อัตโนมัติ','Auto-tidy'])}</button><button class="${s.sel=='route'?'on':''}" onclick="trayPick('route',event)">✋ ${L(['จัดเอง','By hand'])}</button></div>
+ <small class="chint">${s.sel=='route'?L(['แตะสายในเคส แล้วลากจุดสีเหลืองให้สายเลี่ยงฮีตซิงก์ แรม การ์ดจอ','Tap a cable, then drag the yellow points around the cooler, RAM and GPU']):L(['แตะสายในเคสหรือในรายการเพื่อร้อยให้เรียบร้อย','Tap a cable (in the case or below) to tidy it'])}</small>
+ <ul class="cabl">${ids.map(k=>{const r=s.cab[k],b=blk(k),st=r.neat?['c2',['✓ เรียบร้อย','✓ Tidy']]:b?['c4',['⚠ บัง '+b,'⚠ blocks '+b]]:r.w?['c3',['✋ จัดเอง','✋ Hand']]:['c1',['ยังไม่จัด','Untidy']];return `<li class="${s.route==k?'sel':''}" onclick="${s.sel=='route'?`routePick('${k}')`:`toggleNeat('${k}')`}">${cabSw(C[k].c)}<span>${L(C[k].n).replace(/ \((ทางเลือก|optional)\)/i,'')}</span><em class="chip ${st[0]}">${L(st[1])}</em></li>`}).join('')}</ul>
+ ${cs.w.filter(x=>x.includes('⚠')).map(x=>`<div class="w">${x}</div>`).join('')}</details>`}
+function tidyAll(){let n=0;for(const id in s.cab){if(!s.cab[id].neat){s.cab[id].neat=true;delete s.cab[id].w;n++}}s.route=null;if(s.sel=='route')s.sel=null;
+ if(n){okS();say(['🪄 จัดสายให้ทุกเส้นแล้ว ✓','🪄 Every cable tidied ✓'])}else say(['สายเรียบร้อยอยู่แล้ว','Cables are already tidy']);ui()}
+const cabSw=c=>`<svg width="36" height="18" viewBox="0 0 36 18" aria-hidden="true"><path d="M2 13C9 2 17 17 25 8" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="24" y="3" width="10" height="11" rx="2" fill="#1f2937"/><rect x="24" y="3" width="3" height="11" fill="${c}"/></svg>`;
+/* แท็บ "สายในเคส": คะแนน + ปุ่มจัดอัตโนมัติ/จัดเอง + การ์ดสายพร้อมสถานะ */
+function cabTray(){const cs=cableScore(),rq=RQ(),ids=Object.keys(C).filter(k=>(k!='pcie'||(O().gpu&&O().pcie))&&(!C[k].hdd||hdd()));
+ const head=`<div class="cabh"><div class="cht"><b>🔌 ${L(['จัดสาย','Cable management'])}</b><em class="${cs.pct>=90?'ok':cs.pct>=60?'mid':'low'}">${cs.pct}%</em></div><div class="cbar"><i style="width:${cs.pct}%"></i></div>
+ <div class="cbtn"><button class="go" onclick="tidyAll()">🪄 ${L(['จัดให้อัตโนมัติ','Auto-tidy'])}</button><button class="${s.sel=='route'?'on':''}" onclick="trayPick('route',event)">✋ ${L(['จัดเอง','By hand'])}</button></div>
+ <small>${s.sel=='route'?L(['แตะสายในเคส แล้วลากจุดสีเหลือง','Tap a cable, then drag the yellow points']):L(['แตะสายที่เสียบแล้วเพื่อร้อยให้เรียบร้อย','Tap a plugged cable to tidy it'])}</small></div>`;
+ return head+ids.map(k=>{const r=s.cab[k],b=r&&blk(k),st=!r?['c0',rq.includes(k)?['ต้องเสียบ','Required']:['ทางเลือก','Optional']]:r.neat?['c2',['✓ เรียบร้อย','✓ Tidy']]:b?['c4',['⚠ บังลม '+b,'⚠ blocks '+b]]:r.w?['c3',['✋ จัดเอง','✋ Hand-routed']]:['c1',['เสียบแล้ว · ยังไม่จัด','Plugged · untidy']];
+  return `<div class="it itc ${s.sel==k||s.route==k?'sel':''} ${r&&r.neat?'dn':''} ${Guide.nextKey()==k?'nx':''}" data-id="${k}"><div class="cw">${cabSw(C[k].c)}<span>${L(C[k].n)}</span></div><span class="chip ${st[0]}">${L(st[1])}</span></div>`}).join('')}
 
 /* ---------- 3D ---------- */
 const ren=new THREE.WebGLRenderer({canvas:cv,antialias:Settings.st.aa,preserveDrawingBuffer:false});ren.shadowMap.enabled=true;ren.setPixelRatio(Math.min(2,devicePixelRatio));
@@ -133,13 +172,13 @@ function fan(par,x,y,r,z,tag='fan'){const R=r/100,g=new THREE.Group();g.position
  const bg=new THREE.ExtrudeGeometry(bs,{depth:.006,bevelEnabled:false,curveSegments:10});
  const bl=new THREE.Group();bl.position.z=-.02;for(let i=0;i<9;i++){const w=new THREE.Group(),b=new THREE.Mesh(bg,bm);b.rotation.x=.5;w.add(b);w.rotation.z=i*Math.PI*2/9;bl.add(w)}
  /* ฮับ + สติกเกอร์ */
- fanStk=fanStk||tex(128,128,(cx,w,h)=>{cx.fillStyle='#111318';cx.beginPath();cx.arc(64,64,64,0,7);cx.fill();cx.strokeStyle='#4fd1c5';cx.lineWidth=6;cx.beginPath();cx.arc(64,64,52,0,7);cx.stroke();cx.fillStyle='#e5e7eb';cx.font='bold 30px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('120',64,58);cx.font='bold 14px sans-serif';cx.fillText('12V · 0.25A',64,86)});
+ fanStk=fanStk||tex(128,128,(cx,w,h)=>{cx.fillStyle='#111318';cx.beginPath();cx.arc(64,64,64,0,7);cx.fill();cx.strokeStyle='#4fd1c5';cx.lineWidth=6;cx.beginPath();cx.arc(64,64,52,0,7);cx.stroke();cx.fillStyle='#e5e7eb';cx.font='bold 30px "Sign Mitr",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('120',64,58);cx.font='bold 14px "Sign Mitr",sans-serif';cx.fillText('12V · 0.25A',64,86)});
  const hub=new THREE.Mesh(new THREE.CylinderGeometry(R*.27,R*.27,.05,28).rotateX(Math.PI/2),M(0x2a2e36,0,{roughness:.4}));hub.position.z=.005;bl.add(hub);
  const cap=new THREE.Mesh(new THREE.CircleGeometry(R*.25,28),new THREE.MeshStandardMaterial({map:fanStk,roughness:.5}));cap.position.z=.032;bl.add(cap);
  /* ภาพเบลอตอนหมุน */const blur=new THREE.Mesh(new THREE.RingGeometry(R*.28,R*.94,40),new THREE.MeshBasicMaterial({color:0x8a93a3,transparent:true,opacity:0,depthWrite:false}));blur.position.z=-.005;g.add(blur);
  bl.userData={blur,mat:bm};g.add(bl);par.add(g);fans.push(bl);return g}
 let fanSpd=0;
-function lbl(t,col='#ffdd55',z=.5){const c=document.createElement('canvas');c.width=192;c.height=48;const x=c.getContext('2d');x.font='bold 30px system-ui';x.fillStyle=col;x.textAlign='center';x.fillText(t,96,34);
+function lbl(t,col='#ffdd55',z=.5){const c=document.createElement('canvas');c.width=192;c.height=48;const x=c.getContext('2d');x.font='bold 30px "Sign Mitr",system-ui';x.fillStyle=col;x.textAlign='center';x.fillText(t,96,34);
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));sp.scale.set(z*2,z*.5,1);sp.renderOrder=9;sp.userData.c=c;return sp}
 function setTxt(sp,t,col,fs){const c=sp.userData.c,x=c.getContext('2d');x.clearRect(0,0,192,48);x.font='bold '+fs+'px system-ui';x.fillStyle=col;x.textAlign='center';x.fillText(t,96,34,188);sp.material.map.needsUpdate=true}
 const flat=(par,x,y,t,col,z,size)=>{const l=lbl(t,col,size);l.material.depthTest=true;l.renderOrder=0;l.position.copy(V3(x,y,z));par.add(l);return l};
@@ -186,12 +225,31 @@ const mkr={};for(const id in C){const c=C[id],g=new THREE.Group();g.position.cop
 const xg=G();{for(const id in P)if(P[id].sc)P[id].sc.forEach(q=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.1,.012,6,16),new THREE.MeshBasicMaterial({color:0x77ccff,depthTest:false}));t.position.copy(V3(q[0],q[1],.2));t.renderOrder=8;xg.add(t)});
  [[340,58,40,12,'EPS8'],[546,190,12,56,'ATX24'],[306,110,12,14,'FAN'],[490,338,40,10,'F_PANEL'],[500,256,30,10,'PCIe PWR']].forEach(q=>{const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(q[2]/100,q[3]/100,.1)),new THREE.LineBasicMaterial({color:0xffdd55,depthTest:false}));e.position.copy(V3(q[0]+q[2]/2,q[1]+q[3]/2,.25));e.renderOrder=8;xg.add(e);const l=lbl(q[4],'#ffdd55',.35);l.position.copy(V3(q[0]+q[2]/2,q[1]-10,.35));xg.add(l)})}
 const cabG=G();let sig='';
-function p3(id){const c=C[id],r=s.cab[id];if(!r.neat){const m=mid(c.a,c.b),o=[],zb=c.req?.3:.12;for(let i=0;i<=20;i++){const t=i/20,u=1-t;o.push(V3(u*u*c.a[0]+2*u*t*m[0]+t*t*c.b[0],u*u*c.a[1]+2*u*t*m[1]+t*t*c.b[1],zb+(c.g?.55:.2)*Math.sin(Math.PI*t)))}return o}
- return[V3(c.a[0],c.a[1],.3),V3(c.a[0]+25,c.a[1],-.15),V3(c.gx,c.a[1],-.2),V3(c.gx,c.g[1],-.2),V3(c.gx-3,c.g[1],.08),V3(c.b[0],c.b[1],.24)]}
-function rebuild(){const n=Object.keys(s.cab).map(k=>k+s.cab[k].neat).join();if(n===sig)return;sig=n;while(cabG.children.length){const o=cabG.children[0];cabG.remove(o);o.traverse(q=>q.geometry&&q.geometry.dispose())}
- for(const id in s.cab){const c=C[id],r=s.cab[id],g=new THREE.Group(),mt=M(new THREE.Color(c.c).getHex());g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p3(id)),60,.035,8),mt));
-  [[c.a,c.req?.3:.15],[c.b,.22]].forEach(([q,z])=>{const h=new THREE.Mesh(new THREE.BoxGeometry(.13,.1,.1),mt);h.position.copy(V3(q[0],q[1],z));g.add(h)});
-  if(r.neat)[330,400].forEach(y=>{const t=new THREE.Mesh(new THREE.BoxGeometry(.1,.04,.05),M(0xffffff));t.position.copy(V3(c.gx,y,-.2));g.add(t)});g.userData={id,mt};cabG.add(g)}}
+/* ทางเดินสายใน 3D */
+function corners(P,z){const o=[];P.forEach((q,i)=>{if(i==0||i==P.length-1){o.push(V3(q[0],q[1],z));return}const a=P[i-1],b=P[i+1],d1=Math.hypot(q[0]-a[0],q[1]-a[1])||1,d2=Math.hypot(b[0]-q[0],b[1]-q[1])||1,k=Math.min(9,d1/2,d2/2);
+ o.push(V3(q[0]-(q[0]-a[0])/d1*k,q[1]-(q[1]-a[1])/d1*k,z),V3(q[0]+(b[0]-q[0])/d2*k,q[1]+(b[1]-q[1])/d2*k,z))});return o}   /* tight bends instead of loose loops */
+function p3(id){const c=C[id],r=s.cab[id],za=c.req?.3:.15;
+ if(r.w)return crv([c.a,...r.w,c.b],36).map((q,i,A)=>V3(q[0],q[1],i==0?za:i==A.length-1?.22:.13));
+ if(!r.neat){const m=mid(c.a,c.b),o=[],zb=c.req?.3:.12;for(let i=0;i<=20;i++){const t=i/20,u=1-t;o.push(V3(u*u*c.a[0]+2*u*t*m[0]+t*t*c.b[0],u*u*c.a[1]+2*u*t*m[1]+t*t*c.b[1],zb+(c.g?.55:.2)*Math.sin(Math.PI*t)))}return o}
+ if(c.nr){const o=corners([c.a,...c.nr,c.b],.1);o[0].z=za;o[o.length-1].z=.22;return o}
+ return[V3(c.a[0],c.a[1],za),V3(c.a[0]+(c.req?25:0),c.a[1],-.15),V3(c.gx,c.a[1],-.2),V3(c.gx,c.g[1],-.2),V3(c.gx-3,c.g[1],.08),V3(c.b[0],c.b[1],.24)]}
+/* ปลอกสายถักแบบสายแต่ง (sleeved): ลายถักวิ่งตามความยาวสาย */
+const SLV={},cabR=id=>id=='atx'?.05:id=='eps'||id=='pcie'?.042:id=='sata'||id=='satap'?.03:.024;
+function sleeve(hex,len){const n=Math.max(2,Math.round(len*3)),k=hex+'_'+n;if(SLV[k])return SLV[k];
+ const base=SLV['t'+hex]||(SLV['t'+hex]=tex(64,16,(x,w,h)=>{x.fillStyle='#'+new THREE.Color(hex).getHexString();x.fillRect(0,0,w,h);x.lineWidth=3;x.strokeStyle='rgba(0,0,0,.32)';for(let i=-16;i<w+16;i+=8){x.beginPath();x.moveTo(i,0);x.lineTo(i+16,h);x.stroke()}x.lineWidth=1.5;x.strokeStyle='rgba(255,255,255,.28)';for(let i=-16;i<w+16;i+=8){x.beginPath();x.moveTo(i+4,h);x.lineTo(i+20,0);x.stroke()}}));
+ const tx=base.clone();tx.needsUpdate=true;tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(n*5,1);return SLV[k]=new THREE.MeshStandardMaterial({color:0xffffff,map:tx,roughness:.62,metalness:.04,emissive:0x000000})}
+const plugM=M(0x1b1d22),tieM=M(0xf3f4f6),hdlM=new THREE.MeshStandardMaterial({color:0xfacc15,emissive:0xfacc15,emissiveIntensity:.7});
+function rebuild(){const n=Object.keys(s.cab).map(k=>k+s.cab[k].neat+(s.cab[k].w?JSON.stringify(s.cab[k].w):'')).join()+'|'+(s.route||'');if(n===sig)return;sig=n;
+ while(cabG.children.length){const o=cabG.children[0];cabG.remove(o);o.traverse(q=>{if(q.geometry&&q.geometry.type!='BoxGeometry'&&q.geometry.type!='SphereGeometry')q.geometry.dispose()})}
+ for(const id in s.cab){const c=C[id],r=s.cab[id],g=new THREE.Group(),hex=new THREE.Color(c.c).getHex(),curve=new THREE.CatmullRomCurve3(p3(id),false,'centripetal'),mt=sleeve(hex,curve.getLength());
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,90,cabR(id),10),mt));
+  [[c.a,c.req?.3:.15],[c.b,.22]].forEach(([q,z])=>{const h=new THREE.Mesh(PLUG,plugM);h.position.copy(V3(q[0],q[1],z));g.add(h);const k=new THREE.Mesh(COLLAR,mt);k.position.copy(h.position);k.position.z-=.06;g.add(k)});
+  if(r.neat&&c.g){[330,400].forEach(y=>{const t=new THREE.Mesh(TIE,tieM);t.position.copy(V3(c.gx,y,-.2));g.add(t)});const t=new THREE.Mesh(TIE,tieM);t.position.copy(V3(c.g[0],c.g[1],.06));g.add(t)}
+  if(r.neat&&c.nr)c.nr.forEach(q=>{const t=new THREE.Mesh(TIE,tieM);t.position.copy(V3(q[0],q[1],.1));g.add(t)});
+  if(r.w)r.w.forEach(q=>{const t=new THREE.Mesh(TIE,tieM);t.position.copy(V3(q[0],q[1],.13));t.scale.setScalar(.8);g.add(t)});
+  g.userData={id,mt};cabG.add(g)}
+ routeHandles().forEach(h=>{const m=new THREE.Mesh(HDL,hdlM);m.position.copy(V3(h.x,h.y,.42));cabG.add(m)})}
+const PLUG=new THREE.BoxGeometry(.13,.1,.1),COLLAR=new THREE.BoxGeometry(.14,.11,.03),TIE=new THREE.BoxGeometry(.09,.035,.07),HDL=new THREE.SphereGeometry(.1,16,12);
 const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(75),3));const prev=new THREE.Line(pg,new THREE.LineBasicMaterial({color:0xffffff}));prev.frustumCulled=false;sc.add(prev);
 /* camera */
 const PRE={all:{t:[0,.1,0],r:11,th:.3,ph:1.3},mobo:{t:[-.2,.95,0],r:5.4,th:.25,ph:1.35},cpu:{t:[-.5,1.8,0],r:3.4,th:.3,ph:1.3},ramgpu:{t:[-.4,1.1,0],r:4.8,th:.3,ph:1.3},psu:{t:[-1.7,-1.95,0],r:4.6,th:.3,ph:1.3},desk:{t:[1.6,-.35,0],r:15,th:.08,ph:1.27},rear:{t:[0,.1,0],r:11,th:3.4,ph:1.3}};
@@ -216,14 +274,38 @@ function place(id0){const al=P[id0].al,id=al||id0,q=P[id=='ram'?'ram1':id],q0=O(
  if(q.need){if(!s.inst[q.need]){wr([`ต้องติดตั้ง ${P[q.need].n[0]} ก่อน`,`Install the ${P[q.need].n[1]} first`]);return}
   if(q.need=='mobo'&&!sd('mobo'))return wr(['ขันสกรูเมนบอร์ดให้ครบก่อน!','Tighten all motherboard screws first!'])}
  if(id=='paste'&&s.inst.cooler)return wr(['ต้องทาซิลิโคนก่อนติดตั้งชุดระบายความร้อน','Apply paste before the cooler']);
+ if(id=='cpu'&&!RL().cpu)return askCPU(id0);
+ if(id=='paste'&&!RL().paste)return askPaste(id0);
  {const k=id=='ram'?rk():id;s.inst[k]=1;s.var[k]=id0;s.own[id0]--;Guide.log('part',k)}changed();okS();if(id=='cooler'&&!s.inst.paste)say(['ติดตั้งแล้วแต่ยังไม่ได้ทาซิลิโคน — CPU อาจร้อนเกิน!','Installed without thermal paste — CPU may overheat!']);
- else if(q.sc){s.sel='driver';say(['วางแล้ว! กดค้างที่รูสกรูที่เรืองแสงให้แน่น','Placed! Hold on each glowing screw hole'])}else{s.sel=id=='ram'&&ramN()<slots()&&s.own[id0]>0?s.sel:null;say(['วางเรียบร้อย ✓','Placed ✓'])}ui()}
+ else if(q.sc){s.sel='driver';say(['วางแล้ว! กดค้างที่รูสกรูที่เรืองแสงให้แน่น','Placed! Hold on each glowing screw hole'])}else{s.sel=id=='ram'&&ramN()<slots()&&s.own[id0]>0?s.sel:null;say(id=='ram'&&slots()==4&&q0.ram==2?['ใส่แรมช่อง A2 + B2 (ช่องที่ 2 กับ 4) ✓ ได้ Dual Channel เร็วกว่าใส่ติดกัน','RAM goes in A2 + B2 (slots 2 and 4) ✓ dual channel, faster than side by side']:['วางเรียบร้อย ✓','Placed ✓'])}ui()}
+/* ---------- จุดที่มือใหม่พลาดบ่อย (อิงคลิปสอนประกอบ): จัดสามเหลี่ยมซีพียู · ปริมาณซิลิโคน · ช่องเสียบสายจอ · XMP ---------- */
+const TRI=['6,6 22,6 6,22','54,6 38,6 54,22','54,54 38,54 54,38','6,54 22,54 6,38'];
+const chip=(c,bg,w=64)=>`<svg viewBox="0 0 60 60" width="${w}" height="${w}"><rect x="3" y="3" width="54" height="54" rx="5" fill="${bg}"/><polygon points="${TRI[c]}" fill="#f5c542"/></svg>`;
+function askCPU(id0){const r=RL();if(r.tri==null)r.tri=Math.floor(Math.random()*4);
+ modal(`<h2>${L(['วางซีพียูลงซ็อกเก็ต','Seat the CPU'])}</h2><p>${L(['หมุนซีพียูให้ <b>สามเหลี่ยมทอง</b> ที่มุมซีพียู ตรงกับสามเหลี่ยมบนซ็อกเก็ต ถ้าวางผิดมุม ขาซีพียูจะงอ','Turn the CPU so its <b>gold triangle</b> matches the triangle on the socket. Wrong corner = bent pins'])}</p>
+ <div class="center">${L(['ซ็อกเก็ต','Socket'])}<br>${chip(r.tri,'#3a4358',90)}</div><div class="center" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px">${[0,1,2,3].map(c=>`<button id="cpuo${c}" onclick="pickCPU(${c},'${id0}')" style="padding:4px${Guide.easy&&c==r.tri?';outline:3px solid #ffd319':''}">${chip(c,'#9aa4b5')}</button>`).join('')}</div>
+ <div class="center"><button onclick="unmodal()">${L(['ยกเลิก','Cancel'])}</button></div>`)}
+function pickCPU(c,id0){if(c!=RL().tri){bad();const b=$('cpuo'+c);if(b)b.disabled=true;say(['ผิดมุม! ห้ามกดลงไป ขาซีพียูจะงอ — หมุนให้สามเหลี่ยมตรงกัน','Wrong corner! Don\'t press down or the pins bend — match the triangles']);return}
+ RL().cpu=1;unmodal();place(id0)}
+const PASTE=[['pea',['บีบเม็ดเท่าเมล็ดถั่ว ตรงกลางซีพียู','A pea-sized dot in the centre']],['flood',['บีบเยอะ ทาเต็มจนล้นขอบ','A big blob spread to the edges']],['edge',['บีบเม็ดเล็กที่มุมซีพียู','A small dot on one corner']]];
+function askPaste(id0){modal(`<h2>${L(['ทาซิลิโคน','Thermal paste'])}</h2><p>${L(['บีบซิลิโคนแบบไหน? ฐานชุดระบายความร้อนจะกดให้ซิลิโคนกระจายเอง','How much paste? The cooler\'s pressure spreads it for you'])}</p><div class="menu">${PASTE.map(([k,t])=>`<button onclick="pickPaste('${k}','${id0}')" ${Guide.easy&&k=='pea'?'style="outline:3px solid #ffd319"':''}>${L(t)}</button>`).join('')}</div><div class="center"><button onclick="unmodal()">${L(['ยกเลิก','Cancel'])}</button></div>`)}
+function pickPaste(k,id0){RL().paste=k;unmodal();place(id0);
+ if(k=='flood')say(['ซิลิโคนเยอะเกิน ล้นลงซ็อกเก็ตได้ และความร้อนระบายแย่ลง (CPU ร้อนขึ้น ~8°C)','Too much paste can spill into the socket and insulates heat (CPU ~8°C hotter)']);
+ else if(k=='edge')say(['ซิลิโคนไม่คลุมกลางซีพียู จุดที่ร้อนที่สุดไม่ได้สัมผัส (CPU ร้อนขึ้น ~8°C)','The paste misses the centre where the heat is (CPU ~8°C hotter)']);
+ else say(['เม็ดเท่าถั่วตรงกลาง ถูกต้อง ✓','Pea-sized dot in the centre ✓'])}
+function askDisp(){modal(`<h2>${L(['เสียบสายจอ','Plug in the monitor'])}</h2><p>${L(['หลังเคสมีพอร์ตจอ 2 ที่ จะเสียบสาย DisplayPort ที่ไหน?','The back of the case has two display outputs. Where does the DisplayPort cable go?'])}</p><div class="menu"><button onclick="pickDisp('mb')">${L(['พอร์ตบนเมนบอร์ด (ด้านบน ใกล้ USB)','Motherboard port (top, near the USB)'])}</button><button onclick="pickDisp('gpu')" ${Guide.easy?'style="outline:3px solid #ffd319"':''}>${L(['พอร์ตบนการ์ดจอ (แผงแนวนอนด้านล่าง)','Graphics card port (lower horizontal bracket)'])}</button></div>`)}
+function pickDisp(k){RL().disp=k;unmodal();post()}
+function xmpOn(){const r=s.res;if(!r||RL().xmp)return;RL().xmp=1;r.sc=Math.min(1000,r.sc+40);r.g=r.sc>=900?'S':r.sc>=750?'A':r.sc>=600?'B':'C';okS();say(['เปิด XMP/EXPO แล้ว แรมวิ่งเต็มสเปค ✓','XMP/EXPO on — RAM runs at its rated speed ✓']);PC.render()}
+const ramMT=()=>O().m=='D4'?[2133,3200]:[4800,6000];
 function srcOk(id){const c=C[id];if(c.req&&!(s.inst.psu&&sd('psu'))){say(['ติดตั้ง PSU และขันสกรูให้ครบก่อน!','Mount and fully screw the PSU first!']);bad();return 0}
  if(!s.inst[c.need]){say([`ติดตั้ง ${P[c.need].n[0]} ก่อน`,`Install the ${P[c.need].n[1]} first`]);bad();return 0}return 1}
 function connect(id){if(!srcOk(id)){s.hold=null;return}s.cab[id]={neat:false};Guide.log('cab',id);s.hold=null;s.sel=null;changed();okS();say(C[id].g?['เสียบแล้ว — คลิกที่สายเพื่อร้อยผ่านช่องจัดสาย','Plugged — click the cable to route it through the grommet']:['เสียบแล้ว ✓','Plugged ✓']);ui()}
 /* ตรวจ POST ตอนกดเปิดเครื่อง */
 function post(){const I=s.inst,c=s.cab,e=(code,th,en,b=[])=>({ok:0,code,m:[th,en],b});let r;
+ const io=s.io||{},USB=['kb','mouse','hs','spk'].filter(k=>spec()[k]&&!io[k]);
  if(!(I.psu&&sd('psu')))r=e('PWR-01','ไม่มีไฟเข้าระบบ: PSU ยังไม่ได้ติดตั้งหรือขันสกรูไม่แน่น','No power: PSU missing or screws loose');
+ else if(!io.ac)r=e('AC-00','ไม่มีไฟเข้าเลย: ยังไม่ได้เสียบสายไฟ AC จากปลั๊กพ่วงเข้าหลัง PSU (ปุ่ม 🔌 หลังเครื่อง)','No power at all: the AC cord from the power strip is not in the PSU (🔌 Rear I/O button)',[]);
+ else if(!io.sw)r=e('AC-SW','เสียบปลั๊กแล้ว แต่สวิตช์หลัง PSU ยังอยู่ที่ O (ปิด) ต้องกดเป็น I','Plugged in, but the PSU rear switch is at O (off). Flip it to I',[]);
  else if(!(I.mobo&&sd('mobo')))r=e('MB-02','เมนบอร์ดไม่ได้ยึด/สกรูหลวม','Motherboard missing or screws loose');
  else if(!c.atx)r=e('PWR-24','เมนบอร์ดไม่ได้รับไฟ: ยังไม่เสียบสาย ATX 24 พิน','No power to board: 24-pin ATX not connected');
  else if(!I.cpu)r=e('CPU-00','ไม่พบซีพียู','CPU not detected',[500,500,500]);
@@ -236,8 +318,13 @@ function post(){const I=s.inst,c=s.cab,e=(code,th,en,b=[])=>({ok:0,code,m:[th,en
  else if(O().gpu&&O().pcie&&!c.pcie)r=e('VGA-PWR','การ์ดจอไม่มีไฟ: ยังไม่เสียบสาย PCIe','GPU has no power: PCIe cable missing',[300,300,300]);
  else if(!I.nvme)r=e('BOOT-01','ไม่พบอุปกรณ์บูต (NVMe)','No boot device (NVMe)',[400,400]);
  else if(!sd('nvme'))r=e('M2-01','NVMe ยังไม่ได้ขันสกรู','NVMe screw not tightened',[400,400]);
- else{const q=cableScore().pct,n=ramN(),t=500+Math.round(q*3)+(n>=2?50:0)+s.fn*25+(c.sfan?25:0)+(c.fp?25:0),cp=K.get(spec().cpu),cl=K.get(spec().cooler);
-  r={ok:1,sc:Math.min(1000,t),q,n,tmp:Math.round(42+cp.tdp/cl.cap*34-s.fn*3-(CS().slots>=4?3:0)+RQ().filter(i=>blk(i)).length*4),g:t>=900?'S':t>=750?'A':t>=600?'B':'C'};s.res=r}
+ else if(!io.disp){say(['ยังไม่ได้เสียบสายจอ เสียบที่หลังเครื่องก่อน','The display cable is not plugged in yet']);IO.open('disp');return}
+ else if(O().gpu&&RL().disp=='mb'){IO.unplug('disp');r=e('VGA-SIG','ไม่มีสัญญาณภาพ: เสียบสายจอที่เมนบอร์ด เมื่อมีการ์ดจอต้องเสียบที่พอร์ตการ์ดจอ (ด้านล่าง)','No signal: the cable is on the motherboard — with a graphics card, use the GPU port (lower)',[])}
+ else if(hdd()&&!(c.sata&&c.satap))r=e('SATA-01','เข้า Windows ได้ แต่ไม่เห็นไดรฟ์ D: ของลูกค้า: ยังไม่ได้เสียบสาย SATA '+(c.sata?'ไฟ':'ข้อมูล')+' ที่ SSD','Windows boots, but the customer\'s D: drive is missing: SATA '+(c.sata?'power':'data')+' cable not connected',[]);
+ else if(USB.length)r=e('USB-01','เครื่องติด แต่ '+USB.map(k=>K.get(spec()[k]).name).join(', ')+' ยังไม่ได้เสียบหลังเครื่อง','It boots, but '+USB.map(k=>K.get(spec()[k]).name).join(', ')+' is not plugged in at the back',[]);
+ else if(!io.lan&&!io.wifi)r=e('NET-01','เข้า Windows ได้ แต่ไม่มีอินเทอร์เน็ต: เสียบสาย LAN จากเราเตอร์ หรือขันเสา Wi-Fi','Windows boots, but there is no internet: plug a LAN cable from the router or fit the Wi-Fi antennas',[]);
+ else{const q=cableScore().pct,n=ramN(),t=500+Math.round(q*3)+(n>=2?50:0)+s.fn*25+(c.sfan?25:0)+(c.fp?25:0)+(c.usb3?15:0)+(c.hda?15:0)+(s.esd?20:0),cp=K.get(spec().cpu),cl=K.get(spec().cooler);
+  r={ok:1,sc:Math.min(1000,t),q,n,tmp:Math.round(42+cp.tdp/cl.cap*34-s.fn*3-(CS().slots>=4?3:0)+(RL().paste&&RL().paste!='pea'?8:0)+RQ().filter(i=>blk(i)).length*4),g:t>=900?'S':t>=750?'A':t>=600?'B':'C'};s.res=r}
  s.pw=!!r.ok;s.fail=!r.ok;if(r.ok){s.booted=true;window.Sfx&&Sfx.spin()}r.ok?okS():(r.b.length?r.b:[150]).reduce((t,d)=>(tone(900,d/1000,'square',.05,t),t+d/1000+.12),0);
  PC.post(r);ui()}
 /* ---------- ถาด: ซื้อ/เลือก ---------- */
@@ -245,17 +332,19 @@ function buy(id){const c=pr(id);if(wallet()<c){say(['เงินไม่พอ
 $('tray').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-id]');if(!b||!s.job)return;trayPick(b.dataset.id,e)});
 /* pick a part/tool/cable from the tray or the 3D shelf (shelf.js) */
 function trayPick(id,e){audio();
- if(id=='driver'||id=='unscrew'||id=='pull'){s.sel=s.sel==id?null:id;ui();return}
+ if(id=='driver'||id=='unscrew'||id=='pull'||id=='route'){s.sel=s.sel==id?null:id;if(s.sel!='route')s.route=null;if(s.sel=='route'){setCam('all');say(['✋ จัดสายเอง: แตะสายในเคส แล้วลากจุดสีเหลืองให้สายเลี่ยงชิ้นส่วน','✋ Hand routing: tap a cable, then drag the yellow points'])}ui();return}
  if(id in DESKI){if(!s.desk[id]&&buy(id)){s.desk[id]=1;okS();say(['จัดวางบนโต๊ะแล้ว ✓','Placed on the desk ✓']);setCam('desk');ui()}return}
  if(P[id]&&got(id)){say(['ติดตั้งแล้ว','Already installed']);return}
- if(C[id]&&s.cab[id])return;if(P[id]&&!(s.own[id]>0)){if(!buy(id))return;s.own[id]=(s.own[id]||0)+1}
+ if(C[id]&&s.cab[id]){if(s.sel=='route')routePick(id);else toggleNeat(id);return}if(P[id]&&!(s.own[id]>0)){if(!buy(id))return;s.own[id]=(s.own[id]||0)+1}
  if(C[id]){if(!srcOk(id))return;s.hold={id,x:e.clientX,y:e.clientY}}   /* carry the lead from the tray: drag it to its socket, or click the socket */
  s.sel=id;if(C[id])say(['คลิก/ลากจากพอร์ตที่กะพริบไปยังช่องบนเมนบอร์ด/การ์ดจอ','Click/drag from the pulsing port to its socket']);else if(P[id])say(['ลากไปวางที่กรอบ หรือคลิกที่กรอบ','Drag to the outline (or click it)']);
  if(P[id])s.drag={id,x:e.clientX,y:e.clientY,g:null};else{ui();return}document.querySelectorAll('.it').forEach(n=>n.classList.toggle('sel',n.dataset.id==id))}
-function down(p){if(s.sel=='pull'){pull(p);return 1}const h=s.hold;if(h&&h.armed){if(near(p,C[h.id].b)){connect(h.id);return 1}s.hold=null}
+function down(p){if(s.sel=='pull'){pull(p);return 1}
+ if(s.sel=='route'){const hh=routeHandles().map(h=>Object.assign(h,{d:scrDist({x:h.x,y:h.y,z:.42},p)})).filter(h=>h.d<26).sort((a,b)=>a.d-b.d)[0];if(hh){rdrag=hh;return 1}   /* handles float in front of the tray: pick them on screen */
+  const id=Object.keys(s.cab).find(k=>pts(k).some(q=>Math.hypot(q[0]-p.x,q[1]-p.y)<14));if(id){routePick(id);return 1}if(s.route){s.route=null;ui()}return 0}const h=s.hold;if(h&&h.armed){if(near(p,C[h.id].b)){connect(h.id);return 1}s.hold=null}
+ for(const id in C)if(!s.cab[id]&&near(p,C[id].a,16)&&(!C[id].req||s.inst.psu)&&(id!='pcie'||(O().gpu&&O().pcie))&&(!C[id].hdd||hdd())){if(!srcOk(id))return 1;s.hold={id,x:p.cx,y:p.cy};s.sel=id;ui();return 1}
  const q=screws().map(q=>({q,d:scrDist(q,p)})).filter(o=>o.d<32).sort((a,b)=>a.d-b.d).map(o=>o.q)[0];if(q){const rv=s.sel=='unscrew';if(s.sel!='driver'&&!rv){say(['เลือกไขควง 🪛 จากถาดก่อน แล้วกดค้างที่รูสกรู','Select the screwdriver 🪛 first, then hold on the screw']);bad();return 1}if(rv){if((s.scr[q.k]||0)>0){s.hold={screw:q,rev:1};changed()}}else if((s.scr[q.k]||0)<100){s.hold={screw:q};s.scr[q.k]=Math.min(99,(s.scr[q.k]||0)+25)}return 1}
- for(const id in C)if(!s.cab[id]&&near(p,C[id].a,16)&&(id=='sfan'||id=='fp'||s.inst.psu)&&(id!='pcie'||(O().gpu&&O().pcie))){if(!srcOk(id))return 1;s.hold={id,x:p.cx,y:p.cy};s.sel=id;ui();return 1}
- for(const id in s.cab)if(pts(id).some(q=>Math.hypot(q[0]-p.x,q[1]-p.y)<(s.cab[id].neat?10:16))){const r=s.cab[id];if(!C[id].g){say(['สายสั้น ไม่ต้องร้อยผ่านช่อง','Short cable — no routing needed']);return 1}r.neat=!r.neat;tone(r.neat?600:300,.08,'triangle');say(r.neat?['ร้อยสายผ่านช่องเรียบร้อย ✓ ดูด้านหลังได้ที่ "ด้านหลัง"','Routed through the grommet ✓ — see the "Rear" view']:['ดึงสายออกจากช่อง — สายพาดผ่านชิ้นส่วน','Cable pulled out — it now crosses components']);ui();return 1}
+ for(const id in s.cab)if(pts(id).some(q=>Math.hypot(q[0]-p.x,q[1]-p.y)<(s.cab[id].neat?12:16))){toggleNeat(id);return 1}
  return 0}
 cv.addEventListener('pointerdown',e=>{audio();if(s.view!='bench')return;const p=map(e);p.cx=e.clientX;p.cy=e.clientY;s.pt=p;let u=0;
  if(!s.rear&&s.job){if(s.panelOn){if(inZ([110,12,680,570],p,0))say(['ถอดแผงข้างเคสก่อน! (ปุ่มเหนือจอ)','Remove the side panel first! (button above)'])}else u=down(p)}
@@ -268,6 +357,9 @@ function release(e){if(s.view!='bench')return;const ins=inCv(e)&&e.target==cv,p=
  if(h&&h.id){const d=Object.keys(C).find(id=>near(p,C[id].b,18));if(d&&ins){if(d==h.id)connect(h.id);else{say(['ผิดช่อง! ต้องเสียบให้ตรงชนิดคอนเน็กเตอร์','Wrong socket! Match the connector type']);bad();s.hold=null}}else if(Math.hypot(e.clientX-h.x,e.clientY-h.y)<12)h.armed=true;else s.hold=null}
  else if((ins||s.drag&&inCv(e))&&!s.panelOn&&!s.rear&&(mv<8||s.drag&&s.drag.g)&&s.sel&&P[s.sel]){if(inZ(P[s.sel].z,p))place(s.sel)}
  if(s.drag){if(s.drag.g)s.drag.g.remove();s.drag=null;ui()}}
+const hPl=new THREE.Plane(new THREE.Vector3(0,0,1),-.42),hV=new THREE.Vector3();
+addEventListener('pointermove',e=>{if(!rdrag||s.view!='bench')return;const w=s.cab[rdrag.id]&&s.cab[rdrag.id].w;if(!w||!ray(e,cam).ray.intersectPlane(hPl,hV))return;w[rdrag.i]=[Math.max(125,Math.min(775,450+hV.x*100)),Math.max(22,Math.min(570,300-hV.y*100))]});   /* drag on the handles' own plane so they stay under the finger */
+addEventListener('pointerup',()=>{if(rdrag){rdrag=null;ui()}});
 addEventListener('pointerup',release);addEventListener('pointercancel',()=>{orb=null;s.hold=null;if(s.drag){if(s.drag.g)s.drag.g.remove();s.drag=null;ui()}});
 addEventListener('keydown',e=>{if(e.key=='Escape'){s.hold=null;s.sel=null;ui()}});
 /* ---------- อัปเดตฉากทุกเฟรม ---------- */
@@ -288,7 +380,7 @@ function benchFrame(dt,T){
  const hs=s.hold&&s.hold.screw,dv=!!((s.sel=='driver'||s.sel=='unscrew')&&!s.panelOn&&!s.rear);drW.visible=dv;if(dv){const q=hs?V3(hs.x,hs.y,P[hs.k.replace(/\d+$/,'')].zs):V3(s.pt.x,s.pt.y,.3);drW.position.copy(q);dr.rotation.z=hs?Math.sin(T*35)*.12:0;dr.rotation.y=0}
  for(const id in mkr){const c=C[id],m=mkr[id],pl=s.cab[id],act=s.sel==id||(s.hold&&s.hold.id==id);m.g.visible=!pl&&!!s.job&&(id=='sfan'||id=='fp'||!!s.inst.psu)&&(id!='pcie'||(O().gpu&&O().pcie));m.rg.visible=!!act;m.rg.scale.setScalar(1+.2*Math.sin(T*8));m.dg.visible=!!(s.hold&&s.hold.id==id&&!pl);m.dg.scale.setScalar(1+.2*Math.sin(T*8))}
  prev.visible=!!(s.hold&&s.hold.id);if(prev.visible){const c=C[s.hold.id],pt=s.pt,m=mid(c.a,[pt.x,pt.y],25+Math.hypot(pt.x-c.a[0],pt.y-c.a[1])*.15),a=prev.geometry.attributes.position;for(let i=0;i<25;i++){const t=i/24,u=1-t,v=V3(u*u*c.a[0]+2*u*t*m[0]+t*t*pt.x,u*u*c.a[1]+2*u*t*m[1]+t*t*pt.y,.5);a.setXYZ(i,v.x,v.y,v.z)}a.needsUpdate=true;prev.material.color.set(c.c)}
- xg.visible=s.xray;rebuild();cabG.children.forEach(g=>{const b=s.cab[g.userData.id]&&blk(g.userData.id);g.userData.mt.emissive.setRGB(b?.5+.4*Math.sin(T*8):0,0,0)});
+ xg.visible=s.xray;rebuild();cabG.children.forEach(g=>{if(!g.userData.mt)return;const b=s.cab[g.userData.id]&&blk(g.userData.id);g.userData.mt.emissive.setRGB(b?.5+.4*Math.sin(T*8):0,0,0)});
  World.update(dt,T);
  const st=steps(),i=st.findIndex(x=>!x[1]()),ht=!s.job?L(['โต๊ะว่าง — ไปรับลูกค้าที่หน้าร้าน หรือจัดสเปคเอง','Bench is empty — serve a customer or build your own spec']):L(s.hint&&s.t-s.hintT<6?s.hint:$('step')&&$('step').style.display=='block'?['','']:i<0?['ประกอบครบแล้ว ✓ กดส่งมอบได้เลย','All done ✓ ready to deliver']:['ขั้นต่อไป: '+st[i][0][0],'Next: '+st[i][0][1]]);if($('hint').textContent!=ht)$('hint').textContent=ht}
 /* ---------- ปรับหน้าตาตามสเปค ---------- */
