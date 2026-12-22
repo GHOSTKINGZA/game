@@ -163,7 +163,7 @@ function shopDecor(){if(typeof Shop=='undefined'||!Shop.scene||Shop.scene.userDa
  const wood=mt(0x5a3a22,{roughness:.7});
  [-1,1].forEach(sg=>{bx(.07,.26,9.5,wood,sg*5.96,.13,-.25);bx(.05,.05,9.5,new THREE.MeshBasicMaterial({color:0xffd9a0}),sg*5.95,3.72,-.25)});   /* baseboards + warm LED cove */
  const rug=add(new THREE.PlaneGeometry(3.6,2.35),new THREE.MeshStandardMaterial({roughness:1,map:T(512,336,(x,w,h)=>{x.fillStyle='#3b5a7a';x.fillRect(0,0,w,h);noise(x,w,h,9000,.12);x.strokeStyle='#f5c542';x.lineWidth=10;x.strokeRect(22,22,w-44,h-44);x.strokeStyle='#e8553d';x.lineWidth=5;x.strokeRect(44,44,w-88,h-88);x.fillStyle='#2de2ff';x.beginPath();x.moveTo(w/2,92);x.lineTo(w/2+70,h/2);x.lineTo(w/2,h-92);x.lineTo(w/2-70,h/2);x.fill();x.fillStyle='#3b5a7a';x.beginPath();x.moveTo(w/2,130);x.lineTo(w/2+36,h/2);x.lineTo(w/2,h-130);x.lineTo(w/2-36,h/2);x.fill()})}),-.4,.012,-.8);rug.rotation.x=-Math.PI/2;
- /* proper product shelving: back-wall unit, dressed left-wall shelf, centre display island */
+ /* proper product shelving: back-wall unit, dressed left-wall shelf */
  {const PM=typeof World!='undefined'&&World.productMat,wd=mt(0x6b4a2b,{roughness:.7}),wd2=mt(0x3b2a1c,{roughness:.8}),led=new THREE.MeshBasicMaterial({color:0xffe2b0});
   const SZ={0:[.5,.3,.36],1:[.28,.28,.28],2:[.28,.28,.14],3:[.28,.2,.2],4:[.44,.26,.3],5:[.34,.34,.12]};   /* GPU CPU RAM SSD PSU FAN */
   const tag=(x,y,z,ry,txt,col)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.7,.1),new THREE.MeshBasicMaterial({map:T(256,38,(c,w,h)=>{c.fillStyle=col;c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='bold 24px "Sign Mitr",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,w/2,h/2+1)})}));m.position.set(x,y,z);m.rotation.y=ry;S.add(m)};
@@ -173,13 +173,7 @@ function shopDecor(){if(typeof Shop=='undefined'||!Shop.scene||Shop.scene.userDa
    bx(x1-x0+.1,2.45,.05,wd2,(x0+x1)/2,1.22,z+.2);[x0,(x0+x1)/2,x1].forEach(x=>bx(.06,2.45,.42,wd,x,1.22,z));bx(x1-x0+.1,.06,.46,wd,(x0+x1)/2,2.45,z);
    ys.forEach((y,i)=>{bx(x1-x0,.05,.42,wd,(x0+x1)/2,y,z);bx(x1-x0-.1,.025,.025,led,(x0+x1)/2,y-.04,z-.19);[[x0+.08,(x0+x1)/2-.07],[(x0+x1)/2+.07,x1-.08]].forEach(([a,b])=>row(a,b,y,z+.02,1,cats[i][0],cats[i][1],cats[i][2]))})}
   /* left-wall shelf: back board, uprights, under-shelf light */
-  bx(.04,2.5,4.9,wd2,-5.95,1.25,-1.4);[-3.75,-1.4,.95].forEach(z=>bx(.5,2.5,.05,wd,-5.7,1.25,z));[.55,1.35,2.15].forEach(y=>bx(.02,.025,4.5,led,-5.5,y-.05,-1.4));
-  /* centre island: low display table with a tiered stack of parts + a sign */
-  {const g=new THREE.Group();g.position.set(-3.7,0,-1.5);S.add(g);const b=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;g.add(o)};
-   b(1.7,.7,.9,wd2,0,.35,0);b(1.8,.06,1.0,wd,0,.72,0);b(1.7,.02,.02,led,0,.69,.46);
-   [-.6,-.2,.2,.6].forEach((x,i)=>{const k=[0,4,1,3][i],[bw,bh,bd]=SZ[k];for(let j=0;j<2;j++){const m=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),PM?PM(k):mt(0x888888));m.position.set(x,.75+bh/2+j*bh,-.15+j*.0);g.add(m)}});
-   const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.32),new THREE.MeshBasicMaterial({map:T(512,126,(c,w,h)=>{c.fillStyle='#b3121f';c.fillRect(0,0,w,h);c.strokeStyle='#ffe9a8';c.lineWidth=6;c.strokeRect(6,6,w-12,h-12);c.fillStyle='#fff';c.font='bold 64px "Sign Mitr",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('NEW ARRIVAL',w/2,h/2+4)}),side:THREE.DoubleSide}));sg.position.set(0,1.55,.2);g.add(sg);
-   [-.55,.55].forEach(x=>b(.03,.8,.03,wd2,x,1.12,.2))}}
+  bx(.04,2.5,4.9,wd2,-5.95,1.25,-1.4);[-3.75,-1.4,.95].forEach(z=>bx(.5,2.5,.05,wd,-5.7,1.25,z));[.55,1.35,2.15].forEach(y=>bx(.02,.025,4.5,led,-5.5,y-.05,-1.4));}
  /* counter top: register, bell, tip jar, tablet, succulent, mug */
  {const mk=(geo,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=true;S.add(o);return o},top=1.08,dk=mt(0x20242d,{roughness:.5}),mtl=mt(0xc9ced8,{metalness:.6,roughness:.3});
   mk(new THREE.BoxGeometry(.5,.14,.4),dk,1.2,top+.07,1.72);const scn=mk(new THREE.BoxGeometry(.34,.24,.04),dk,1.2,top+.3,1.6);scn.rotation.x=-.25;mk(new THREE.PlaneGeometry(.28,.17),new THREE.MeshBasicMaterial({color:0x4fd1c5}),1.2,top+.3,1.578).rotation.set(-.25,Math.PI,0);
