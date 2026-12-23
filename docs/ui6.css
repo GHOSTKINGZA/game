@@ -66,22 +66,58 @@ html .ttl{color:var(--tx);-webkit-text-stroke:0;text-shadow:0 2px 0 var(--p3);fo
 /* town shop product pictures */
 html .up4l img.pp{width:56px;height:56px;flex:none;border-radius:14px;background:var(--p2);border:2px solid var(--bd);padding:2px}
 
-/* item bar (10 slots, keys 1…0) */
-#hotbar{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;z-index:6;max-width:calc(100% - 16px);display:flex;gap:6px;padding:6px;background:color-mix(in srgb,var(--p) 88%,transparent);border:2px solid var(--bd);border-radius:18px;box-shadow:var(--soft);backdrop-filter:blur(4px)}
-#hotbar .hs{position:relative;width:52px;height:52px;padding:3px;border-radius:12px;background:var(--p2);box-shadow:none;display:grid;place-items:center}
-#hotbar .hs.empty{opacity:.45}
-/* bottom of the view, from the edge up: item bar → walk-up prompts (F) → nothing else; the hint line steps aside while a prompt shows */
-.stage{--bb:8px}.stage.hasbar{--bb:88px}
-html .vs #hint{bottom:var(--bb)}.stage.hasbar #hint,.stage.hasbar #surv{bottom:var(--bb)}@media(max-width:560px){html body .stage.hasbar #surv{bottom:auto}}
+/* bottom of the view, from the edge up: walk-up prompts (F) → nothing else; the hint line steps aside while a prompt shows */
+.stage{--bb:8px}
+html .vs #hint{bottom:var(--bb)}
 @media(min-width:901px){html .vs #hint{left:50%;max-width:calc(100% - 380px)}}
 #acts{position:absolute;left:50%;bottom:var(--bb);transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 #acts button{pointer-events:auto;font-size:16px;padding:9px 18px;white-space:nowrap}
 .stage:has(#acts button[style*="block"]) #hint{visibility:hidden}
 /* survival bars in the cozy palette */
-html #surv .b{background:color-mix(in srgb,var(--p) 90%,transparent);color:var(--tx);border:2px solid var(--bd);box-shadow:var(--soft)}html #surv .t{background:var(--p3)}html #surv .hp .f{background:#d9776a}html #surv .fd .f{background:#e0b25a}@media (max-width:640px){.stage.hasbar{--bb:54px}}
-#hotbar .hs img{width:40px;height:40px;pointer-events:none}
-#hotbar .hs i{position:absolute;left:4px;top:1px;font:600 11px var(--px);font-style:normal;color:var(--mu)}
-#hotbar .hs b{position:absolute;right:3px;bottom:1px;font:600 11px var(--px);color:var(--tx);background:var(--p);border-radius:6px;padding:0 3px}
-@media (max-width:640px){#hotbar{gap:3px;padding:4px;bottom:6px}#hotbar .hs{width:32px;height:32px;padding:1px;border-radius:9px}#hotbar .hs img{width:26px;height:26px}#hotbar .hs i{font-size:9px;left:2px;top:0}#hotbar .hs b{font-size:9px}}
+html #surv .b{background:color-mix(in srgb,var(--p) 90%,transparent);color:var(--tx);border:2px solid var(--bd);box-shadow:var(--soft)}html #surv .t{background:var(--p3)}html #surv .hp .f{background:#d9776a}html #surv .fd .f{background:#e0b25a}
+/* bag: one small button; the list opens above it and closes by itself */
+#hotbar{position:absolute;left:12px;bottom:12px;z-index:6;font-family:var(--rd)}
+html body #hotbar .bag{position:relative;display:flex;align-items:center;gap:6px;margin:0;padding:7px 14px 7px 10px;border-radius:99px;background:color-mix(in srgb,var(--p) 94%,transparent);color:var(--tx);border:2px solid var(--bd);box-shadow:var(--soft);font:600 15px var(--rd)}
+#hotbar .bag em{font-style:normal;font-size:22px;line-height:1}#hotbar .bag b{min-width:22px;height:22px;border-radius:99px;background:var(--ac);color:var(--on-ac);display:grid;place-items:center;font-size:13px;padding:0 5px}
+#hotbar .pop{position:absolute;left:0;bottom:calc(100% + 8px);width:290px;max-height:min(330px,50vh);overflow:auto;display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--p);border:2px solid var(--bd);border-radius:18px;box-shadow:var(--soft)}
+html body #hotbar .hs{display:flex;align-items:center;gap:10px;margin:0;padding:6px 10px 6px 6px;border-radius:14px;background:var(--p2);color:var(--tx);border:2px solid var(--bd);box-shadow:none;text-align:left}
+#hotbar .hs img{width:44px;height:44px;flex:none}#hotbar .hs span{flex:1;min-width:0;font:600 14px/1.3 var(--rd)}#hotbar .hs small{display:block;font-size:12px;font-weight:500;color:var(--mu)}#hotbar .hs i{flex:none;font:600 13px var(--rd);width:24px;height:24px;border-radius:8px;border:2px solid var(--bd);display:grid;place-items:center;color:var(--mu)}
+@media(max-width:899px){#hotbar{left:8px;top:10px;bottom:auto}html body #hotbar .bag{padding:4px 10px 4px 7px;font-size:13px}#hotbar .bag em{font-size:19px}#hotbar .pop{bottom:auto;top:calc(100% + 6px);width:min(270px,80vw)}#hotbar .hs i{display:none}}
+@media(max-width:560px){#hotbar{top:88px}.vb #hotbar{top:62px}}
+@media(max-width:899px) and (orientation:landscape){html body.vb #act{left:auto;right:10px;transform:none}}   /* sideways phones: the picture is low and wide, so the big button stands at the side */
+
+/* ---------- bench: one toolbar, parts in a column at the left, the middle stays free ---------- */
+html .vb.job:not(.bmore) #cams{display:none}
+html .vb #hud2 .tm2:not(.late){display:none}   /* the header already has the clock */
+html .vb #surv:not(:has(.low)) .order{display:none}
+html body.vb #tray .tabs .ext{display:flex;gap:6px;align-items:center;flex:0 0 auto}
+html body.vb #tray .tabs .ext button,html body.vb #tray .tabs .opn1{font-size:15px;white-space:nowrap;margin:0}
+html body.vb #tray .tabs .ext button:disabled{opacity:.4}
+html body.vb #tray .tabs .ext .pwr{border-color:var(--bad);color:var(--bad)}
+html body.vb.noshelf #tray .shelf{display:none!important}
+html #tray .cat em{font-style:normal}html #tray .cat .sn{display:none}
+html body.noshelf #tray .seg button.on{background:transparent;color:inherit;box-shadow:none;border-color:transparent}
+html #tray .it span{overflow-wrap:anywhere}#tray .it img{pointer-events:none}.ghost img,.ghost svg{display:block;width:96px;height:96px}.main:has(#hotbar .pop) #tray .shelf{visibility:hidden}
+#tray .it b img,#tray .it b svg{display:block;width:64px;height:64px;margin:0 auto;object-fit:contain}
+@media(min-width:900px){
+ html body.vb .main{position:relative}html body.vb #tray{position:static}
+ html body.vb .stage{z-index:0}
+ html body.vb #tray .shelf{position:absolute;left:12px;top:66px;bottom:190px;width:212px;z-index:4;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+ html body.vb #tray .shelf>*{pointer-events:auto}
+ html body.vb:has(#side:not(.fold)) #tray .shelf{left:calc(clamp(240px,22vw,300px) + 24px)}
+ html body.vb.bmore #tray .shelf{bottom:250px}
+ html body.vb #tray .shelf .cats{display:flex;flex-wrap:nowrap;gap:4px;margin:0;padding:4px;border-radius:16px;background:color-mix(in srgb,var(--p) 94%,transparent);border:2px solid var(--bd);box-shadow:var(--soft)}
+ html body.vb #tray .shelf .cat{flex:1;min-width:0;margin:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 4px;font:600 11px/1.2 var(--rd);border-radius:12px;box-shadow:none}html body.vb #tray .shelf .cat em{font-size:19px;line-height:24px}html body.vb #tray .shelf .cat .ic{width:20px;height:20px;margin:0}html body.vb #tray .shelf .cat i,html body.vb #tray .shelf .cat .ln{display:none}html body.vb #tray .shelf .cat .sn{display:block}
+ html body.vb #tray .row{flex-direction:column;gap:7px;margin:0;padding:0 4px 4px 0;max-height:none;min-height:0;overflow:hidden auto}
+ html body.vb #tray .row .it:not(.itc){width:auto;min-width:0;min-height:0;display:grid;grid-template-columns:58px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:7px 10px 7px 7px;font:600 14px/1.25 var(--rd);background:color-mix(in srgb,var(--p) 95%,transparent)}
+ html body.vb #tray .row .it b{grid-row:1/3;width:58px;height:58px;display:grid;place-items:center;border-radius:12px;background:var(--p2);font-size:32px}
+ html body.vb #tray .row .it b img,html body.vb #tray .row .it b svg{width:54px;height:54px}
+ html body.vb #tray .row .it span{align-self:end}html body.vb #tray .row .it small{align-self:start;margin:0}
+ html body.vb #tray .row .it.nx{background:var(--p)}html body.vb #tray .row .it.nx::before{display:none}
+ html body.vb #tray .row .it.lock,html body.vb #tray .row .it.dn{opacity:1;filter:none}html body.vb #tray .row .it.lock>*{opacity:.5}html body.vb #tray .row .it.dn:not(.itc){border-color:var(--ok)}html body.vb #tray .row .it.dn b{opacity:.6}html body.vb #tray .row .it b::after{content:none}
+ html body.vb #tray .row .it.itc,html body.vb #tray .row .cabh{width:auto;flex:0 0 auto}
+ html body.vb #surv{left:12px;right:auto;top:auto;bottom:64px;align-items:flex-start;gap:4px}html body.vb .stage:has(#hotbar[style*="none"]) #surv{bottom:12px}
+ html body.vb #hint{top:10px;bottom:auto;max-width:calc(100% - 760px)}
+}
 
 @media(prefers-reduced-motion:reduce){html *{animation:none!important;transition:none!important}}

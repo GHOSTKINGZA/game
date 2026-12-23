@@ -9,10 +9,10 @@ const stepEl=document.createElement('div');stepEl.id='step';$('hint').parentNode
 
 /* ---------- ถาดชิ้นส่วน: เรียงตามลำดับประกอบ + แบ่งกลุ่ม ---------- */
 const GR=[
- [['🏗 โครงเครื่อง','Frame'],['psu','mbI','mbA']],
- [['🧠 ซีพียู + ระบายความร้อน','CPU + cooling'],['cpuI','cpuA','paste','cooler']],
- [['💾 แรม / SSD / การ์ดจอ','RAM / SSD / GPU'],['rD4','rD5','nvme','gpu']],
- [['✨ เสริม','Extras'],['fan','led']]];
+ [['🏗 โครงเครื่อง','Frame'],['psu','mbI','mbA'],['โครง','Frame']],
+ [['🧠 ซีพียู + ระบายความร้อน','CPU + cooling'],['cpuI','cpuA','paste','cooler'],['ซีพียู','CPU']],
+ [['💾 แรม / SSD / การ์ดจอ','RAM / SSD / GPU'],['rD4','rD5','nvme','gpu'],['แรม·จอ','RAM']],
+ [['✨ เสริม','Extras'],['fan','led'],['เสริม','Extra']]];
 const ORDER=GR.flatMap(g=>g[1]),seen=new Set();
 const gi=k=>{const i=GR.findIndex(g=>g[1].includes(k));return i<0?3:i};
 let cat=null;
@@ -22,7 +22,7 @@ const sort=a=>{const keys=sortAll(a),c=activeCat(keys);return keys.filter(k=>gi(
 const hdr=()=>'',end=()=>'';
 function chips(a){const keys=sortAll(a),c=activeCat(keys);
  return `<span class="cats">${GR.map((g,i)=>{const ks=keys.filter(k=>gi(k)==i);if(!ks.length)return '';const d=ks.filter(k=>got(k)).length,nx=nextKey()&&ks.includes(nextKey());
-  return `<button class="cat ${i==c?'on':''} ${nx&&i!=c?'nx':''}" onclick="Guide.setCat(${i})">${L(g[0])}<i>${d}/${ks.length}</i></button>`}).join('')}</span>`}
+  return `<button class="cat ${i==c?'on':''} ${nx&&i!=c?'nx':''}" title="${L(g[0])}" onclick="Guide.setCat(${i})"><em>${L(g[0]).split(' ')[0]}</em><span class="ln">${L(g[0]).replace(/^\S+ /,'')}</span><span class="sn">${L(g[2])}</span><i>${d}/${ks.length}</i></button>`}).join('')}</span>`}
 const lock=k=>easy&&!!P[k]&&!!P[k].need&&!s.inst[P[k].need];
 
 /* ---------- ขั้นตอนปัจจุบัน ---------- */
@@ -36,13 +36,13 @@ const zc=z=>({x:z[0]+z[2]/2,y:z[1]+z[3]/2});
 function info(){if(!s.job)return null;
  const st=steps(),n=st.length,i=st.findIndex(x=>!x[1]());
  const r={i,n,title:i>=0?st[i][0]:['ครบทุกขั้นตอนแล้ว','All steps done'],act:null,pin:null,focus:'all',warn:[]};
- if(i<0){r.act=s.booted?['เสร็จแล้ว! กด “ส่งมอบ” ที่แถบด้านข้าง','All done! Press “Deliver” in the side panel']:null;return r}
+ if(i<0){r.act=s.booted?['เสร็จแล้ว! กดปุ่ม “ส่งมอบ”','All done! Press “Deliver”']:null;return r}
  const loose=screws().find(q=>(s.scr[q.k]||0)<100);
  const grp=groups()[i];let key=grp[0];
  if(s.inst.cooler&&!s.inst.paste)r.warn.push(['ยังไม่ได้ทาซิลิโคน — CPU อาจร้อนเกิน (ถอดคูลเลอร์ แล้วทาก่อนติดใหม่)','No thermal paste — the CPU may overheat (remove the cooler and paste first)']);
  if(s.fail)r.warn.push(['เปิดเครื่องไม่ติด — ดูรหัสบนหน้าจอ แล้วตรวจชิ้นส่วนและสาย','Power-on failed — read the code on screen, then check parts and cables']);
  if(loose&&key!='panel'){
-  r.act=['เลือก 🪛 ไขควง แล้วกดค้างที่รูสกรูที่เรืองแสง (เหลืออีก '+screws().filter(q=>(s.scr[q.k]||0)<100).length+' ตัว)','Pick the 🪛 screwdriver, then hold on the glowing screw ('+screws().filter(q=>(s.scr[q.k]||0)<100).length+' left)'];
+  r.act=['กดค้างที่สกรูที่เรืองแสง (เหลืออีก '+screws().filter(q=>(s.scr[q.k]||0)<100).length+' ตัว)','Hold on a glowing screw ('+screws().filter(q=>(s.scr[q.k]||0)<100).length+' left)'];
   r.pin={x:loose.x,y:loose.y,t:['ขันตรงนี้','Screw here']};r.key='driver';r.focus=FOCUS[key];return r}
  if(key=='panel'){r.act=['กดปุ่ม “ถอดแผงข้างเคส” ใต้ภาพ','Press “Remove panel” under the picture'];return r}
  if(key=='cab'){const id=RQ().find(c=>!s.cab[c]);if(id){r.act=['ลากจากพอร์ตที่กะพริบ “'+C[id].n[0]+'” ไปยังช่องเสียบ','Drag from the pulsing “'+C[id].n[1]+'” port to its socket'];r.pin={x:C[id].a[0],y:C[id].a[1],t:['เริ่มตรงนี้','Start here']};r.key=id;r.tab='cables'}
@@ -52,12 +52,12 @@ function info(){if(!s.job)return null;
   else{const k=K.DESK.find(k=>p[k]&&!s.desk[k]);r.key=k;r.tab='parts';r.act=k?['เลือก “'+K.get(p[k]).name+'” ในถาดเพื่อวางบนโต๊ะ','Pick “'+K.get(p[k]).name+'” in the tray to place it on the desk']:['เกือบเสร็จแล้ว','Almost done']}
   r.focus='desk';return r}
  if(key=='rear'){r.act=['กดปุ่ม “🔌 หลังเครื่อง” ในแถบล่าง แล้วเสียบสายไฟ AC · เปิดสวิตช์ PSU · สายจอ · USB · LAN หรือ Wi-Fi','Press “🔌 Rear I/O” in the bottom bar, then plug AC · flip the PSU switch · display · USB · LAN or Wi-Fi'];r.key='io';r.focus='desk';return r}
- if(key=='power'){r.act=['กดปุ่ม ⏻ เปิดเครื่อง (POST) ที่แถบด้านข้าง','Press ⏻ Power On (POST) in the side panel'];r.focus='desk';
+ if(key=='power'){r.act=['กดปุ่ม ⏻ เปิดเครื่อง','Press ⏻ Power on'];r.focus='desk';
   if(RQ().some(id=>s.cab[id]&&!s.cab[id].neat&&!s.cab[id].w))r.warn.push(['ยังมีสายที่ไม่ได้จัด: แตะที่สาย หรือกด 🪄 จัดให้อัตโนมัติ ในแท็บสายในเคส (คะแนนจัดสายจะไม่เต็ม)','Some cables are untidy: tap a cable or press 🪄 Auto-tidy in the Cables tab (lower cable score)']);return r}
  const k=grp.find(x=>!done(x));if(!k)return r;key=k;r.focus=FOCUS[k]||'all';
  const t=trayKey(k),nm=pname(k);r.key=t;r.tab='parts';
  if(k=='paste'){r.act=s.sel=='paste'?['ลากไปวางที่กรอบกลางซีพียู','Drag it onto the CPU outline']:['เลือก “ซิลิโคน” ในถาด แล้ววางที่ซีพียู','Pick “thermal paste” in the tray and put it on the CPU']}
- else r.act=s.sel==t?['ลากไปวางที่กรอบเรืองแสง (หรือคลิกที่กรอบ)','Drag it to the glowing outline (or click the outline)']:['เลือก “'+nm+'” ในถาดด้านล่าง แล้ววางที่กรอบเรืองแสง','Pick “'+nm+'” in the tray below, then drop it on the glowing outline'];
+ else r.act=s.sel==t?['ลากไปวางที่กรอบเรืองแสง (หรือคลิกที่กรอบ)','Drag it to the glowing outline (or click the outline)']:['ลาก “'+nm+'” ไปวางที่กรอบเรืองแสง','Drag “'+nm+'” to the glowing outline'];
  try{const z=P[t].z;if(z)r.pin=Object.assign(zc(z),{t:['วางที่นี่','Drop here']})}catch(e){}
  return r}
 
@@ -80,6 +80,7 @@ function frame(dt,T){
   if(g!==sig){sig=g;render(r);ui2(r)}
   if(r&&r.i!==lastI){lastI=r.i;cat=null;if(easy&&r.i>=0){if(!s.rear)setCam(r.focus);if(r.tab&&s.tab!=r.tab){s.tab=r.tab;sig=''}}}
   frame.r=r}
+ if(easy&&s.sel=='driver'&&!s.hold&&!looseN()){s.sel=null;say(['ขันสกรูครบแล้ว ✓','All screws are tight ✓']);ui()}   /* put the screwdriver down, so the parts come back */
  if(shk>0){shk-=dt;if(shk<=0){stepEl.classList.remove('shk');$('tray').classList.remove('bad')}}
  const r=frame.r,vis=easy&&r&&r.pin&&!s.rear&&(!s.panelOn||r.i<=0)&&!Menu.isOpen&&!PC.isOpen;
  if(vis){const v=V3(r.pin.x,r.pin.y,.6).project(cam);
@@ -96,7 +97,6 @@ const looseN=()=>screws().filter(q=>(s.scr[q.k]||0)<100).length;
 function buttons(){if(!s.job)return '';
  return `<span class="sep"></span><button class="fun ${easy?'on':''}" title="${L(['โหมดง่าย: มีลูกศรและคำใบ้ / โหมดจริง: ไม่มีคำใบ้','Easy: arrows & hints / Real: no hints'])}" onclick="Guide.mode()">${easy?'🎓 '+L(['โหมดง่าย','Easy']):'🎮 '+L(['โหมดจริง','Real'])}</button>`
   +(s.booted?'':`<button class="fun auto" title="${L(['ใส่ทุกชิ้น ขันสกรู เสียบสาย ให้ครบในคลิกเดียว — งานร้านจะถูกหักเงิน 15% ไม่ได้โบนัสคุณภาพ และดาวลดลง','Install everything in one click — shop jobs lose 15% pay, no quality bonus, fewer stars'])}" onclick="Guide.autoBuild()">⚡ ${L(['ประกอบให้หมด','Auto-build'])}${s.job&&s.job.mode=='shop'?' <small>(−15% 💸)</small>':''}</button>`)
-  +`<button class="fun" ${canUndo()?'':'disabled'} onclick="Guide.undo()">↶ ${L(['ย้อนกลับ','Undo'])}</button>`
   +`<button class="fun" onclick="Guide.focus()">🎯 ${L(['โฟกัสขั้นนี้','Focus'])}</button>`
   +(easy&&looseN()?`<button class="fun" onclick="Guide.screwAll()">⚡ ${L(['ขันให้ครบ','Auto-screw'])}</button>`:'')}
 
@@ -143,4 +143,4 @@ function shake(){if(!easy)return;shk=.45;stepEl.classList.add('shk');$('tray').c
 const touch=()=>{lastAct=s.t||0;quacked=false};
 ['pointerdown','keydown','wheel'].forEach(ev=>addEventListener(ev,touch,{passive:true}));
 const nextKey=()=>{if(!easy||!s.job)return null;const r=frame.r||info();return r&&r.key};
-return{info,get step(){const r=info();return r&&r.i>=0?groups()[r.i][0]:null},pname,autoBuild,chips,setCat(i){cat=i;tone(620,.04,'triangle');ui()},end,nextKey,sort,hdr,lock,frame,buttons,mode,focus,screwAll,undo,log,shake,get easy(){return easy}}})();
+return{info,get step(){const r=info();return r&&r.i>=0?groups()[r.i][0]:null},pname,autoBuild,chips,setCat(i){cat=i;tone(620,.04,'triangle');ui()},end,nextKey,sort,hdr,lock,canUndo,frame,buttons,mode,focus,screwAll,undo,log,shake,get easy(){return easy}}})();

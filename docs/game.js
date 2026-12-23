@@ -47,7 +47,8 @@ const isFree=()=>!s.job||s.job.mode=='free';
 const pr=id=>isFree()?0:partFor(id).p;
 const wallet=()=>s.job&&s.job.mode=='budget'?s.job.wallet:s.money;
 const pay=v=>{if(s.job&&s.job.mode=='budget')s.job.wallet+=v;else s.money+=v};
-const TRAY=()=>['psu','mbI','mbA','cpuI','cpuA','paste','cooler','fan','rD4','rD5','nvme'].concat(O().gpu?['gpu']:[],['led'],K.DESK.filter(k=>spec()[k]));
+/* easy mode only lays out the parts that fit this job; real mode also shows the wrong brand and memory type */
+const TRAY=()=>{const o=O(),no=typeof Guide!='undefined'&&Guide.easy?[o.b=='i'?'mbA':'mbI',o.b=='i'?'cpuA':'cpuI',o.m=='D4'?'rD5':'rD4']:[];return['psu','mbI','mbA','cpuI','cpuA','paste','cooler','fan','rD4','rD5','nvme'].concat(o.gpu?['gpu']:[],['led'],K.DESK.filter(k=>spec()[k])).filter(k=>!no.includes(k)||got(k))};
 const addV=(id,al,e)=>{P[id]=Object.assign({},P[al=='ram'?'ram1':al],{al,e});delete P[id].sc;delete P[id].zs};
 addV('mbI','mobo','🟦');addV('mbA','mobo','🟥');addV('cpuI','cpu','🧠');addV('cpuA','cpu','🧠');addV('rD4','ram','📟');addV('rD5','ram','📟');
 const RX=()=>slots()==4?[462,488,514,540]:[514,540],rk=()=>{for(const i of (slots()==4&&O().ram==2?[2,4,1,3]:[1,2,3,4]))if(i<=slots()&&!s.inst['ram'+i])return 'ram'+i};
@@ -356,14 +357,15 @@ function down(p){if(s.sel=='pull'){pull(p);return 1}
  if(s.sel=='route'){const hh=routeHandles().map(h=>Object.assign(h,{d:scrDist({x:h.x,y:h.y,z:.42},p)})).filter(h=>h.d<26).sort((a,b)=>a.d-b.d)[0];if(hh){rdrag=hh;return 1}   /* handles float in front of the tray: pick them on screen */
   const id=Object.keys(s.cab).find(k=>pts(k).some(q=>Math.hypot(q[0]-p.x,q[1]-p.y)<14));if(id){routePick(id);return 1}if(s.route){s.route=null;ui()}return 0}const h=s.hold;if(h&&h.armed){if(near(p,C[h.id].b)){connect(h.id);return 1}s.hold=null}
  for(const id in C)if(!s.cab[id]&&near(p,C[id].a,16)&&(!C[id].req||s.inst.psu)&&(id!='pcie'||(O().gpu&&O().pcie))&&(!C[id].hdd||hdd())){if(!srcOk(id))return 1;s.hold={id,x:p.cx,y:p.cy};s.sel=id;ui();return 1}
- const q=screws().map(q=>({q,d:scrDist(q,p)})).filter(o=>o.d<32).sort((a,b)=>a.d-b.d).map(o=>o.q)[0];if(q){const rv=s.sel=='unscrew';if(s.sel!='driver'&&!rv){say(['เลือกไขควง 🪛 จากถาดก่อน แล้วกดค้างที่รูสกรู','Select the screwdriver 🪛 first, then hold on the screw']);bad();return 1}if(rv){if((s.scr[q.k]||0)>0){s.hold={screw:q,rev:1};changed()}}else if((s.scr[q.k]||0)<100){s.hold={screw:q};s.scr[q.k]=Math.min(99,(s.scr[q.k]||0)+25)}return 1}
+ const q=screws().map(q=>({q,d:scrDist(q,p)})).filter(o=>o.d<32).sort((a,b)=>a.d-b.d).map(o=>o.q)[0],grab=q&&Guide.easy&&s.sel!='driver'&&s.sel!='unscrew';if(grab&&(s.scr[q.k]||0)<100)s.sel='driver';   /* easy mode: pressing a loose screw picks up the screwdriver */
+ if(q&&!(grab&&s.sel!='driver')){const rv=s.sel=='unscrew';if(s.sel!='driver'&&!rv){say(['เลือกไขควง 🪛 จากถาดก่อน แล้วกดค้างที่รูสกรู','Select the screwdriver 🪛 first, then hold on the screw']);bad();return 1}if(rv){if((s.scr[q.k]||0)>0){s.hold={screw:q,rev:1};changed()}}else if((s.scr[q.k]||0)<100){s.hold={screw:q};s.scr[q.k]=Math.min(99,(s.scr[q.k]||0)+25)}return 1}
  for(const id in s.cab)if(pts(id).some(q=>Math.hypot(q[0]-p.x,q[1]-p.y)<(s.cab[id].neat?12:16))){toggleNeat(id);return 1}
  return 0}
 cv.addEventListener('pointerdown',e=>{audio();if(s.view!='bench')return;const p=map(e);p.cx=e.clientX;p.cy=e.clientY;s.pt=p;let u=0;
  if(!s.rear&&s.job){if(s.panelOn){if(inZ([110,12,680,570],p,0))say(['ถอดแผงข้างเคสก่อน! (ปุ่มเหนือจอ)','Remove the side panel first! (button above)'])}else u=down(p)}
  if(!u)orb={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY}});
 addEventListener('pointermove',e=>{if(s.view!='bench')return;if(inCv(e)||s.drag)s.pt=map(e);if(orb){g0.th-=(e.clientX-orb.x)*.008;g0.ph=Math.max(.3,Math.min(2.7,g0.ph-(e.clientY-orb.y)*.008));orb.x=e.clientX;orb.y=e.clientY}
- const d=s.drag;if(d){if(!d.g&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>8){d.g=document.createElement('div');d.g.className='ghost';d.g.textContent=P[d.id].e;document.body.appendChild(d.g)}if(d.g){d.g.style.left=e.clientX+'px';d.g.style.top=e.clientY+'px'}}});
+ const d=s.drag;if(d){if(!d.g&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>8){d.g=document.createElement('div');d.g.className='ghost';d.g.innerHTML=Shelf.pic(d.id)||P[d.id].e;document.body.appendChild(d.g)}if(d.g){d.g.style.left=e.clientX+'px';d.g.style.top=e.clientY+'px'}}});
 cv.addEventListener('wheel',e=>{if(s.view!='bench')return;e.preventDefault();g0.r=Math.max(2,Math.min(32,g0.r*(e.deltaY>0?1.1:.9)))},{passive:false});
 function release(e){if(s.view!='bench')return;const ins=inCv(e)&&e.target==cv,p=map(e);if(ins)s.pt=p;const mv=orb?Math.hypot(e.clientX-orb.x0,e.clientY-orb.y0):99;orb=null;if(s.hold&&s.hold.screw){s.hold=null}const h=s.hold;
  if(ins&&mv<6&&s.pw&&World.hitMonitor(e)){PC.open();return}

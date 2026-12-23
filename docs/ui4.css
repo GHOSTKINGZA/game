@@ -201,9 +201,7 @@ html #hint:empty{display:none}
  html .vb #tray .tabs{flex-wrap:nowrap}
  html .vb #side{max-height:calc(100% - 90px)}
 }
-/* 3D shelf active (desktop bench): the DOM part cards hide, tools/cables/categories stay */
-body.shelf3d #tray .row{display:none}
-body.shelf3d #hint{top:10px;bottom:auto;max-width:calc(100% - 720px)}@media(prefers-reduced-motion:reduce){.stars4 span.on,#more{animation:none}}
+@media(prefers-reduced-motion:reduce){.stars4 span.on,#more{animation:none}}
 
 /* หน้าเมนูหลัก: กรอบตู้เกม + ป้ายหัวตาราง + ปุ่มเล่นเด่น */
 html #menu{background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--bg) 55%,transparent),color-mix(in srgb,var(--bg) 92%,transparent) 75%);backdrop-filter:blur(2px)}
