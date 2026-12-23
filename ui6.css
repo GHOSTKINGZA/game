@@ -122,3 +122,5 @@ html #tray .it span{overflow-wrap:anywhere}#tray .it img{pointer-events:none}.gh
 }
 
 @media(prefers-reduced-motion:reduce){html *{animation:none!important;transition:none!important}}
+
+html body .altk{display:inline-flex;align-items:center;gap:6px;font:600 13px var(--rd);opacity:.8;white-space:nowrap}.altk kbd{padding:2px 8px;border:2px solid var(--bd);border-bottom-width:3px;border-radius:8px;background:var(--p2);font:700 12px var(--rd)}
