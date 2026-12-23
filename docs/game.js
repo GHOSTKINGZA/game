@@ -125,14 +125,20 @@ function cabSide(cs){const ids=Object.keys(s.cab),cls=cs.pct>=90?'ok':cs.pct>=60
  <small class="chint">${s.sel=='route'?L(['แตะสายในเคส แล้วลากจุดสีเหลืองให้สายเลี่ยงฮีตซิงก์ แรม การ์ดจอ','Tap a cable, then drag the yellow points around the cooler, RAM and GPU']):L(['แตะสายในเคสหรือในรายการเพื่อร้อยให้เรียบร้อย','Tap a cable (in the case or below) to tidy it'])}</small>
  <ul class="cabl">${ids.map(k=>{const r=s.cab[k],b=blk(k),st=r.neat?['c2',['✓ เรียบร้อย','✓ Tidy']]:b?['c4',['⚠ บัง '+b,'⚠ blocks '+b]]:r.w?['c3',['✋ จัดเอง','✋ Hand']]:['c1',['ยังไม่จัด','Untidy']];return `<li class="${s.route==k?'sel':''}" onclick="${s.sel=='route'?`routePick('${k}')`:`toggleNeat('${k}')`}">${cabSw(C[k].c)}<span>${L(C[k].n).replace(/ \((ทางเลือก|optional)\)/i,'')}</span><em class="chip ${st[0]}">${L(st[1])}</em></li>`}).join('')}</ul>
  ${cs.w.filter(x=>x.includes('⚠')).map(x=>`<div class="w">${x}</div>`).join('')}</details>`}
-function tidyAll(){let n=0;for(const id in s.cab){if(!s.cab[id].neat){s.cab[id].neat=true;delete s.cab[id].w;n++}}s.route=null;if(s.sel=='route')s.sel=null;
- if(n){okS();say(['🪄 จัดสายให้ทุกเส้นแล้ว ✓','🪄 Every cable tidied ✓'])}else say(['สายเรียบร้อยอยู่แล้ว','Cables are already tidy']);ui()}
+/* 🪄: plugs every lead whose two ends are ready, then tidies them all; if some are left it says which part has to go in first */
+function tidyAll(){audio();let put=0,n=0;const lids=RQ().concat('fp','usb3','hda',s.fn?'sfan':[]),no=id=>s.panelOn?['ถอดแผงข้างเคสก่อน','Take the side panel off first']:srcWhy(id);
+ for(const id of lids)if(!s.cab[id]&&!no(id)){s.cab[id]={neat:true};Guide.log('cab',id);put++}
+ for(const id in s.cab)if(!s.cab[id].neat){s.cab[id].neat=true;delete s.cab[id].w;n++}
+ s.route=s.hold=null;if(s.sel=='route'||C[s.sel])s.sel=null;if(put)changed();
+ const left=RQ().find(id=>!s.cab[id]),why=left&&no(left),all=put+n;
+ const m=why?all?[`🪄 จัดให้แล้ว ${all} เส้น · สายที่เหลือ: ${why[0]}`,`🪄 ${all} cable(s) done · the rest: ${why[1]}`]:['ยังจัดสายไม่ได้: '+why[0],'No cables to do yet: '+why[1]]:all?['🪄 เสียบและจัดสายให้ครบแล้ว ✓','🪄 Every cable plugged in and tidy ✓']:['สายเรียบร้อยอยู่แล้ว ✓','Cables are already tidy ✓'];
+ all?okS():why&&bad();say(m);toast(L(m));ui()}
 const cabSw=c=>`<svg width="36" height="18" viewBox="0 0 36 18" aria-hidden="true"><path d="M2 13C9 2 17 17 25 8" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="24" y="3" width="10" height="11" rx="2" fill="#1f2937"/><rect x="24" y="3" width="3" height="11" fill="${c}"/></svg>`;
 /* แท็บ "สายในเคส": คะแนน + ปุ่มจัดอัตโนมัติ/จัดเอง + การ์ดสายพร้อมสถานะ */
 function cabTray(){const cs=cableScore(),rq=RQ(),ids=Object.keys(C).filter(k=>(k!='pcie'||(O().gpu&&O().pcie))&&(!C[k].hdd||hdd()));
  const head=`<div class="cabh"><div class="cht"><b>🔌 ${L(['จัดสาย','Cable management'])}</b><em class="${cs.pct>=90?'ok':cs.pct>=60?'mid':'low'}">${cs.pct}%</em></div><div class="cbar"><i style="width:${cs.pct}%"></i></div>
  <div class="cbtn"><button class="go" onclick="tidyAll()">🪄 ${L(['จัดให้อัตโนมัติ','Auto-tidy'])}</button><button class="${s.sel=='route'?'on':''}" onclick="trayPick('route',event)">✋ ${L(['จัดเอง','By hand'])}</button></div>
- <small>${s.sel=='route'?L(['แตะสายในเคส แล้วลากจุดสีเหลือง','Tap a cable, then drag the yellow points']):L(['แตะสายที่เสียบแล้วเพื่อร้อยให้เรียบร้อย','Tap a plugged cable to tidy it'])}</small></div>`;
+ <small>${s.sel=='route'?L(['แตะสายในเคส แล้วลากจุดสีเหลือง','Tap a cable, then drag the yellow points']):L(['🪄 เสียบและจัดให้ครบทุกเส้น','🪄 plugs in and tidies them all'])}</small></div>`;
  return head+ids.map(k=>{const r=s.cab[k],b=r&&blk(k),st=!r?['c0',rq.includes(k)?['ต้องเสียบ','Required']:['ทางเลือก','Optional']]:r.neat?['c2',['✓ เรียบร้อย','✓ Tidy']]:b?['c4',['⚠ บังลม '+b,'⚠ blocks '+b]]:r.w?['c3',['✋ จัดเอง','✋ Hand-routed']]:['c1',['เสียบแล้ว · ยังไม่จัด','Plugged · untidy']];
   return `<div class="it itc ${s.sel==k||s.route==k?'sel':''} ${r&&r.neat?'dn':''} ${Guide.nextKey()==k?'nx':''}" data-id="${k}"><div class="cw">${cabSw(C[k].c)}<span>${L(C[k].n)}</span></div><span class="chip ${st[0]}">${L(st[1])}</span></div>`}).join('')}
 
@@ -379,8 +385,8 @@ function askDisp(){modal(`<h2>${L(['เสียบสายจอ','Plug in the
 function pickDisp(k){RL().disp=k;unmodal();post()}
 function xmpOn(){const r=s.res;if(!r||RL().xmp)return;RL().xmp=1;r.sc=Math.min(1000,r.sc+40);r.g=r.sc>=900?'S':r.sc>=750?'A':r.sc>=600?'B':'C';okS();say(['เปิด XMP/EXPO แล้ว แรมวิ่งเต็มสเปค ✓','XMP/EXPO on — RAM runs at its rated speed ✓']);PC.render()}
 const ramMT=()=>O().m=='D4'?[2133,3200]:[4800,6000];
-function srcOk(id){const c=C[id];if(c.req&&!(s.inst.psu&&sd('psu'))){say(['ติดตั้ง PSU และขันสกรูให้ครบก่อน!','Mount and fully screw the PSU first!']);bad();return 0}
- if(!s.inst[c.need]){say([`ติดตั้ง ${P[c.need].n[0]} ก่อน`,`Install the ${P[c.need].n[1]} first`]);bad();return 0}return 1}
+const srcWhy=id=>{const c=C[id];return c.req&&!(s.inst.psu&&sd('psu'))?['ติดตั้ง PSU และขันสกรูให้ครบก่อน!','Mount and fully screw the PSU first!']:!s.inst[c.need]?[`ติดตั้ง ${P[c.need].n[0]} ก่อน`,`Install the ${P[c.need].n[1]} first`]:null};
+function srcOk(id){const w=srcWhy(id);if(w){say(w);bad();return 0}return 1}
 function connect(id){if(!srcOk(id)){s.hold=null;return}s.cab[id]={neat:false};Guide.log('cab',id);s.hold=null;s.sel=null;changed();okS();say(C[id].g?['เสียบแล้ว — คลิกที่สายเพื่อร้อยผ่านช่องจัดสาย','Plugged — click the cable to route it through the grommet']:['เสียบแล้ว ✓','Plugged ✓']);ui()}
 /* ตรวจ POST ตอนกดเปิดเครื่อง */
 function post(){const I=s.inst,c=s.cab,e=(code,th,en,b=[])=>({ok:0,code,m:[th,en],b});let r;
