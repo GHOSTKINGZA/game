@@ -129,8 +129,8 @@ cyl(mt,0,.035,0,.36,.06,mat(0xc0c4ca,{metalness:.8,roughness:.25}));{const f=fac
 const tw=grp(1.2,3.05,-.4,['🪡 แหนบ + ไม้งัด (spudger): หยิบจัมเปอร์ สาย F_PANEL เส้นเล็ก และงัดคลิปโดยไม่ข่วนบอร์ด','🪡 Tweezers + spudger: for jumpers, the tiny F_PANEL leads and prying clips without scratching the board']);
 [-.03,.03].forEach(o=>{const b=box(tw,o,.02,0,.025,.02,.6,mat(0xd1d5db,{metalness:.8,roughness:.3}));b.rotation.y=o*1.5});box(tw,.22,.02,.05,.05,.03,.55,mat(0x111827));hit(tw,.1,0,.5,.7);
 /* เสา Wi-Fi + แผงหลังเครื่อง บนผนังซ้ายของเคส */
-const ant=new THREE.Group();root.add(ant);[.28,.62].forEach(z=>{const a=cyl(ant,-3.62,2.42,z,.035,.62,mat(0x15161a),0,.35)});
-box(root,-3.415,1.55,.48,.02,1.35,.55,mat(0xaab1bb,{metalness:.6,roughness:.4}));
+const ant=new THREE.Group();root.add(ant);[.28,.62].forEach(z=>{const a=cyl(ant,-2.26,2.42,z,.035,.62,mat(0x15161a),0,.35)});
+box(root,-2.052,1.78,.42,.02,1.38,.44,mat(0xaab1bb,{metalness:.6,roughness:.4}));
 /* สายด้านนอก (สร้างใหม่เมื่อมีการเปลี่ยน) */
 const wires=new THREE.Group();root.add(wires);let wsig='';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),T=y=>TOP+y;
@@ -142,13 +142,13 @@ function wiresBuild(){while(wires.children.length){const m=wires.children[0];wir
  wire([plugAt(1),V(-4.0,T(.03),-2.6),V(-2.5,T(.03),-4.6),V(5.6,T(.03),-4.5),V(6.6,T(.3),-3.7),MON],0x18181b);   /* monitor power */
  wire([plugAt(2),V(-5.3,T(.03),-2.1),V(-6.5,T(.03),-2.3),V(-7.45,T(.1),-2.2)],0x18181b);   /* router power */
  plugs[1].visible=plugs[2].visible=true;plugs[0].visible=!!o.ac;
- if(o.ac)wire([V(-3.47,-1.95,1.2),V(-3.75,-2.3,1.1),V(-3.9,T(.03),.6),V(-4.2,T(.03),-1.1),plugAt(0)],0x18181b,.035);
- if(o.lan)wire([V(-3.47,1.25,.45),V(-3.65,.2,.4),V(-3.85,-1.8,.3),V(-4.6,T(.03),-.6),V(-5.0,T(.03),-1.45),V(-6.2,T(.03),-1.5),V(-7.15,T(.08),-1.75)],0x2563eb,.025);
- if(o.disp)wire([V(-3.47,o.disp=='mdp'?1.9:.2,.7),V(-3.7,-.6,.4),V(-3.7,-2.3,-.3),...HIDE,V(3.8,T(.03),-1.2),V(5.2,T(.03),-2.2),V(6.2,T(.13),-3.2),MON],0x111827);
- const usb=(k,end,via)=>{if(o[k]&&d[k])wire([V(-3.47,1.55,.5),V(-3.7,.4,.45),V(-3.8,-2.3,0),...HIDE,...via,end],0x18181b,.022)};
+ if(o.ac)wire([V(-2.11,-1.95,1.2),V(-2.39,-2.3,1.1),V(-3.9,T(.03),.6),V(-4.2,T(.03),-1.1),plugAt(0)],0x18181b,.035);
+ if(o.lan)wire([V(-2.11,1.25,.45),V(-2.29,.2,.4),V(-2.49,-1.8,.3),V(-4.6,T(.03),-.6),V(-5.0,T(.03),-1.45),V(-6.2,T(.03),-1.5),V(-7.15,T(.08),-1.75)],0x2563eb,.025);
+ if(o.disp)wire([V(-2.11,o.disp=='mdp'?1.9:.2,.7),V(-2.34,-.6,.4),V(-2.34,-2.3,-.3),...HIDE,V(3.8,T(.03),-1.2),V(5.2,T(.03),-2.2),V(6.2,T(.13),-3.2),MON],0x111827);
+ const usb=(k,end,via)=>{if(o[k]&&d[k])wire([V(-2.11,1.55,.5),V(-2.34,.4,.45),V(-2.44,-2.3,0),...HIDE,...via,end],0x18181b,.022)};
  usb('kb',V(4.9,T(.04),1.62),[V(4.4,T(.03),-.3),V(4.5,T(.03),1.3)]);usb('mouse',V(6.85,T(.08),1.75),[V(4.4,T(.03),-.3),V(4.5,T(.03),1.3),V(6.2,T(.03),1.32)]);
- if(o.hs&&d.hs)wire([V(-3.47,1.45,.55),V(-3.9,-2.2,.5),V(-4.6,T(.03),.75),V(-4.95,T(.1),.8)],0x18181b,.022);
- if(o.spk&&d.spk)wire([V(-3.47,.95,.7),V(-3.7,-.4,.5),V(-3.8,-2.3,0),...HIDE,V(3.8,T(.03),-.1),V(3.85,T(.3),.25)],0x22c55e,.02)}
+ if(o.hs&&d.hs)wire([V(-2.11,1.45,.55),V(-3.9,-2.2,.5),V(-4.6,T(.03),.75),V(-4.95,T(.1),.8)],0x18181b,.022);
+ if(o.spk&&d.spk)wire([V(-2.11,.95,.7),V(-2.34,-.4,.5),V(-2.44,-2.3,0),...HIDE,V(3.8,T(.03),-.1),V(3.85,T(.3),.25)],0x22c55e,.02)}
 
 /* แตะเครื่องมือบนโต๊ะเพื่อดูว่าใช้ทำอะไร */
 let pd=null;cv.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY}});

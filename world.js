@@ -34,18 +34,17 @@ const DRAW={
   for(let i=0;i<14;i++){const a=R()*w,b=R()*h,g=x.createRadialGradient(a,b,0,a,b,40+R()*120);g.addColorStop(0,R()<.6?'rgba(70,30,8,.07)':'rgba(255,240,210,.07)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}   /* wear and handling marks */
   noise(x,w,h,9000,.05)},
  /* ผนังทาสี: ด่างจางๆ จากลูกกลิ้ง เม็ดละเอียด ไม่มีเส้นตาราง */
- paint(x,w,h,[base,shade]){x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<90;i++){const a=R()*w,b=R()*h,r=40+R()*160,g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,R()<.5?shade:'rgba(255,255,255,.05)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}
+ paint(x,w,h,[base,shade]){x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<34;i++){const a=R()*w,b=R()*h,r=80+R()*200,g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,R()<.5?shade:'rgba(255,255,255,.05)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}
   for(let i=0;i<w;i+=3){x.fillStyle=`rgba(0,0,0,${R()*.015})`;x.fillRect(i,0,2,h)}noise(x,w,h,26000,.045)},
  /* พื้นปูนขัด: ด่างใหญ่ หินเกล็ดเล็ก คราบน้ำมัน รอยตัดแบ่งแผ่น */
  polished(x,w,h,[base]){x.fillStyle=base;x.fillRect(0,0,w,h);
   for(let i=0;i<70;i++){const a=R()*w,b=R()*h,r=60+R()*220,g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,R()<.55?'rgba(0,0,0,.06)':'rgba(255,255,255,.07)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}
   for(let i=0;i<5000;i++){x.fillStyle=R()<.5?`rgba(40,40,40,${.1+R()*.25})`:`rgba(250,250,245,${.1+R()*.2})`;x.fillRect(R()*w,R()*h,1+R()*2.2,1+R()*2.2)}
-  for(let i=0;i<4;i++){const a=R()*w,b=R()*h;for(let k=0;k<6;k++){const g=x.createRadialGradient(a+R()*60-30,b+R()*40-20,0,a,b,30+R()*70);g.addColorStop(0,'rgba(30,26,20,.10)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}}   /* old oil stains */
   [0,w/2].forEach(p=>{x.fillStyle='rgba(30,30,30,.45)';x.fillRect(p,0,2.5,h);x.fillRect(0,p,w,2.5);x.fillStyle='rgba(255,255,255,.16)';x.fillRect(p+2.5,0,1.5,h);x.fillRect(0,p+2.5,w,1.5)});   /* saw-cut joints */
   noise(x,w,h,12000,.05)},
  terrazzo(x,w,h,[base,...c]){x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<700;i++){x.fillStyle=c[(R()*c.length)|0];const a=R()*w,b=R()*h;x.beginPath();x.moveTo(a,b);x.lineTo(a+R()*12,b+R()*5);x.lineTo(a+R()*6,b+R()*12);x.fill()}}};
 const THEMES={
- garage:{n:['โรงรถช่าง','Garage workshop'],res:1024,wall:['paint',['#d8c7a8','rgba(120,90,50,.06)']],floor:['polished',['#9fa1a0']],top:['butcher',['#d29a5c','#c98c4e','#dca76a','#5a2c0e']]},
+ garage:{n:['โรงรถช่าง','Garage workshop'],res:1024,wall:['paint',['#dccdb2','rgba(120,90,50,.035)']],floor:['polished',['#9fa1a0']],top:['butcher',['#d29a5c','#c98c4e','#dca76a','#5a2c0e']]},
  wood:{n:['ร้านไม้อบอุ่น','Warm wood'],wall:['plaster',['#efe6d6','#e4d8c2']],floor:['plank',['#8a5a35','#9a6840','#7d4f2e']],top:['plank',['#c79a66','#d1a874','#bb8f5c']]},
  brick:{n:['อิฐลอฟต์','Brick loft'],wall:['brick',['#cfc6ba','#a4452f','#b55238','#8e3a28']],floor:['tile',['#222428','#3a3d44','#33363c']],top:['plank',['#5b3a22','#69452a','#4f321d']]},
  gamer:{n:['ถ้ำเกมเมอร์ นีออน','Neon gamer den'],wall:['hex',['#10121c','#252a40','#00e5ff']],floor:['carbon',['#0d0e13','#262a35']],top:['carbon',['#15171d','#30343f']]},
@@ -77,15 +76,14 @@ let boxMats;const productMat=i=>{boxMats=boxMats||PRODUCTS.map(p=>new THREE.Mesh
 {const fl=new THREE.Mesh(new THREE.PlaneGeometry(60,60),mats.benchFloor);fl.rotation.x=-Math.PI/2;fl.position.y=-7;fl.receiveShadow=true;sc.add(fl);
  pn(0,1,-12,44,18,0,mats.benchWall);pn(0,1,20,44,18,Math.PI,mats.benchWall);pn(-22,1,0,40,18,Math.PI/2,mats.benchWall);pn(22,1,0,40,18,-Math.PI/2,mats.benchWall);
  const ce=pn(0,9.5,0,44,40,0,M(0xe9ecf2,0,{roughness:1,metalness:0}));ce.rotation.x=Math.PI/2;
- bx(0,-2.93,-1,19,.3,9,mats.benchTop);bx(0,-4.9,-1,18.4,3.7,8.6,0x2a2e38);[-8,-3,3,8].forEach(x=>bx(x,9.4,-2,5,.1,.5,new THREE.MeshBasicMaterial({color:0xffffff})));
- const mat=bx(0,-2.775,.4,8.2,.012,4.6,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,map:tex(512,288,(c,w,h)=>{c.fillStyle='#1d4f7c';c.fillRect(0,0,w,h);c.strokeStyle='rgba(255,255,255,.13)';for(let i=0;i<w;i+=32){c.beginPath();c.moveTo(i,0);c.lineTo(i,h);c.stroke()}for(let i=0;i<h;i+=32){c.beginPath();c.moveTo(0,i);c.lineTo(w,i);c.stroke()}c.fillStyle='rgba(255,255,255,.5)';c.font='bold 18px "Sign Mitr",system-ui';c.fillText('ESD SAFE · แผ่นกันไฟฟ้าสถิต',14,h-12)})}));mat.castShadow=false;
+ bx(0,-2.93,-1,19,.3,9,mats.benchTop);[-8,-3,3,8].forEach(x=>bx(x,9.4,-2,5,.1,.5,new THREE.MeshBasicMaterial({color:0xffffff})));
+ const mat=bx(0,-2.775,.4,8.2,.012,4.6,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,map:tex(512,288,(c,w,h)=>{c.fillStyle='#2c4a5e';c.fillRect(0,0,w,h);c.strokeStyle='rgba(255,255,255,.10)';for(let i=0;i<w;i+=32){c.beginPath();c.moveTo(i,0);c.lineTo(i,h);c.stroke()}for(let i=0;i<h;i+=32){c.beginPath();c.moveTo(0,i);c.lineTo(w,i);c.stroke()}c.fillStyle='rgba(255,255,255,.5)';c.font='bold 18px "Sign Mitr",system-ui';c.fillText('ESD SAFE · แผ่นกันไฟฟ้าสถิต',14,h-12)})}));mat.castShadow=false;
  /* ชั้นวางสินค้า: 1 ชั้น = 1 หมวด เรียงขนาดเท่ากัน + ป้ายหมวดที่ขอบชั้น */
  const CATS=[[0,'การ์ดจอ · GPU',[.95,.62,.95]],[1,'ซีพียู · CPU',[.62,.62,.62]],[2,'แรม · RAM',[.42,.78,.24]],[3,'SSD',[.62,.36,.62]],[4,'พาวเวอร์ซัพพลาย · PSU',[.92,.78,.92]],[5,'พัดลม · FAN',[.82,.82,.36]]];
- [-1,1].forEach((sg,u)=>[0,1,2].forEach(r=>{const y=-.2+r*2.3,[pi,name,[bw,bh,bd]]=CATS[u*3+r];bx(sg*7,y,-11.2,9,.12,1.4,0xcccccc);
+ [-1,1].forEach((sg,u)=>[0,1,2].forEach(r=>{const y=-.2+r*2.3,[pi,name,[bw,bh,bd]]=CATS[u*3+r];
   const gap=.1,n=Math.floor(8.6/(bw+gap)),x0=sg*7-((n-1)*(bw+gap))/2;for(let i=0;i<n;i++)bx(x0+i*(bw+gap),y+.06+bh/2,-11.25,bw,bh,bd,productMat(pi));
-  pn(sg*7,y-.03,-10.48,3.2,.36,0,tex(512,58,(c,w2,h2)=>{c.fillStyle=PRODUCTS[pi][1];c.fillRect(0,0,w2,h2);c.fillStyle='#fff';c.font='bold 36px '+FT;c.textAlign='center';c.textBaseline='middle';c.fillText(name,w2/2,h2/2+2)}))}));
- [-9.5,-6.5,6.5,9.5].forEach((x,i)=>{bx(x,6.3,-11.4,1.9,1.2,.12,0x111111);pn(x,6.3,-11.33,1.7,1,0,tex(256,160,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,['#1e3c72','#6a11cb','#0f9b8e','#c31432'][i]);g.addColorStop(1,'#111');c.fillStyle=g;c.fillRect(0,0,w,h)}));bx(x,5.65,-11.4,.3,.2,.3,0x222222)});
- pn(-21.9,2,-4,4,5.5,Math.PI/2,tex(256,352,(c,w)=>{c.fillStyle='#0b2a5b';c.fillRect(0,0,w,352);c.fillStyle='#fff';c.textAlign='center';c.font='bold 48px '+FT;c.fillText('PC BUILD',w/2,90);c.font='bold 32px '+FT;c.fillText('จัดสเปคตามงบ',w/2,150);c.fillText('Intel · Ryzen',w/2,210);c.fillText('GeForce · Radeon',w/2,260,226)}));
+  pn(sg*7,y-.03,-10.33,3.2,.36,0,tex(512,58,(c,w2,h2)=>{c.fillStyle=PRODUCTS[pi][1];c.fillRect(0,0,w2,h2);c.fillStyle='#fff';c.font='bold 36px '+FT;c.textAlign='center';c.textBaseline='middle';c.fillText(name,w2/2,h2/2+2)}))}));
+ pn(-21.9,2,-4,4,5.5,Math.PI/2,tex(256,352,(c,w)=>{c.fillStyle='#0b2a5b';c.fillRect(0,0,w,352);c.fillStyle='#fff';c.textAlign='center';c.font='bold 48px '+FT;c.fillText('PC BUILD',w/2,90);c.font='bold 32px '+FT;c.fillText('จัดสเปคตามงบ',w/2,150);c.fillText('เล่นเกม · ทำงาน',w/2,210);c.fillText('ตัดต่อ · เรียน',w/2,260,226)}));
  pn(21.9,2,-4,4,5.5,-Math.PI/2,tex(256,352,(c,w)=>{c.fillStyle='#14532d';c.fillRect(0,0,w,352);c.fillStyle='#fff';c.textAlign='center';c.font='bold 40px '+FT;c.fillText('ซ่อม • อัปเกรด',w/2,120);c.fillText('เช็กอาการเสีย',w/2,190)}));
  }
 const roomLight=new THREE.PointLight(0xfff0d8,.25,40);roomLight.position.set(0,7,5);sc.add(roomLight);
@@ -109,7 +107,7 @@ let scrT=0;
 function applyDesk(){monKey=''}
 function update(dt,T){for(const k in desk)desk[k].visible=!!s.desk[k];const key=s.desk.mon&&spec().mon?spec().mon:'test';if(key!=monKey){monKey=key;buildMonitor(key);scrT=0}
  if((scrT-=dt)<=0){scrT=.15;PC.drawMini(scrCv.getContext('2d'),512,288,T);scrTex.needsUpdate=true}
- roomLight.intensity=s.dim?.04:.25}
+ roomLight.intensity=s.dim?.04:.14}
 const hitMonitor=e=>!!screenMesh&&ray(e,cam).intersectObject(screenMesh).length>0;
 /* shared door face (workshop + shop doors): wood grain, arched lit window, brass name plaque, raised panel, kick plate. ratio = height / width */
 function doorMat(label,ratio){const w=384,h=Math.round(w*ratio),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');

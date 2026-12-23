@@ -8,11 +8,9 @@ const brushed=(x,w,h,a)=>{for(let y=0;y<h;y++){const v=rnd()>.5?255:0;x.fillStyl
 const bevel=(x,w,h,k=6)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(255,255,255,.12)');g.addColorStop(.08,'rgba(255,255,255,0)');g.addColorStop(.92,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.35)');x.fillStyle=g;x.fillRect(0,0,w,h);x.strokeStyle='rgba(0,0,0,.5)';x.lineWidth=k;x.strokeRect(k/2,k/2,w-k,h-k)};
 const TX={
  /* case back panel: powder-coated steel, cable-routing cut-outs, standoff holes */
- caseSteel:T(1024,1024,(x,w,h)=>{x.fillStyle='#1a1d24';x.fillRect(0,0,w,h);noise(x,w,h,26000,.07);
-  x.fillStyle='#0b0c10';[[640,120,40,150],[640,420,40,150],[640,700,40,150],[150,860,260,40]].forEach(([a,b,c,d])=>{x.beginPath();x.roundRect?x.roundRect(a,b,c,d,18):x.rect(a,b,c,d);x.fill()});
-  x.fillStyle='#2a2e37';for(let i=0;i<9;i++)for(let j=0;j<3;j++){x.beginPath();x.arc(260+j*120,140+i*80,6,0,7);x.fill()}
-  x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=2;x.strokeRect(20,20,w-40,h-40)}),
- caseFrame:T(256,256,(x,w,h)=>{x.fillStyle='#101217';x.fillRect(0,0,w,h);brushed(x,w,h,.06);bevel(x,w,h,4)}),
+ /* light greys: the case's own colour tints them */
+ caseSteel:T(512,512,(x,w,h)=>{x.fillStyle='#c3c8d1';x.fillRect(0,0,w,h);noise(x,w,h,16000,.09);const g=x.createRadialGradient(w*.5,h*.42,40,w*.5,h*.5,w*.75);g.addColorStop(0,'rgba(255,255,255,.20)');g.addColorStop(1,'rgba(0,0,0,.30)');x.fillStyle=g;x.fillRect(0,0,w,h)}),
+ caseFrame:T(256,256,(x,w,h)=>{x.fillStyle='#b4bac4';x.fillRect(0,0,w,h);brushed(x,w,h,.08);bevel(x,w,h,3)}),
  /* PSU: matte black housing, honeycomb vents on the side */
  psu:T(512,256,(x,w,h)=>{x.fillStyle='#1c1f26';x.fillRect(0,0,w,h);noise(x,w,h,9000,.08);
   x.strokeStyle='rgba(0,0,0,.55)';x.lineWidth=2;for(let r=0;r<9;r++)for(let c=0;c<26;c++){const cx=300+c*9+(r%2)*4.5,cy=30+r*8;if(cx<w-12){x.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;x.lineTo(cx+3.4*Math.cos(a),cy+3.4*Math.sin(a))}x.closePath();x.stroke()}}
@@ -42,71 +40,32 @@ try{const es=new THREE.Scene();
 /* [texture, roughness, metalness, envIntensity] */
 const MAP={0x171b24:['caseSteel',.7,.35,.5],0x0f1217:['caseFrame',.4,.6,.8],0x2c3240:['psu',.6,.3,.5],0x262932:['gpu',.35,.6,1],0x2d3350:['ram',.35,.6,1],0x3b3f6a:['nvme',.5,.2,.6],0xaab1bf:['ihs',.25,.85,1.2],0x8d939c:['fins',.3,.85,1.1],0x20242d:['fanFrame',.55,.3,.5]};
 const done=new Set();
-function extras(){if(typeof grp=='undefined'||grp.mobo.userData.rl)return;grp.mobo.userData.rl=1;const g=grp.mobo,fin=(x,y,w,h,z)=>{const b=B(g,x,y,w,h,.2,z,0x6b727d,{metalness:.8,roughness:.3});for(let i=0;i<5;i++)B(g,x+3,y+3+i*(h-6)/5,w-6,2,.06,z+.1,0x2a2e36);return b};
- fin(388,52,78,32,.27);fin(300,120,22,60,.27);   /* VRM heatsinks */
- B(g,456,214,56,52,.22,.29,0x2a2d36,{metalness:.7,roughness:.35});B(g,462,220,44,3,.05,.4,0xc9ced8);B(g,462,229,44,3,.05,.4,0xc9ced8);   /* chipset sink */
- B(g,300,50,5,310,.1,.18,0x14573b);                /* PCB edge trim */
- const cyl=(par,x,y,z,r,h,c,o)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,14).rotateX(Math.PI/2),M(c,0,o));m.position.copy(V3(x,y,z));m.castShadow=true;par.add(m);return m};
- for(let i=0;i<8;i++){cyl(g,334+i*12,176,.24,.045,.1,0x1a1d22,{metalness:.5});cyl(g,334+i*12,176,.295,.04,.01,0xc9ced8,{metalness:.8})}   /* VRM capacitors */
- for(let i=0;i<5;i++)cyl(g,326+i*13,196,.22,.035,.07,0x2a2e36,{metalness:.5});
- [462,488,514,540].forEach(x=>{B(g,x-1,168,20,5,.04,.2,0xe8e8e8);B(g,x-1,74,20,3,.04,.2,0xe8e8e8)});   /* DIMM latches */
- [0,1,2].forEach(i=>{B(g,500+i*18,322,14,9,.07,.2,0x111418);B(g,502+i*18,324,10,2,.02,.28,0xc9ae3b)});  /* SATA ports */
- B(g,548,194,8,48,.02,.3,0xc9ae3b,{metalness:.9,roughness:.3});                     /* ATX24 gold pins */
- B(g,336,277,214,3,.03,.22,0xb9bec8,{metalness:.9,roughness:.3});                  /* PCIe slot steel guard */
- cyl(g,340,330,.24,.09,.03,0xd7dbe2,{metalness:.9,roughness:.3});                  /* CR2032 */
- if(grp.gpu){const q=grp.gpu;B(q,300,251,236,3,.06,.5,0xb87333,{metalness:.9,roughness:.3});B(q,300,257,236,3,.06,.5,0xb87333,{metalness:.9,roughness:.3});B(q,500,254,34,10,.1,.36,0x111418);B(q,288,305,262,3,.05,.58,0x15171c)}   /* heat-pipes, 8-pin, backplate lip */
- if(grp.psu){const q=grp.psu;[22,30,38].forEach(r=>{const t=new THREE.Mesh(new THREE.TorusGeometry(r/100,.008,6,32),M(0x0a0b0e,0,{metalness:.8}));t.position.copy(V3(220,495,.65));q.add(t)})}   /* PSU fan grille */
-}
-/* case: brushed steel rim with bright chamfer lines, rear PCI slot covers, brand badge, rubber feet, glass glare */
-function caseDetail(){if(typeof st0=='undefined'||st0.userData.rlc)return;st0.userData.rlc=1;
- /* replace the three round grey "holes" with proper rounded-rectangle cable cut-outs framed in rubber */
- st0.children.filter(o=>o.geometry&&((o.geometry.type=='TorusGeometry'&&o.geometry.parameters.radius==.13)||(o.geometry.type=='CircleGeometry'&&o.geometry.parameters.radius==.12))).forEach(o=>st0.remove(o));
- {const rr=(w,h,r)=>{const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s};
-  const rim=M(0x0d0e12,0,{roughness:.85,metalness:0}),hole=new THREE.MeshBasicMaterial({color:0x020304});
-  [[598,218,.42,.66],[332,31,.42,.32],[598,270,.42,.5]].forEach(([x,y,w,h])=>{const p=V3(x,y,.06);
-   const inner=new THREE.Mesh(new THREE.ShapeGeometry(rr(w,h,.1)),hole);inner.position.copy(p);inner.position.z+=.002;st0.add(inner);
-   const o=rr(w+.1,h+.1,.14);o.holes.push(rr(w,h,.1));const fr=new THREE.Mesh(new THREE.ExtrudeGeometry(o,{depth:.04,bevelEnabled:false}),rim);fr.position.copy(p);st0.add(fr)})}
- const hi={metalness:.9,roughness:.25};
- [[120,20,660,3],[120,570,660,3]].forEach(([x,y,w,h])=>B(st0,x,y,w,h,1.95,.96,0xcfd5df,hi));[[118,20,3,552],[779,20,3,552]].forEach(([x,y,w,h])=>B(st0,x,y,w,h,1.95,.96,0xcfd5df,hi));   /* chamfer highlights on the inner rim */
- for(let i=0;i<7;i++){B(st0,121,246+i*26,13,23,.05,.14,0x9aa1ad,hi);for(let k=0;k<4;k++)B(st0,124,250+i*26+k*5,7,2,.06,.15,0x15171c)}      /* rear slot covers with vents */
- {const l=new THREE.PointLight(0xdfe9ff,1.6,10,2);l.position.set(0,.3,4);sc.add(l);const l2=new THREE.PointLight(0xffe2b8,.9,8,2);l2.position.set(-3.5,2.5,3);sc.add(l2);FX.push(l,l2)}   /* soft studio light into the open case so the steel tray reads */
- const bd=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.3),new THREE.MeshStandardMaterial({map:T(256,66,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'#2b303b');g.addColorStop(.5,'#444b59');g.addColorStop(1,'#2b303b');c.fillStyle=g;c.fillRect(0,0,w,h);c.strokeStyle='#d9b24c';c.lineWidth=3;c.strokeRect(3,3,w-6,h-6);c.fillStyle='#f3e3b3';c.font='bold 30px "Sign Mitr",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('PC BUILD LAB',w/2,h/2+2)}),metalness:.6,roughness:.35}));bd.position.copy(V3(690,548,.14));st0.add(bd);   /* brand badge */
- [[130,585],[770,585]].forEach(([x,y])=>{const f=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,.1,12),M(0x0a0a0c,0,{roughness:.9,metalness:0}));f.position.copy(V3(x,y,.6));f.rotation.x=Math.PI/2;st0.add(f)});   /* rubber feet */
- if(typeof panel!='undefined'){const gl=new THREE.Mesh(new THREE.PlaneGeometry(6.4,5.3),new THREE.MeshBasicMaterial({map:T(128,128,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.35,'rgba(255,255,255,.10)');g.addColorStop(.42,'rgba(255,255,255,0)');g.addColorStop(.6,'rgba(255,255,255,.06)');g.addColorStop(.66,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,w,h)}),transparent:true,depthWrite:false}));gl.position.set(0,.04,1.95);sc.add(gl)}}   /* diagonal glass glare */
-/* real depth on the parts themselves: finned heatsinks, ribbed shrouds, RAM spreaders, heat-pipes, PSU ports */
-function parts3D(){if(typeof grp=='undefined'||grp.mobo.userData.rl3)return;grp.mobo.userData.rl3=1;const g=grp.mobo,al={metalness:.85,roughness:.3},cu={metalness:.9,roughness:.25};
- if(grp.nvme){const q=grp.nvme;B(q,330,204,88,20,.11,.22,0x9aa1ad,al)}   /* M.2 heat spreader (plain plate) */
- ['ram1','ram2','ram3','ram4'].forEach(k=>{const q=grp[k];if(!q)return;B(q,463,73,16,99,.12,.62,0x3a4058,al)});   /* DIMM spreader plate */
- if(grp.psu){const q=grp.psu;
-  }   /* side vent slats */
- if(typeof coolV!='undefined'){const st=coolV.stock;if(st)for(let i=0;i<20;i++){const a=i/20*6.283,m=new THREE.Mesh(new THREE.BoxGeometry(.05,.17,.14),M(0x7d8490,0,al));m.position.copy(V3(400+Math.cos(a)*40,120+Math.sin(a)*40,.5));m.rotation.z=-a;st.add(m)}   /* stock cooler radial fins */
-  const air=coolV.air;if(air)for(let i=0;i<4;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.95,10),M(0xc26a3a,0,cu));c.position.copy(V3(374+i*17,120,.5));air.add(c)}   /* copper heat-pipes */
- }}
 const GLOW=[0xa3202a,0x1f58b8,0x7f8a9a,0xc98b00,0x1f8a4c,0x6d3fa0];
-function room(){if(typeof sc=='undefined'||sc.userData.rlRoom)return;sc.userData.rlRoom=1;
+/* the back of the workshop: slatted walnut wall, steel-and-wood shelves with a light under each, tool wall, sign, lamps, and a bench with drawers instead of a block */
+function workshop(){const b=Props.bag(),glow=Props.bag(),P=Props.put,X=THREE.HardBox||THREE.BoxGeometry,box=(q,w,h,d,k,x,y,z,rx=0,rz=0)=>P(q,new X(w,h,d),k,x,y,z,rx,0,rz),wn=['#6b4730','#744e35','#62412b','#7b553b'],bk='#23272e',st='#9aa1ab',wm='#ffd9a0';
+ for(let i=0;i<62;i++)box(b,.30,11.2,.16,wn[(i*7)%4],-12.2+i*.40,2.0,-11.86);box(b,25.2,.30,.34,'#4a3020',0,7.72,-11.8);box(b,25.2,.30,.34,'#4a3020',0,-3.55,-11.8);box(glow,24.8,.07,.07,wm,0,7.93,-11.75);
+ [-1,1].forEach(s=>{[0,1,2].forEach(r=>{const y=-.2+r*2.3;box(b,9.2,.14,1.5,'#a8744a',s*7,y,-11.1);box(b,9.2,.05,1.5,'#7a5233',s*7,y-.09,-11.1);box(glow,8.8,.05,.07,wm,s*7,y-.14,-11.55)});[-4.6,-1.55,1.55,4.6].forEach(q=>{box(b,.11,7.6,.11,bk,s*7+q,2.6,-11.68);[0,1,2].forEach(r=>box(b,.09,.09,1.2,bk,s*7+q,-.33+r*2.3,-11.15))})});
+ /* two lamps over the bench */
+ [-6.6,7.4].forEach(x=>{P(b,Props.lathe([[.04,3.6],[.04,.9],[.16,.86],[.20,.62],[.95,.06],[1.0,0],[.94,.03],[.18,.56],[0,.58]],26),'#2f6f5e',x,5.9,-2.6);P(glow,new THREE.SphereGeometry(.24,14,10),'#fff1c9',x,6.12,-2.6)});
+ /* bench: two drawer units, a back panel, a foot rail */
+ box(b,19.0,.10,9.0,'#5a3a22',0,-3.12,-1);[-1,1].forEach(s=>{const cx=s*6.9;box(b,4.4,3.75,7.6,'#39424e',cx,-5.05,-1.1);box(b,4.5,.16,7.7,'#2a313a',cx,-6.92,-1.1);[0,1,2].forEach(i=>{const h=[.85,1.1,1.35][i],y=[-3.72,-4.78,-6.10][i];box(b,4.1,h,.10,i==1?'#46515f':'#404a57',cx,y,2.74);P(b,new THREE.CylinderGeometry(.045,.045,1.5,10),st,cx,y+h*.26,2.92,0,0,Math.PI/2);[-.68,.68].forEach(e=>box(b,.07,.07,.14,st,cx+e,y+h*.26,2.85))})});
+ box(b,9.6,3.0,.14,'#2f3741',0,-4.7,-4.6);box(glow,18.6,.05,.06,wm,0,-3.22,3.38);
+ sc.add(Props.mesh(Props.geo(b),{material:Props.matIn}));const g=Props.geo(glow);sc.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true})));
+ const tl=Props.tools();tl.scale.setScalar(2.5);tl.position.set(0,3.0,-11.72);sc.add(tl);const ns=Props.neonSign('PC BUILD LAB','#ff9d5c',6.6,1.25);ns.position.set(0,6.15,-11.66);sc.add(ns)}
+function room(){if(typeof sc=='undefined'||typeof Props=='undefined'||sc.userData.rlRoom)return;sc.userData.rlRoom=1;
  const L=(c,i,d,x,y,z)=>{const p=new THREE.PointLight(c,i,d,2);p.position.set(x,y,z);sc.add(p)};
- L(0xffd9a8,.9,26,0,7.5,2);L(0xff4fd8,.7,20,-17,1,-8);L(0x2de2ff,.7,20,17,1,-8);          /* warm key + magenta/cyan mood fill */
- hemi.intensity=.9;L(0xffe2b8,.6,22,-12,-2,8);L(0xffe2b8,.6,22,12,-2,8);L(0xffffff,.5,24,0,3,12);   /* lift the dark floor/walls */
+ L(0xffdcae,.30,34,0,6.5,3);L(0xeaf2ff,1.5,8,1.0,1.2,4.8);   /* warm lamps over the bench, a soft light into the open case */
+ workshop();
  [[0,-6.7,-11.95,44,0],[-21.95,-6.7,0,40,Math.PI/2],[21.95,-6.7,0,40,-Math.PI/2]].forEach(([x,y,z,w,ry])=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,.6,.12),M(0x2a1d14,0,{roughness:.6,metalness:0}));b.position.set(x,y,z);b.rotation.y=ry;sc.add(b)});   /* baseboards */
  const em=(w,h,d,c,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:c}));m.position.set(x,y,z);sc.add(m);return m};
  /* desk lamp + mug + plant */
  /* real 3D props: tool pegboard, stool, crates, tall plant */
- {const g=new THREE.Group();g.position.set(0,3.4,-11.8);sc.add(g);const wm=M(0x6b4a2b,0,{roughness:.7,metalness:0});
-  const bd=new THREE.Mesh(new THREE.BoxGeometry(4.4,2.6,.12),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.8,map:T(256,150,(c,w,h)=>{c.fillStyle='#d9c8a0';c.fillRect(0,0,w,h);c.fillStyle='rgba(60,40,20,.45)';for(let y=6;y<h;y+=10)for(let x=6;x<w;x+=10){c.beginPath();c.arc(x,y,1.6,0,7);c.fill()}})}));g.add(bd);
-  [[0,1.33,4.6,.1],[0,-1.33,4.6,.1],[-2.25,0,.1,2.76],[2.25,0,.1,2.76]].forEach(([x,y,w,h])=>{const f=new THREE.Mesh(new THREE.BoxGeometry(w,h,.2),wm);f.position.set(x,y,.04);g.add(f)});
-  const steel=M(0xaab1bf,0,{metalness:.7,roughness:.3}),mk=(geo,m,x,y,z,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.z=rz;o.castShadow=true;g.add(o);return o};
-  [[-1.7,0xe5484d],[-1.3,0xf5b942],[-.9,0x2a6fdb]].forEach(([x,c])=>{mk(new THREE.CylinderGeometry(.07,.07,.5,10),M(c,0,{roughness:.5,metalness:0}),x,.45,.2);mk(new THREE.CylinderGeometry(.018,.018,.55,8),steel,x,-.1,.2)});   /* screwdrivers */
-  [-.2,.3].forEach((x,i)=>{mk(new THREE.BoxGeometry(.12,.8,.06),M(i?0xe5484d:0x2a6fdb,0,{roughness:.5,metalness:0}),x,.3,.18,i?.08:-.08);mk(new THREE.BoxGeometry(.2,.28,.05),steel,x+(i?.01:-.01),-.2,.18)});   /* pliers */
-  mk(new THREE.BoxGeometry(.14,1.1,.05),steel,1.0,.2,.18,.1);mk(new THREE.TorusGeometry(.16,.045,8,16),steel,1.04,.82,.18);   /* wrench */
-  mk(new THREE.BoxGeometry(.09,.9,.07),wm,1.7,.1,.18);mk(new THREE.BoxGeometry(.5,.2,.14),steel,1.7,.65,.18)}   /* hammer */
  {const st=new THREE.Group();st.position.set(-6.5,-7,7);sc.add(st);const m=M(0x20242d,0,{metalness:.5,roughness:.5});
   const top=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.2,24),M(0xb3121f,0,{roughness:.6,metalness:0}));top.position.y=2.6;st.add(top);
   [0,1,2].forEach(i=>{const a=i*2.094,l=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2.6,8),m);l.position.set(Math.cos(a)*.6,1.3,Math.sin(a)*.6);l.rotation.z=-Math.cos(a)*.12;l.rotation.x=Math.sin(a)*.12;st.add(l)});
   const ring=new THREE.Mesh(new THREE.TorusGeometry(.65,.04,6,24),m);ring.rotation.x=Math.PI/2;ring.position.y=1;st.add(ring)}
  [[-15,-9.5,0],[-13.1,-9.5,.15],[-14,-9.5,1.6,.9]].forEach(([x,z,ry,up],i)=>{const sz=i==2?1.5:1.8,c=new THREE.Mesh(new THREE.BoxGeometry(sz,sz*.8,sz),M(0xa57c4a,0,{roughness:.85,metalness:0}));c.position.set(x,-7+sz*.4+(up?1.4:0),z);c.rotation.y=ry;c.castShadow=true;sc.add(c);
   const band=new THREE.Mesh(new THREE.BoxGeometry(sz+.03,.14,sz+.03),M(0x5a3a22,0,{roughness:.9,metalness:0}));band.position.copy(c.position);band.rotation.y=ry;sc.add(band)});   /* crates */
- {const g=new THREE.Group();g.position.set(17,-7,-9);sc.add(g);const pot=new THREE.Mesh(new THREE.CylinderGeometry(.9,.65,1.4,18),M(0xb5603a,0,{roughness:.8,metalness:0}));pot.position.y=.7;g.add(pot);
-  const lm=M(0x2f9e4f,0,{roughness:.7,metalness:0});for(let k=0;k<14;k++){const a=k/14*6.28,l=new THREE.Mesh(new THREE.SphereGeometry(.7,10,8),lm);l.scale.set(.28,1.8,.08);l.position.set(Math.cos(a)*.35,2.4+(k%4)*.35,Math.sin(a)*.35);l.rotation.z=Math.cos(a)*.5;l.rotation.x=-Math.sin(a)*.5;g.add(l)}}
  /* ---- wall decor so the long side walls aren't empty: posters, clock, shelves, arcade cabinet, bookcase, bean bag, fridge, whiteboard ---- */
  {const bx=(g,w,h,d,c,x,y,z,o)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c,0,Object.assign({roughness:.7,metalness:0},o)));m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
   const wall=(x,y,z,ry)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;sc.add(g);return g};   /* local +z = out of the wall */
@@ -142,7 +101,7 @@ function room(){if(typeof sc=='undefined'||sc.userData.rlRoom)return;sc.userData
    const g=wall(-20.7,-7,3.6,Math.PI/2);bx(g,1.7,2.8,1.7,0xe8ecef,0,1.4,.85,{roughness:.35,metalness:.2});bx(g,.07,1.2,.1,0x888888,.65,1.9,1.72);bx(g,1.72,.04,1.72,0x9aa0a8,0,1.55,.85);
    [[-.4,2.3,0xe5484d],[.2,2.5,0x2a6fdb],[.5,2.1,0xf5b942]].forEach(([x,y,c])=>bx(g,.28,.28,.03,c,x,y,1.72))}
   /* right wall: whiteboard + two small posters */
-  {bx(RW,7,3.6,.12,0x9aa0a8,-3,1.5,.06);const wb=new THREE.Mesh(new THREE.PlaneGeometry(6.6,3.3),new THREE.MeshStandardMaterial({map:T(320,160,(c,w,h)=>{c.fillStyle='#f7f9fb';c.fillRect(0,0,w,h);c.strokeStyle='#2a6fdb';c.lineWidth=3;c.font='bold 20px "Sign Mitr",sans-serif';c.fillStyle='#2a6fdb';c.fillText('TODAY\'S BUILDS',16,30);c.fillStyle='#14181f';c.font='15px "Sign Mitr",sans-serif';['☐ Ryzen gaming rig','☑ Office mini-PC','☐ RTX streamer box','☑ Cable management!'].forEach((t,i)=>c.fillText(t,20,64+i*26));c.strokeStyle='#e5484d';c.strokeRect(190,50,110,70);c.beginPath();c.moveTo(210,80);c.lineTo(250,100);c.lineTo(290,70);c.stroke()}),roughness:.3}));wb.position.set(-3,1.5,.14);RW.add(wb);
+  {bx(RW,7,3.6,.12,0x9aa0a8,-3,1.5,.06);const wb=new THREE.Mesh(new THREE.PlaneGeometry(6.6,3.3),new THREE.MeshStandardMaterial({map:T(320,160,(c,w,h)=>{c.fillStyle='#f7f9fb';c.fillRect(0,0,w,h);c.strokeStyle='#2a6fdb';c.lineWidth=3;c.font='bold 20px "Sign Mitr",sans-serif';c.fillStyle='#2a6fdb';c.fillText('TODAY\'S BUILDS',16,30);c.fillStyle='#14181f';c.font='15px "Sign Mitr",sans-serif';['☐ Gaming rig','☑ Office mini-PC','☐ Streamer box','☑ Cable management!'].forEach((t,i)=>c.fillText(t,20,64+i*26));c.strokeStyle='#e5484d';c.strokeRect(190,50,110,70);c.beginPath();c.moveTo(210,80);c.lineTo(250,100);c.lineTo(290,70);c.stroke()}),roughness:.3}));wb.position.set(-3,1.5,.14);RW.add(wb);
    bx(RW,6.8,.12,.3,0x777777,-3,-.45,.2);[-5,-4.2,-3.4].forEach((x,i)=>bx(RW,.12,.5,.12,[0xe5484d,0x2a6fdb,0x1a1a1a][i],x,-.3,.22));
    poster(RW,4,1.2,2.6,3.4,(c,w,h)=>{c.fillStyle='#14532d';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='bold 44px "Sign Mitr",sans-serif';c.textAlign='center';c.fillText('CTRL',w/2,90);c.fillText('ALT',w/2,150);c.fillStyle='#ffd319';c.fillText('DEL',w/2,210);c.fillStyle='#bbf7d0';c.font='15px "Sign Mitr",sans-serif';c.fillText('when in doubt, reboot',w/2,h-26)});
    poster(RW,8.2,1.2,2.6,3.4,(c,w,h)=>{c.fillStyle='#3b1d6e';c.fillRect(0,0,w,h);c.fillStyle='#ffd319';c.beginPath();c.arc(w/2,100,48,0,7);c.fill();c.fillStyle='#3b1d6e';c.beginPath();c.arc(w/2+14,90,40,0,7);c.fill();c.fillStyle='#fff';c.font='bold 30px "Sign Mitr",sans-serif';c.textAlign='center';c.fillText('NIGHT SHIFT',w/2,190);c.font='15px "Sign Mitr",sans-serif';c.fillText('overclock responsibly',w/2,h-26)})}}
@@ -151,10 +110,8 @@ function room(){if(typeof sc=='undefined'||sc.userData.rlRoom)return;sc.userData
  const arm=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.2,8),mt);arm.position.set(0,1.2,0);arm.rotation.z=.25;lamp.add(arm);
  const hd=new THREE.Mesh(new THREE.ConeGeometry(.45,.6,20,1,true),M(0xffcc66,0,{side:THREE.DoubleSide,roughness:.5}));hd.position.set(-.5,2.3,0);hd.rotation.z=.9;lamp.add(hd);
  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),new THREE.MeshBasicMaterial({color:0xfff2c0}));bulb.position.set(-.62,2.2,0);lamp.add(bulb);sc.add(lamp);
- const sp=new THREE.PointLight(0xffd59a,.8,12,2);sp.position.set(8,-.3,-3.8);sc.add(sp);
- const mug=new THREE.Mesh(new THREE.CylinderGeometry(.28,.25,.5,18),M(0xe8e2d4,0,{roughness:.4,metalness:0}));mug.position.set(7.3,-2.5,-3.2);sc.add(mug);
- const pot=new THREE.Mesh(new THREE.CylinderGeometry(.38,.3,.5,14),M(0xb5603a,0,{roughness:.8,metalness:0}));pot.position.set(-9,-2.52,-4.6);sc.add(pot);
- for(let i=0;i<7;i++){const l=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),M(0x2f9e4f,0,{roughness:.7,metalness:0}));l.scale.set(.5,1.4,.15);const a=i/7*6.28;l.position.set(-9+Math.cos(a)*.22,-1.95+(i%3)*.12,-4.6+Math.sin(a)*.22);l.rotation.z=Math.cos(a)*.5;l.rotation.x=-Math.sin(a)*.5;sc.add(l)}}
+ 
+ {const m=Props.mesh(Props.plantGeo('bush','stone',2),{material:Props.matIn});m.position.set(-9.0,-2.77,.2);m.scale.setScalar(1.5);sc.add(m)}}
 /* storefront interior: beams + pendant lamps, rug, plants, baseboards, warm LED cove, wall frames */
 function shopDecor(){if(typeof Shop=='undefined'||!Shop.scene||Shop.scene.userData.rl)return;const S=Shop.scene;S.userData.rl=1;
  const mt=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8,metalness:0,emissive:c,emissiveIntensity:.3},o));   /* slight self-light so street props stay readable at night */
@@ -176,13 +133,7 @@ function shopDecor(){if(typeof Shop=='undefined'||!Shop.scene||Shop.scene.userDa
   bx(.04,2.5,4.9,wd2,-5.95,1.25,-1.4);[-3.75,-1.4,.95].forEach(z=>bx(.5,2.5,.05,wd,-5.7,1.25,z));[.55,1.35,2.15].forEach(y=>bx(.02,.025,4.5,led,-5.5,y-.05,-1.4));}
  /* counter top: register, bell, tip jar, tablet, succulent, mug */
  {const mk=(geo,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=true;S.add(o);return o},top=1.08,dk=mt(0x20242d,{roughness:.5}),mtl=mt(0xc9ced8,{metalness:.6,roughness:.3});
-  mk(new THREE.BoxGeometry(.5,.14,.4),dk,1.2,top+.07,1.72);const scn=mk(new THREE.BoxGeometry(.34,.24,.04),dk,1.2,top+.3,1.6);scn.rotation.x=-.25;mk(new THREE.PlaneGeometry(.28,.17),new THREE.MeshBasicMaterial({color:0x4fd1c5}),1.2,top+.3,1.578).rotation.set(-.25,Math.PI,0);
-  mk(new THREE.BoxGeometry(.5,.05,.3),mtl,1.2,top+.025,1.9);                                            /* card reader */
-  mk(new THREE.CylinderGeometry(.09,.1,.04,16),mtl,2.0,top+.02,1.75);mk(new THREE.SphereGeometry(.07,12,8,0,6.3,0,1.6),mtl,2.0,top+.04,1.75);   /* service bell */
-  mk(new THREE.CylinderGeometry(.11,.11,.26,16),new THREE.MeshStandardMaterial({color:0xcfe8ff,transparent:true,opacity:.35,roughness:.1}),2.6,top+.13,1.65);mk(new THREE.CylinderGeometry(.09,.09,.08,12),mt(0xffd166),2.6,top+.06,1.65);   /* tip jar */
-  const tb=mk(new THREE.BoxGeometry(.3,.02,.22),dk,3.1,top+.01,1.85);tb.rotation.y=.3;mk(new THREE.PlaneGeometry(.26,.18),new THREE.MeshBasicMaterial({color:0x7cff6b}),3.1,top+.025,1.85).rotation.set(-Math.PI/2,0,-.3);
-  mk(new THREE.CylinderGeometry(.09,.07,.12,12),mt(0xe8e2d4),3.6,top+.06,1.7);{const leaf=mt(0x2f9e4f,{roughness:.8});[0,1,2,3,4].forEach(i=>mk(new THREE.SphereGeometry(.06,8,6),leaf,3.6+Math.cos(i*1.26)*.05,top+.16+(i%2)*.04,1.7+Math.sin(i*1.26)*.05))}   /* own leaf: the shared one below is declared later (was a TDZ crash that skipped the rest of shopDecor) */
-  mk(new THREE.CylinderGeometry(.05,.045,.09,12),mt(0xe5484d),3.85,top+.05,1.9)}
+  const cs=Props.counterSet();cs.position.set(1.2,top,1.74);S.add(cs)}
  /* tables: price cards + a keyboard & mouse at the demo PC */
  {const card=(x,z,t,ry=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.26,.17),new THREE.MeshBasicMaterial({map:T(128,84,(c,w,h)=>{c.fillStyle='#fff8e0';c.fillRect(0,0,w,h);c.fillStyle='#b3121f';c.fillRect(0,0,w,18);c.fillStyle='#1d1a33';c.font='bold 40px "Sign Mitr",sans-serif';c.textAlign='center';c.fillText(t,w/2,64)})}));m.position.set(x,.84,z);m.rotation.set(-.3,ry,0);S.add(m);bx(.01,.1,.01,0x333333,x,.8,z-.01)};
   [-4.1,-2.7].forEach((x,i)=>card(x,-3.85,['฿24K','฿35K'][i],Math.PI));[2.7,4.1].forEach((x,i)=>card(x,-3.85,['฿42K','฿59K'][i],Math.PI));
@@ -232,7 +183,7 @@ const FX=[];
 /* shop decor is hundreds of small static meshes, each with its own material: merge the plain-coloured ones into 4 vertex-coloured meshes (draw calls) */
 const DECM={},decM=(k,ei,ds,mtl)=>DECM[k]||(DECM[k]=Object.assign(new THREE.MeshStandardMaterial({vertexColors:true,roughness:mtl?.35:.75,metalness:mtl?.6:.05,side:ds?THREE.DoubleSide:THREE.FrontSide}),{onBeforeCompile:s=>{s.fragmentShader=s.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive * vColor;')}}),DECM[k].emissive.setScalar(ei),DECM[k]);   /* mt() glows in its own colour (emissive=color): keep that as emissive*vertex colour */
 function mergeDecor(S,list){S.updateMatrixWorld(true);const buck={};
- list.forEach(r=>r.traverse(o=>{const m=o.material;if(!o.isMesh||o.userData.live||!m||Array.isArray(m)||m.type!='MeshStandardMaterial'||m.map||m.transparent||m.emissiveMap||(m.emissiveIntensity>0&&m.emissive.getHex()&&m.emissive.getHex()!=m.color.getHex()))return;
+ list.forEach(r=>r.traverse(o=>{const m=o.material;if(!o.isMesh||o.userData.live||!m||Array.isArray(m)||m.type!='MeshStandardMaterial'||m.vertexColors||m.map||m.transparent||m.emissiveMap||(m.emissiveIntensity>0&&m.emissive.getHex()&&m.emissive.getHex()!=m.color.getHex()))return;
   const ei=m.emissive.getHex()?+m.emissiveIntensity.toFixed(2):0,k=[ei,m.side===THREE.DoubleSide,m.metalness>.4].join();(buck[k]=buck[k]||[]).push(o)}));
  const out=list.slice();
  for(const k in buck){const P=[],N=[],C=[];buck[k].forEach(o=>{const q=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrixWorld),c=o.material.color,a=q.attributes.position.array,n=q.attributes.normal.array;
@@ -270,10 +221,7 @@ function shopDecor2(){if(typeof Shop=='undefined'||!Shop.scene||Shop.scene.userD
  /* 3. behind the counter: lit service board and a tidy tool pegboard on the back wall */
  {const z=4.37;bx(2.2,1.2,.05,0x2b2f36,1.2,2.25,z);pl(2.1,1.1,T(512,264,(c,w,h)=>{c.fillStyle='#14181f';c.fillRect(0,0,w,h);c.fillStyle='#4fd1c5';c.fillRect(0,0,w,46);c.fillStyle='#0b1a1f';c.font='bold 30px "Sign Mitr",sans-serif';c.textAlign='center';c.fillText('บริการของร้าน · SERVICES',w/2,33);
    [['ประกอบคอม · Build','฿500'],['อัปเกรด · Upgrade','฿200'],['ล้างเครื่อง · Clean-up','฿300'],['ลงวินโดวส์ · OS install','฿350'],['ตรวจเช็กฟรี · Check-up','FREE']].forEach(([a,b],i)=>{const y=86+i*38;c.textAlign='left';c.fillStyle='#fff';c.font='bold 24px "Sign Mitr",sans-serif';c.fillText(a,26,y);c.textAlign='right';c.fillStyle='#f5c542';c.fillText(b,w-26,y);c.fillStyle='rgba(255,255,255,.12)';c.fillRect(26,y+10,w-52,2)})}),1.2,2.25,z-.03,Math.PI);
-  bx(1.5,1.0,.03,0xd9b98c,3.25,2.0,z);const peg=new THREE.MeshBasicMaterial({map:T(128,86,(c,w,h)=>{c.fillStyle='#d9b98c';c.fillRect(0,0,w,h);c.fillStyle='#8a6a3a';for(let i=6;i<w;i+=12)for(let j=6;j<h;j+=12){c.beginPath();c.arc(i,j,1.6,0,7);c.fill()}})});add(new THREE.PlaneGeometry(1.48,.98),peg,3.25,2.0,z-.02).rotation.y=Math.PI;
-  [[2.75,0xe2342b],[2.9,0xf5c542],[3.05,0x2b6cb0],[3.2,0x4ac08a]].forEach(([x,col])=>{bx(.04,.12,.04,col,x,2.32,z-.06);bx(.012,.2,.012,steel,x,2.16,z-.06)});   /* screwdrivers */
-  [[3.55,2.25,0x111111],[3.85,2.25,0x2b6cb0],[3.65,1.78,0xe2342b]].forEach(([x,y,col])=>{const r=add(new THREE.TorusGeometry(.11,.025,8,20),mt(col),x,y,z-.07);r.rotation.y=0});   /* cable coils */
-  bx(.32,.14,.06,0xf5c542,2.95,1.75,z-.06);bx(.26,.03,.05,0x2b2f36,2.95,1.85,z-.06)}   /* tool box */
+  const tl=Props.tools();tl.position.set(3.25,2.05,z);tl.rotation.y=Math.PI;live.add(tl)}
  /* 4. hanging banner over the floor: two lines that always fit, warm cozy colours, same on both faces */
  {[-1.6,1.6].forEach(x=>bx(.012,.42,.012,dark,x,3.78,-2.2));const bt=T(1024,200,(c,w,h)=>{c.fillStyle='#fdf3e3';c.fillRect(0,0,w,h);c.fillStyle='#d98c6a';c.fillRect(0,0,w,14);c.fillRect(0,h-14,w,14);
    c.fillStyle='#8fb996';[60,w-60].forEach(x=>{c.beginPath();c.arc(x,h/2,34,0,7);c.fill()});c.fillStyle='#fff';[60,w-60].forEach(x=>{c.fillRect(x-17,h/2-15,34,22);c.fillRect(x-3,h/2+7,6,7);c.fillRect(x-11,h/2+13,22,4)});c.textAlign='center';c.textBaseline='middle';
@@ -285,7 +233,7 @@ function apply(){if(typeof sc=='undefined')return;try{const n1=typeof Shop!='und
  m.map=TX[k[0]];m.color.set(0xffffff);m.roughness=k[1];m.metalness=k[2];if(ENV){m.envMap=ENV;m.envMapIntensity=k[3]}m.needsUpdate=true});
  if(ENV){if(typeof panel!='undefined'&&!done.has(panel.material)){done.add(panel.material);panel.material.envMap=ENV;panel.material.envMapIntensity=1.4;panel.material.opacity=.14;panel.material.needsUpdate=true}
   if(typeof pcbM!='undefined'&&pcbM&&!done.has(pcbM.material)){const q=pcbM.material;done.add(q);q.envMap=ENV;q.envMapIntensity=.7;q.roughness=.4;q.metalness=.1;q.needsUpdate=true}}
- try{extras();parts3D();caseDetail();const n0=sc.children.length;room();sc.children.slice(n0).forEach(o=>FX.push(o))}catch(e){console.warn('realism',e)}
+ try{const n0=sc.children.length;room();sc.children.slice(n0).forEach(o=>FX.push(o))}catch(e){console.warn('realism',e)}
  Realism.fx(typeof Settings=='undefined'||Settings.st.fx!==false)}
 /* "low" quality preset (fx:false) hides the extra lights + decor added here */
 /* assembly sounds: seat (part click-thunk), plug (cable click), spin (fans spin up at boot) */
