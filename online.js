@@ -3,7 +3,7 @@
    3) ตารางชิ้นส่วน (parts) — เจ้าของแก้ราคา/เพิ่มชิ้นได้   4) เซฟเกมข้ามเครื่อง (data/users/<id>/game)
    ถ้าเปิดไฟล์ในเครื่องหรือไม่ได้เข้าสู่ระบบ จะทำงานแบบออฟไลน์ (แบบประเมินเก็บในเครื่องนี้ ดาวน์โหลด CSV ได้) */
 const Online=(()=>{
-let db=null,usr=null,dl=null,uid=null,state='wait',admin=false,readOnly=false;
+let fb=false,db=null,usr=null,dl=null,uid=null,state='wait',admin=false,readOnly=false;
 let tab='board',by='best',board=[],boardOn=false,parts={},pcat='cpu',cloud=null,lastSync=0,upT=null,sum=null,sumMsg='';
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -14,6 +14,7 @@ const isOn=()=>state=='on'&&!!uid;
 async function init(){
  const t=setTimeout(()=>{if(state=='wait'){state='off';redraw()}},10000);
  try{if(window.claude&&typeof window.claude.use=='function')[db,usr,dl]=await Promise.all(['db','user','downloads'].map(n=>window.claude.use(n).catch(()=>null)))}catch(e){}
+ if(!db&&window.Cloud&&Cloud.ready){clearTimeout(t);try{const c=await Cloud.start();if(c){[db,usr]=c;fb=true}}catch(e){}}
  clearTimeout(t);
  if(!db){state='off';redraw();return}
  try{uid=usr?await usr.id():null;admin=usr?!!(await usr.canEdit()):false;const w=usr?await usr.can('data.write'):null;if(w===false)readOnly=true}catch(e){}
@@ -46,7 +47,7 @@ function menuNote(){if(!pending)return '';return `<div class="cloudnote">☁ ${L
 const nkey=n=>n.trim().toLowerCase().replace(/[.$#\[\]\/\s]+/g,'_').slice(0,24)||'player';
 function setNick(v){nick=String(v||'').replace(/[<>&"'`]/g,'').trim().slice(0,20);LS.set('pcsim2_nick',nick)}
 async function score(manual){
- if(!isOn()||readOnly){if(manual)toast(isOn()?why({code:'invalid_argument'}):L(['ต้องเปิดผ่านลิงก์ claude.ai และเข้าสู่ระบบ','Open via the claude.ai link and sign in']));return}
+ if(!isOn()||readOnly){if(manual)toast(isOn()?why({code:'invalid_argument'}):L(['ตอนนี้ออฟไลน์อยู่ ส่งคะแนนไม่ได้','Offline: scores cannot be sent']));return}
  if(!nick){if(manual)toast(L(['ตั้งชื่อเล่นก่อนส่งคะแนน','Set a nickname first']));return}
  const ref=db.doc('scores/'+uid),best=+(LS.get('pcsim2_best')||0);
  try{const d=await ref.get(),v=d.exists?d.data():{},pl=Object.assign({},v&&v.players||{}),k=nkey(nick),o=pl[k]||{};
@@ -65,7 +66,7 @@ function boardHtml(){
   +(state=='wait'?`<p class="mu">${L(['กำลังเชื่อมต่อ…','Connecting…'])}</p>`:!isOn()?offNote():rows.length?`<ol class="lb">${rows.map((r,i)=>`<li class="${r.me&&nkey(r.nick)==nkey(nick)?'me':''}"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="nk">${esc(r.nick)}</span><b>${esc(val(r))}</b></li>`).join('')}</ol>`:`<p class="mu">${L(['ยังไม่มีคะแนน — ส่งมอบงานสักงานแล้วคะแนนจะขึ้นเอง','No scores yet — deliver a job and yours will appear'])}</p>`)
   +nickBox()}
 const nickBox=()=>`<div class="nickbox"><label>👤 ${L(['ชื่อเล่นในตารางอันดับ','Leaderboard nickname'])}<input id="nick" maxlength="20" value="${esc(nick)}" placeholder="${L(['เช่น ต้นกล้า','e.g. Alex'])}" onchange="Online.setNick(this.value)"></label><button class="go" onclick="Online.setNick($('nick').value);Online.score(true)">🏆 ${L(['ส่งคะแนนตอนนี้','Send my score'])}</button><small class="mu">${L(['คะแนนจะส่งเองทุกครั้งที่ส่งมอบงาน ถ้าใช้เครื่องเดียวกันหลายคน ให้เปลี่ยนชื่อเล่นก่อนเล่น','Scores are sent after every delivery. Sharing one computer? Change the nickname before you play.'])}</small></div>`;
-const offNote=()=>`<p class="mu">📴 ${L(['ฟีเจอร์ออนไลน์ใช้ได้เมื่อเปิดเกมผ่านลิงก์ claude.ai และเข้าสู่ระบบ ตอนนี้ทำงานแบบออฟไลน์','Online features work when the game is opened from its claude.ai link while signed in. Running offline now.'])}</p>`;
+const offNote=()=>`<p class="mu">📴 ${L(['ตอนนี้ทำงานแบบออฟไลน์ (ยังไม่ได้ตั้งค่า Firebase หรือเลือกไม่เก็บข้อมูล)','Running offline (Firebase is not set up, or you chose not to share data).'])}</p>`;
 
 /* ---------- 2) แบบประเมินความพึงพอใจ ---------- */
 const Q=[
@@ -171,7 +172,7 @@ function acctHtml(){
  if(state=='wait')return `<p class="mu">${L(['กำลังเชื่อมต่อ…','Connecting…'])}</p>`;
  if(!isOn())return offNote()+`<p class="mu">${L(['เซฟยังเก็บในเบราว์เซอร์นี้ตามปกติ','Your save is still kept in this browser'])}</p>`;
  const c=cloud&&typeof cloud.save=='string'?(()=>{try{return JSON.parse(cloud.save)}catch(e){return null}})():null;
- return `<p>✅ ${L(['เชื่อมต่อบัญชี claude.ai แล้ว — เซฟเกมจะขึ้นคลาวด์เองทุกครั้งที่เกมบันทึก แล้วเปิดต่อจากเครื่องอื่นได้','Connected to your claude.ai account — your game uploads automatically and continues on any device'])}${admin?' · 👑 '+L(['ผู้ดูแล','admin']):''}</p>
+ return `<p>✅ ${fb?L(['เชื่อมต่อฐานข้อมูลของเกมแล้ว เซฟและคะแนนจะเก็บให้อัตโนมัติ','Connected. Your save and scores are kept automatically'])+`<br><small>${L(['รหัสเครื่อง','Device ID'])}: <code style="user-select:all">${esc(uid)}</code></small>`:L(['เชื่อมต่อบัญชี claude.ai แล้ว — เซฟเกมจะขึ้นคลาวด์เองทุกครั้งที่เกมบันทึก แล้วเปิดต่อจากเครื่องอื่นได้','Connected to your claude.ai account — your game uploads automatically and continues on any device'])}${admin?' · 👑 '+L(['ผู้ดูแล','admin']):''}</p>
  ${readOnly?`<p class="warnb">⚠ ${why({code:'invalid_argument'})}</p>`:''}
  <div class="kv"><span>${L(['เซฟในเครื่องนี้','This device'])}</span><b>${baht(s.money)} · ⭐${s.rep} · ${s.jobs} ${L(['งาน','jobs'])}</b>
  <span>${L(['เซฟบนคลาวด์','Cloud'])}</span><b>${c?baht(+c.money||0)+' · ⭐'+(+c.rep||0)+' · '+(+c.jobs||0)+' '+L(['งาน','jobs'])+'<br><small>'+new Date(cloud.at).toLocaleString(s.lang=='th'?'th-TH':'en-GB')+'</small>':L(['ยังไม่มี','none yet'])}</b></div>

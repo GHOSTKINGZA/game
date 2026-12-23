@@ -38,7 +38,7 @@ function mergeGroup(par){const same=new Map(),plain=new Map(),top=par===S;
  same.forEach(byK=>byK.forEach(list=>{if(list.length<2)return;const m=list[0].material,fx=fxSet.has(list[0]),M=put(par,list,geoOf(list,!!(m.map||m.normalMap||m.emissiveMap),m.vertexColors?'geo':false),m);if(fx)Realism.items.push(M)}))}
 /* the stocked shelf boxes: six materials each = six draws per box. Regroup by material across all boxes; the originals keep answering taps */
 function mergeBoxes(){const by=new Map();boxes.forEach(b=>{b.updateMatrixWorld();const g=b.geometry.toNonIndexed();[].concat(b.material).forEach((m,i)=>{const o={matrix:b.matrix,updateMatrix(){b.updateMatrix()},material:m,geometry:null},sub=new THREE.BufferGeometry();
-   for(const n of ['position','normal','uv']){const a=g.attributes[n],w=a.itemSize*6;sub.setAttribute(n,new THREE.BufferAttribute(a.array.slice(i*w,(i+1)*w),a.itemSize))}o.geometry=sub;by.has(m)?by.get(m).push(o):by.set(m,[o])});b.parent&&b.parent.remove(b)});
+   for(const n of ['position','normal','uv']){const a=g.attributes[n],q=b.geometry.groups[i];sub.setAttribute(n,new THREE.BufferAttribute(a.array.slice(q.start*a.itemSize,(q.start+q.count)*a.itemSize),a.itemSize))}o.geometry=sub;by.has(m)?by.get(m).push(o):by.set(m,[o])});b.parent&&b.parent.remove(b)});
  by.forEach((list,m)=>{const M=new THREE.Mesh(geoOf(list,true),m);M.receiveShadow=true;M.matrixAutoUpdate=false;S.add(M)})}
 const count=()=>{let n=0;S.traverse(o=>{if(o.isMesh)n+=Array.isArray(o.material)?o.material.length:1});return n};
 const before=count();S.updateMatrixWorld(true);

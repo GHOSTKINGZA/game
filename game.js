@@ -134,7 +134,7 @@ function cabTray(){const cs=cableScore(),rq=RQ(),ids=Object.keys(C).filter(k=>(k
   return `<div class="it itc ${s.sel==k||s.route==k?'sel':''} ${r&&r.neat?'dn':''} ${Guide.nextKey()==k?'nx':''}" data-id="${k}"><div class="cw">${cabSw(C[k].c)}<span>${L(C[k].n)}</span></div><span class="chip ${st[0]}">${L(st[1])}</span></div>`}).join('')}
 
 /* ---------- 3D ---------- */
-const ren=new THREE.WebGLRenderer({canvas:cv,antialias:Settings.st.aa,preserveDrawingBuffer:false});ren.shadowMap.enabled=true;ren.setPixelRatio(Math.min(2,devicePixelRatio));
+const ren=new THREE.WebGLRenderer({canvas:cv,antialias:Settings.st.aa,preserveDrawingBuffer:false});ren.shadowMap.enabled=true;ren.toneMapping=THREE.CustomToneMapping;ren.toneMappingExposure=.95;ren.setPixelRatio(Math.min(2,devicePixelRatio));
 const sc=new THREE.Scene();sc.background=new THREE.Color(0x262b36);const cam=new THREE.PerspectiveCamera(40,1.5,.1,100);
 const hemi=new THREE.HemisphereLight(0xffffff,0x334455,.65),dl=new THREE.DirectionalLight(0xffffff,.65);sc.add(hemi,dl);dl.position.set(3,5,8);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);Object.assign(dl.shadow.camera,{left:-9,right:9,top:8,bottom:-8,near:1,far:30});const pl2=new THREE.PointLight(0xffffff,0,9);pl2.position.set(0,.5,2.2);sc.add(pl2);
 const M=(c,e,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.25},e?{emissive:e,emissiveIntensity:.8}:{},o));
@@ -145,9 +145,9 @@ const fans=[],rgb=[];
 const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
 /* สร้างวัสดุเรืองแสง 1 โซน: tag = ชนิดอุปกรณ์, o = เฟสของเอฟเฟกต์, glow = [พาเรนต์, ตำแหน่ง, กว้าง, สูง] */
 function led(tag,o,glow){const m=new THREE.MeshStandardMaterial({color:0x222222,emissive:0x111111,roughness:.4}),r={m,o,tag,g:null};
- if(glow){const g=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));g.position.copy(glow[1]);g.scale.set(glow[2],glow[3],1);glow[0].add(g);r.g=g}rgb.push(r);return m}
+ if(glow){const g=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:glowTex,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));g.position.copy(glow[1]);g.scale.set(glow[2],glow[3],1);glow[0].add(g);r.g=g}rgb.push(r);return m}
 function rgbCan(tag){if(!s.job)return false;const p=spec();return tag=='strip'||(tag=='fan'&&p.fan=='frgb')||(tag=='ram'&&!!K.get(p.ram).rgb)||(tag=='cool'&&!!K.get(p.cooler).rgb)||(tag=='gpu'&&!!p.gpu&&K.get(p.gpu).perf>=60)||((tag=='kb'||tag=='mouse')&&!!p[tag]&&!!K.get(p[tag]).rgb)}
-const tmpC=new THREE.Color();
+const tmpC=new THREE.Color(),WHITE=new THREE.Color(0xffffff);
 function rgbColor(col,o,T){const c=s.rgb,sp=T*c.speed;let k=c.bright;
  if(c.mode=='rainbow')col.setHSL((sp*.2+o/500)%1,.95,.55);
  else if(c.mode=='wave'){col.set(c.color);k*=.2+.8*Math.pow(.5+.5*Math.sin(sp*5-o/45),2)}
@@ -189,8 +189,20 @@ const st0=G();B(st0,120,20,660,552,.1,0,0x171b24);B(st0,120,12,660,10,1.9,.95,0x
 const fsG=FS.map(f=>{const g=G();B(g,f[0]-42,f[1]-42,84,84,.05,.07,0x20242d);g.userData.f=fan(g,f[0],f[1],40,.09);return g});B(st0,735,455,20,30,.15,.1,0x222222);
 const panel=new THREE.Mesh(new THREE.BoxGeometry(6.6,5.54,.04),new THREE.MeshPhysicalMaterial({color:0x8cc8ff,transparent:true,opacity:.18,roughness:.1}));panel.position.set(0,.04,1.92);sc.add(panel);
 /* ไฟ LED เส้นรอบเคส */
-const stripG=G();{const seg=(x,y,w,h,o)=>{const m=led('strip',o,o%48==0?[stripG,V3(x+w/2,y+h/2,.25),1,1]:null);B(stripG,x,y,w,h,.05,.12,m)};
- for(let i=0;i<26;i++){seg(128+i*25,25,22,6,i*16);seg(128+i*25,560,22,6,(70-i)*16)}for(let i=0;i<21;i++){seg(124,36+i*25,6,22,(90-i)*16);seg(770,36+i*25,6,22,(26+i)*16)}}
+/* one diffuser tube round the tray plus the light it throws on the tray and the side walls: 2 meshes with a colour per vertex, repainted each frame */
+const stripG=G(),stripL={o:[],n:0};{const N=30,run=[],P=[],I=[],GP=[],GI=[],cor=[[129,29],[771,29],[771,564],[129,564]];
+ for(let s=0;s<4;s++){const [ax,ay]=cor[s],[bx,by]=cor[(s+1)%4];for(let i=0;i<=N;i++)run.push([ax+(bx-ax)*i/N,ay+(by-ay)*i/N,s,(s+i/N)*400])}
+ const inn=[[0,1],[-1,0],[0,-1],[1,0]];
+ run.forEach(([x,y,s,o],k)=>{const [nx,ny]=inn[s],p=V3(x,y,.1),h=.035;for(let q=0;q<6;q++){const an=q/5*Math.PI;P.push(p.x+nx*(Math.sin(an)*h),p.y-ny*(Math.sin(an)*h),p.z+Math.cos(an)*h);stripL.o.push(o)}
+  if(run[k+1]&&run[k+1][2]==s){const a=k*6;for(let q=0;q<5;q++)I.push(a+q,a+q+1,a+6+q,a+q+1,a+7+q,a+6+q)}
+  /* thrown light: 4 rings on the tray (bright -> black) and 3 up the wall */
+  [0,.18,.5,1.25].forEach(d=>GP.push(p.x+nx*d,p.y-ny*d,.075));[.1,.45,1.2].forEach(z=>GP.push(p.x-nx*.055,p.y+ny*.055,z));
+  if(run[k+1]&&run[k+1][2]==s){const a=k*7;[0,1,2,4,5].forEach(q=>GI.push(a+q,a+q+1,a+7+q,a+q+1,a+8+q,a+7+q))}});
+ const mk2=(p,i,m)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(p.map(()=>.4),3));g.setIndex(i);const o=new THREE.Mesh(g,m);stripG.add(o);return o};
+ stripL.tube=mk2(P,I,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));stripL.glow=mk2(GP,GI,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));stripL.glow.renderOrder=2;stripL.run=run}
+function paintStrip(on,T){if(!stripG.visible)return;const a=stripL.tube.geometry.attributes.color,b=stripL.glow.geometry.attributes.color,F=[.85,.55,.22,0,.6,.22,0],st=s.dim?1:.7;stripL.glow.visible=on;
+ stripL.run.forEach((r,k)=>{if(on)rgbColor(tmpC,r[3],T);else tmpC.setRGB(.20,.21,.24);for(let q=0;q<6;q++){const w=on?.42*Math.sin(q/5*Math.PI)*Math.min(1,Math.max(tmpC.r,tmpC.g,tmpC.b)):.05*q;a.setXYZ(k*6+q,tmpC.r+w*(1-tmpC.r),tmpC.g+w*(1-tmpC.g),tmpC.b+w*(1-tmpC.b))}
+  if(on)for(let q=0;q<7;q++){const f=F[q]*st;b.setXYZ(k*7+q,tmpC.r*f,tmpC.g*f,tmpC.b*f)}});a.needsUpdate=true;if(on)b.needsUpdate=true}
 /* ชิ้นส่วน */
 const grp={};let pcbM,sockM,mobS,cpuS,gpuS,psuS,ssdM,gpuA,pcbT;const ramM={},slM=[],coolV={},gpuF=[];const mk=(k,fn)=>{const g=G();fn(g);grp[k]=g};
 mk('psu',g=>{B(g,150,440,260,110,.6,.3,0x2c3240);fan(g,220,495,38,.61,'none');psuS=flat(g,335,495,'','#fff',.95,.7)});
@@ -208,7 +220,7 @@ mk('cooler',g=>{
  const aio=coolV.aio=G(g);cyl(aio,.4,.3,.37,0x15171d);ring(aio,.34,.54,120);ring(aio,.18,.54,200);
  B(aio,300,16,270,40,.5,.6,0x15171d);[345,435,525].forEach(x=>fan(aio,x,36,19,.87,'cool'));
  [-18,18].forEach(d=>{const cu=new THREE.CatmullRomCurve3([V3(430,120+d,.5),V3(462,100+d,.95),V3(500,70+d/2,.95),V3(560+d/3,40,.75)]);aio.add(new THREE.Mesh(new THREE.TubeGeometry(cu,30,.05,8),M(0x0d0e12)))})});
-['ram1','ram2','ram3','ram4'].forEach((k,i)=>mk(k,g=>{ramM[k]=B(g,464,75,14,95,.3,.32,0x2d3350);const rm=led('ram',i*80,[g,V3(471,80,.52),.5,.5]);B(g,464,75,14,9,.31,.32,rm)}));
+['ram1','ram2','ram3','ram4'].forEach((k,i)=>mk(k,g=>{ramM[k]=B(g,464,75,14,95,.3,.32,0x2d3350);const rm=led('ram',i*80,[g,V3(471,122,.76),.55,1.5]);B(g,466,79,10,87,.07,.69,rm)}));
 mk('nvme',g=>{ssdM=B(g,332,207,84,14,.03,.19,0x3b3f6a)});
 mk('gpu',g=>{B(g,288,256,262,50,.45,.3,0x262932);B(g,270,252,18,58,.6,.3,0xaaaabb);for(let i=0;i<3;i++)gpuF.push(fan(g,340,281,20,.53,'gpu'));
  const rm=led('gpu',60,[g,V3(420,258,.6),2.8,.45]);B(g,288,256,262,4,.02,.54,rm);gpuA=B(g,288,303,262,4,.03,.54,0x76b900);gpuS=flat(g,418,315,'','#fff',.66,.55)});
@@ -218,12 +230,12 @@ const sm=[];for(const id in P)if(P[id].sc)P[id].sc.forEach((q,i)=>{const g=new T
  const rg=new THREE.Mesh(new THREE.TorusGeometry(.14,.018,6,24),M(0x4fd1c5,0x4fd1c5));g.add(h,rg);sc.add(g);sm.push({k:id+i,part:id,g,h,rg})});
 /* tools / markers / overlays */
 const dr=new THREE.Group();{const hd=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.5,12).translate(0,.5,0),M(0xf5b942)),sh=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.4,8).translate(0,.2,0),M(0xcccccc));dr.add(hd,sh);dr.rotation.x=1.0}const drW=new THREE.Group();drW.add(dr);sc.add(drW);
-const zo=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)),new THREE.LineBasicMaterial({color:0x4fd1c5,depthTest:false}));zo.renderOrder=8;sc.add(zo);
+const zo=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.HardBox(1,1,1)),new THREE.LineBasicMaterial({color:0x4fd1c5,depthTest:false}));zo.renderOrder=8;sc.add(zo);
 const mkr={};for(const id in C){const c=C[id],g=new THREE.Group();g.position.copy(V3(c.a[0],c.a[1],c.req?.3:.15));g.add(new THREE.Mesh(new THREE.BoxGeometry(.16,.12,.12),M(new THREE.Color(c.c).getHex())));
  const rg=new THREE.Mesh(new THREE.TorusGeometry(.17,.02,6,20),M(0xffffff,0xffffff,{depthTest:false}));rg.renderOrder=8;rg.material.color.set(c.c);rg.material.emissive.set(c.c);g.add(rg);const l=lbl(c.s,'#dfe6f2',.4);l.position.set(0,.2,0);g.add(l);
  const dg=new THREE.Mesh(new THREE.TorusGeometry(.17,.02,6,20),M(0x55ff55,0x55ff55,{depthTest:false}));dg.renderOrder=8;dg.position.copy(V3(c.b[0],c.b[1],.25));sc.add(dg);sc.add(g);mkr[id]={g,rg,dg}}
 const xg=G();{for(const id in P)if(P[id].sc)P[id].sc.forEach(q=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.1,.012,6,16),new THREE.MeshBasicMaterial({color:0x77ccff,depthTest:false}));t.position.copy(V3(q[0],q[1],.2));t.renderOrder=8;xg.add(t)});
- [[340,58,40,12,'EPS8'],[546,190,12,56,'ATX24'],[306,110,12,14,'FAN'],[490,338,40,10,'F_PANEL'],[500,256,30,10,'PCIe PWR']].forEach(q=>{const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(q[2]/100,q[3]/100,.1)),new THREE.LineBasicMaterial({color:0xffdd55,depthTest:false}));e.position.copy(V3(q[0]+q[2]/2,q[1]+q[3]/2,.25));e.renderOrder=8;xg.add(e);const l=lbl(q[4],'#ffdd55',.35);l.position.copy(V3(q[0]+q[2]/2,q[1]-10,.35));xg.add(l)})}
+ [[340,58,40,12,'EPS8'],[546,190,12,56,'ATX24'],[306,110,12,14,'FAN'],[490,338,40,10,'F_PANEL'],[500,256,30,10,'PCIe PWR']].forEach(q=>{const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.HardBox(q[2]/100,q[3]/100,.1)),new THREE.LineBasicMaterial({color:0xffdd55,depthTest:false}));e.position.copy(V3(q[0]+q[2]/2,q[1]+q[3]/2,.25));e.renderOrder=8;xg.add(e);const l=lbl(q[4],'#ffdd55',.35);l.position.copy(V3(q[0]+q[2]/2,q[1]-10,.35));xg.add(l)})}
 const cabG=G();let sig='';
 /* ทางเดินสายใน 3D */
 function corners(P,z){const o=[];P.forEach((q,i)=>{if(i==0||i==P.length-1){o.push(V3(q[0],q[1],z));return}const a=P[i-1],b=P[i+1],d1=Math.hypot(q[0]-a[0],q[1]-a[1])||1,d2=Math.hypot(b[0]-q[0],b[1]-q[1])||1,k=Math.min(9,d1/2,d2/2);
@@ -265,6 +277,7 @@ const inCv=e=>{const r=cv.getBoundingClientRect();return e.clientX>=r.left&&e.cl
 /* ---------- กติกาการประกอบ ---------- */
 function place(id0){const al=P[id0].al,id=al||id0,q=P[id=='ram'?'ram1':id],q0=O(),wr=a=>{say(a);bad()};if(!(s.own[id0]>0))return wr(['ต้องซื้อก่อน (คลิกชิ้นส่วนในถาด)','Buy it first (click it in the tray)']);
  if(id0=='fan'){if(s.fn>=CS().slots)return wr(['ช่องพัดลมเต็มแล้ว (เคสนี้มี '+CS().slots+' ช่อง)','All fan slots are full ('+CS().slots+' in this case)']);s.fn++;s.own.fan--;Guide.log('fan');changed();okS();say(['ติดตั้งพัดลมแล้ว ✓','Fan installed ✓']);if(!(s.own.fan>0))s.sel=null;ui();return}
+ if(rgbCan({rD4:'ram',rD5:'ram',cooler:'cool',led:'strip'}[id0]||id0))s.rgbDemo=(s.t||0)+4;
  if(id0=='led'){if(s.led)return;s.led=true;s.own.led--;Guide.log('led');s.sel=null;okS();say(['ติดไฟ RGB แล้ว ✓ กดปุ่ม 🌈 RGB เพื่อแต่งสี','RGB strip installed ✓ — open 🌈 RGB to style it']);ui();return}
  if(id0=='gpu'&&!q0.gpu)return wr(['ออเดอร์นี้ไม่มีการ์ดจอ — ใช้กราฟิกออนบอร์ด','This order has no GPU — it uses the iGPU']);
  if(got(id0)){say(['ใส่ครบแล้ว','Already installed']);return}
@@ -370,8 +383,8 @@ function benchFrame(dt,T){
  const rr=o.r*Math.max(1,1.35/cam.aspect),sp=Math.sin(o.ph);cam.position.set(o.t[0]+rr*sp*Math.sin(o.th),o.t[1]+rr*Math.cos(o.ph),o.t[2]+rr*sp*Math.cos(o.th));cam.lookAt(o.t[0],o.t[1],o.t[2]);
  for(const k in grp)grp[k].visible=!!s.inst[k];for(let i=1;i<=4;i++)grp['ram'+i].position.x=((RX()[i-1]||462)-462)/100;slM.forEach((m,j)=>m.visible=slots()==4||j>=2);fsG.forEach((g,i)=>{g.visible=i<CS().slots;g.userData.f.visible=i<s.fn});pasteG.visible=!!(s.inst.paste&&!s.inst.cooler);stripG.visible=s.led;
  panel.position.x+=((s.panelOn?0:7.5)-panel.position.x)*.12;panel.visible=Math.abs(panel.position.x)<7;
- const on=s.pw||s.rgb.preview;let lit=0;
- rgb.forEach(r=>{const l=on&&s.rgb.mode!='off'&&rgbCan(r.tag);if(l){rgbColor(tmpC,r.o,T);r.m.color.copy(tmpC).multiplyScalar(.35);r.m.emissive.copy(tmpC);r.m.emissiveIntensity=1;lit++}else{r.m.color.set(r.tag=='strip'?0x777a80:0x333333);r.m.emissive.set(0x101010)}if(r.g){r.g.material.opacity=l?(s.dim?.7:.38):0;if(l)r.g.material.color.copy(tmpC)}});
+ const on=s.pw||s.rgb.preview||T<(s.rgbDemo||0),so=on&&s.rgb.mode!='off'&&s.led;let lit=so?1:0;paintStrip(so,T);
+ rgb.forEach(r=>{const l=on&&s.rgb.mode!='off'&&rgbCan(r.tag);if(l){rgbColor(tmpC,r.o,T);r.m.color.setRGB(.08,.08,.08);r.m.emissive.copy(tmpC).lerp(WHITE,.22);r.m.emissiveIntensity=1;lit++}else{r.m.color.set(0x3a3e47);r.m.emissive.set(0x08090b)}if(r.g){r.g.material.opacity=l?(s.dim?.6:.34):0;if(l)r.g.material.color.copy(tmpC)}});
  fanSpd+=((s.pw?24:0)-fanSpd)*Math.min(1,dt*(s.pw?1.3:.5));fans.forEach(f=>{f.rotation.z-=dt*fanSpd;const u=f.userData,k=Math.min(1,fanSpd/24);if(u.blur){u.blur.material.opacity=.32*k;u.mat.opacity=1-.6*k}});pl2.intensity=lit?(s.dim?1.5:.7)*s.rgb.bright:0;if(lit)rgbColor(pl2.color,180,T);
  hemi.intensity+=((s.dim?.12:.65)-hemi.intensity)*.1;dl.intensity+=((s.dim?.12:.65)-dl.intensity)*.1;
  ledM.material.emissive.set(s.fail?(Math.sin(T*12)>0?0xff3333:0x330000):s.pw?0x44ff44:0x113311);
@@ -389,7 +402,7 @@ function applyOrder(){const p=spec(),q=O(),i=q.b=='i',c=CS(),g=p.gpu?K.get(p.gpu
  st0.children[0].material.color.set(c.tray);for(let j=1;j<5;j++)st0.children[j].material.color.set(c.wall);panel.material.color.set(c.tint);panel.material.opacity=c.op;
  pcbM.material.color.set(BRC[K.get(p.mb).br]);sockM.material.color.set(i?0xcfd3da:0x333333);
  setTxt(mobS,`${q.mb} · ${q.sk}`,'#d8e6ff',17);setTxt(cpuS,q.cpu.replace(/Intel |Core |AMD /g,''),'#222',17);setTxt(psuS,K.get(p.psu).w+'W','#fff',30);
- if(g){setTxt(gpuS,g.name.replace(/GeForce |Radeon |Intel | \d+GB/g,''),'#fff',24);gpuA.material.color.set(BRC[g.br]);const n=g.perf<35?1:g.perf<90?2:3;gpuF.forEach((f,k)=>{f.visible=k<n;f.position.x=((n==1?420:n==2?350+k*110:338+k*72)-450)/100})}
+ if(g){setTxt(gpuS,g.name.replace(/GeForce |Radeon |Intel | \d+GB/g,''),'#fff',24);gpuA.material.color.set(BRC[g.br]);const n=g.perf<35?1:g.perf<90?2:3;gpuF.forEach((f,k)=>{f.visible=k<n;f.position.x=((n==1?345:n==2?328+k*56:314+k*43)-450)/100})}
  Object.values(ramM).forEach(m=>m.material.color.set(BRC[K.get(p.ram).br]));ssdM.material.color.set(BRC[K.get(p.ssd).br]);
  for(const k in coolV)coolV[k].visible=k==cl.kind;
  World.applyDesk()}

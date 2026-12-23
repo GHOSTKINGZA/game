@@ -67,7 +67,7 @@ function caseDetail(){if(typeof st0=='undefined'||st0.userData.rlc)return;st0.us
    const inner=new THREE.Mesh(new THREE.ShapeGeometry(rr(w,h,.1)),hole);inner.position.copy(p);inner.position.z+=.002;st0.add(inner);
    const o=rr(w+.1,h+.1,.14);o.holes.push(rr(w,h,.1));const fr=new THREE.Mesh(new THREE.ExtrudeGeometry(o,{depth:.04,bevelEnabled:false}),rim);fr.position.copy(p);st0.add(fr)})}
  const hi={metalness:.9,roughness:.25};
- [[120,20,660,2],[120,570,660,2]].forEach(([x,y,w,h])=>B(st0,x,y,w,h,1.95,.96,0xcfd5df,hi));[[118,20,2,552],[780,20,2,552]].forEach(([x,y,w,h])=>B(st0,x,y,w,h,1.95,.96,0xcfd5df,hi));   /* chamfer highlights on the inner rim */
+ [[120,20,660,3],[120,570,660,3]].forEach(([x,y,w,h])=>B(st0,x,y,w,h,1.95,.96,0xcfd5df,hi));[[118,20,3,552],[779,20,3,552]].forEach(([x,y,w,h])=>B(st0,x,y,w,h,1.95,.96,0xcfd5df,hi));   /* chamfer highlights on the inner rim */
  for(let i=0;i<7;i++){B(st0,121,246+i*26,13,23,.05,.14,0x9aa1ad,hi);for(let k=0;k<4;k++)B(st0,124,250+i*26+k*5,7,2,.06,.15,0x15171c)}      /* rear slot covers with vents */
  {const l=new THREE.PointLight(0xdfe9ff,1.6,10,2);l.position.set(0,.3,4);sc.add(l);const l2=new THREE.PointLight(0xffe2b8,.9,8,2);l2.position.set(-3.5,2.5,3);sc.add(l2);FX.push(l,l2)}   /* soft studio light into the open case so the steel tray reads */
  const bd=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.3),new THREE.MeshStandardMaterial({map:T(256,66,(c,w,h)=>{const g=c.createLinearGradient(0,0,w,0);g.addColorStop(0,'#2b303b');g.addColorStop(.5,'#444b59');g.addColorStop(1,'#2b303b');c.fillStyle=g;c.fillRect(0,0,w,h);c.strokeStyle='#d9b24c';c.lineWidth=3;c.strokeRect(3,3,w-6,h-6);c.fillStyle='#f3e3b3';c.font='bold 30px "Sign Mitr",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('PC BUILD LAB',w/2,h/2+2)}),metalness:.6,roughness:.35}));bd.position.copy(V3(690,548,.14));st0.add(bd);   /* brand badge */
@@ -78,7 +78,7 @@ function parts3D(){if(typeof grp=='undefined'||grp.mobo.userData.rl3)return;grp.
  if(grp.nvme){const q=grp.nvme;B(q,330,204,88,20,.11,.22,0x9aa1ad,al)}   /* M.2 heat spreader (plain plate) */
  ['ram1','ram2','ram3','ram4'].forEach(k=>{const q=grp[k];if(!q)return;B(q,463,73,16,99,.12,.62,0x3a4058,al)});   /* DIMM spreader plate */
  if(grp.psu){const q=grp.psu;
-  for(let i=0;i<8;i++)B(q,262+i*10,446,3,98,.06,.62,0x20242d)}   /* side vent slats */
+  }   /* side vent slats */
  if(typeof coolV!='undefined'){const st=coolV.stock;if(st)for(let i=0;i<20;i++){const a=i/20*6.283,m=new THREE.Mesh(new THREE.BoxGeometry(.05,.17,.14),M(0x7d8490,0,al));m.position.copy(V3(400+Math.cos(a)*40,120+Math.sin(a)*40,.5));m.rotation.z=-a;st.add(m)}   /* stock cooler radial fins */
   const air=coolV.air;if(air)for(let i=0;i<4;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.95,10),M(0xc26a3a,0,cu));c.position.copy(V3(374+i*17,120,.5));air.add(c)}   /* copper heat-pipes */
  }}

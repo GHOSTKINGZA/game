@@ -21,7 +21,7 @@ if(Settings.apply){const _a=Settings.apply;Settings.apply=function(){_a.apply(th
 function dynRes(now){const dt=now-last;last=now;if(dt>250)return;acc+=dt;frames++;if(acc<2000)return;const fps=frames*1000/acc;acc=0;frames=0;
  if(Settings.st&&Settings.st.res!='auto')return;const old=scale;
  if(fps<40&&scale>.6)scale=Math.max(.6,scale*.85);else if(fps>57&&scale<1)scale=Math.min(1,scale*1.08);
- if(Shop.shadowEvery)Shop.shadowEvery=fps<28&&scale<=.6?12:fps<45?6:3;   /* struggling: refresh shadows less often before anything visible is cut */
+ if(Shop.shadowEvery)Shop.shadowEvery=fps<28&&scale<=.6?12:fps<45?6:4;   /* struggling: refresh shadows less often before anything visible is cut */
  if(scale!==old){ren.setPixelRatio(base*scale);try{W=0}catch(e){}}}
 
 /* ---------- นกพิราบ ---------- */
