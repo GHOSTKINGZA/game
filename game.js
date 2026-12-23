@@ -333,7 +333,7 @@ function rebuild(){const n=Object.keys(s.cab).map(k=>k+s.cab[k].neat+(s.cab[k].w
 const PLUG=new THREE.BoxGeometry(.13,.1,.1),COLLAR=new THREE.BoxGeometry(.14,.11,.03),TIE=new THREE.BoxGeometry(.09,.035,.07),HDL=new THREE.SphereGeometry(.1,16,12);
 const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(75),3));const prev=new THREE.Line(pg,new THREE.LineBasicMaterial({color:0xffffff}));prev.frustumCulled=false;sc.add(prev);
 /* camera */
-const PRE={all:{t:[.55,.05,.4],r:10.6,th:.3,ph:1.3},mobo:{t:[-.05,.95,.2],r:5.4,th:.25,ph:1.35},cpu:{t:[-.4,1.75,.3],r:3.6,th:.3,ph:1.3},ramgpu:{t:[-.1,1.0,.4],r:4.8,th:.3,ph:1.3},psu:{t:[-.4,-1.9,.3],r:4.6,th:.3,ph:1.3},desk:{t:[1.6,-.35,0],r:15,th:.08,ph:1.27},rear:{t:[.55,.1,.6],r:11,th:3.4,ph:1.3}};
+const PRE={all:{t:[.55,.05,.4],r:10.6,th:.3,ph:1.3},mobo:{t:[-.05,.72,.2],r:5.7,th:.25,ph:1.35},cpu:{t:[-.4,1.75,.3],r:3.6,th:.3,ph:1.3},ramgpu:{t:[-.1,1.0,.4],r:4.8,th:.3,ph:1.3},psu:{t:[-.4,-1.9,.3],r:4.6,th:.3,ph:1.3},desk:{t:[1.6,-.35,0],r:15,th:.08,ph:1.27},rear:{t:[.55,.1,.6],r:11,th:3.4,ph:1.3}};
 const CN={all:['ภาพรวม','Overview'],mobo:['เมนบอร์ด','Motherboard'],cpu:['CPU/คูลเลอร์','CPU/Cooler'],ramgpu:['RAM/GPU','RAM/GPU'],psu:['PSU','PSU'],desk:['โต๊ะ+จอ','Desk'],rear:['ด้านหลัง (จัดสาย)','Rear cables']};
 let o=JSON.parse(JSON.stringify(PRE.all)),g0=JSON.parse(JSON.stringify(PRE.all)),orb=null;
 function setCam(v){s.rear=v=='rear';if(!s.rear)s.cam=v;g0=JSON.parse(JSON.stringify(PRE[v]))}
