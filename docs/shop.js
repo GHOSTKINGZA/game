@@ -28,7 +28,7 @@ function light(){const h=s.clock%24,dayF=smooth(5.5,8,h)*(1-smooth(17.2,19.6,h))
  skyC.copy(SKY.night).lerp(SKY.day,dayF).lerp(SKY.dusk,Math.min(.75,dusk*.8));scene.background.copy(skyC);scene.fog.color.copy(skyC);
  npcGlow(1-dayF);if(window.Look)Look.night=1-dayF;
  if(hemi){hemi.intensity=.62-.12*dayF;   /* a clear moonlit night: blue, but every shape and face can be read */hemi.color.setRGB(.90-.20*(1-dayF),.95-.13*(1-dayF),1)}sun.intensity=(typeof ren!='undefined'&&ren.shadowMap.enabled?.92:.55)*dayF+(typeof ren!='undefined'&&ren.shadowMap.enabled?.34:.16)*(1-dayF);   /* without shadows the sun would also flood the inside */sun.color.setRGB(1,.96-.2*dusk,.88-.35*dusk);if(dayF<.5)sun.color.lerp(MOONC,1-dayF*2);   /* the same lamp is the moon after dark */
- const nightF=1-dayF,inside=s.open?.68+.24*Math.min(1,nightF*1.2):.08+.25*nightF;inLights.forEach(o=>{o.l.intensity=inside;o.b.material.color.setHex(inside>.15?0xfff2cc:0x666655)});
+ const nightF=nightNow=1-dayF,inside=s.open?.68+.24*Math.min(1,nightF*1.2):.08+.25*nightF;inLights.forEach(o=>{o.l.intensity=inside;o.b.material.color.setHex(inside>.15?0xfff2cc:0x666655)});
  winMat.emissiveIntensity=nightF*.85;houseMats.forEach(m=>m.emissiveIntensity=nightF*.95);intMats.forEach(m=>m.emissiveIntensity=.4+nightF*.3);KEEPMATS.forEach(m=>m.emissiveIntensity=.12+nightF*.5);if(typeof Hero!='undefined')Hero.mats.forEach(m=>m.emissiveIntensity=.08+nightF*.55);streetLamps(nightF);lamps.forEach(o=>{const on=nightF>.45;o.l.intensity=on?.8:0;o.l.distance=11;o.b.material.color.setHex(on?0xffe7b0:0x555555)});
  if(signState!==s.open)drawSign();skyUpdate(h,dayF,dusk)}
 const hhmm=()=>{const t=s.clock%24,h=Math.floor(t),m=Math.floor((t-h)*60/5)*5;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')};
@@ -116,7 +116,8 @@ function houseTex(o){const W=256,H=24+96*o.floors,wins=[];let gy0=0;
     if(o.balcony){c.fillStyle='rgba(35,38,45,.95)';c.fillRect(x-7,y+62,ww+14,4);for(let k=x-7;k<x+ww+7;k+=6)c.fillRect(k,y+66,2,12);c.fillRect(x-7,y+77,ww+14,3);
      if(Math.random()<.4){c.fillStyle=PICK(['#3b8f3e','#2f7d32','#5aa64a']);for(let k=0;k<4;k++){c.beginPath();c.arc(x+6+k*(ww/4),y+60,5,0,7);c.fill()}}}}}
   const gy=24+(o.floors-1)*96;gy0=gy;c.fillStyle=o.shopCol;c.fillRect(0,gy,w,24);
-  if(o.open){const dp=Math.round(W*.56/o.w);c.clearRect(10,gy+26,w-20,h-gy-26);c.fillStyle='rgba(170,205,230,.14)';c.fillRect(10,gy+26,w-20,h-gy-26);c.clearRect(w/2-dp,gy+26,dp*2,h-gy-26);
+  if(o.arcade)c.clearRect(0,gy,w,h-gy);   /* its whole front is built, see Props.arcade */
+  else if(o.open){const dp=Math.round(W*.56/o.w);c.clearRect(10,gy+26,w-20,h-gy-26);c.fillStyle='rgba(170,205,230,.14)';c.fillRect(10,gy+26,w-20,h-gy-26);c.clearRect(w/2-dp,gy+26,dp*2,h-gy-26);
    c.fillStyle='#2b2f36';c.fillRect(8,gy+24,w-16,5);c.fillRect(8,gy+24,5,h-gy-24);c.fillRect(w-13,gy+24,5,h-gy-24);c.fillRect(w/2-dp-4,gy+24,4,h-gy-24);c.fillRect(w/2+dp,gy+24,4,h-gy-24);
    c.fillRect(12,h-8,w/2-dp-14,8);c.fillRect(w/2+dp+2,h-8,w/2-dp-14,8);c.fillStyle='rgba(255,255,255,.18)';for(const xx of [30,w-60])c.fillRect(xx,gy+34,10,h-gy-48)}
   else if(o.shutter){c.fillStyle='#a3a9b1';c.fillRect(10,gy+26,w-20,h-gy-26);c.fillStyle='#7d838c';for(let y=gy+28;y<h;y+=5)c.fillRect(10,y,w-20,2)}
@@ -166,6 +167,9 @@ function bakeLight(zone,floor,wm,w,ID,GH,x,fz,sgn,floorC,wallC,T){const warm=/�
 let OPENTEX=null;const SHOPAD={'ร้านกาแฟ':['☕','กาแฟสด 45.-'],'ร้านยา':['✚','มีเภสัชกรประจำร้าน'],'มินิมาร์ท':['🧃','ลด 20% วันนี้'],'ก๋วยเตี๋ยว':['🍜','ชามละ 50 บาท'],'ซ่อมมือถือ':['📱','ซ่อมเสร็จใน 1 ชม.'],'ร้านหนังสือ':['📚','หนังสือใหม่มาแล้ว'],'ธนาคาร':['🏦','เงินฝาก 2.5%'],'ร้านเบเกอรี่':['🥐','อบสดทุกเช้า'],'ร้านถ่ายเอกสาร':['🖨','แผ่นละ 50 สต.'],'ร้านทอง':['💍','ทองแท้ 96.5%'],'คลินิก':['🩺','เปิด 8:00-20:00'],'ร้านเสื้อผ้า':['👕','SALE 50%'],'ร้านอุปกรณ์ไอที':['🖱','เมาส์ เริ่ม 190.-'],'ร้านไอศกรีม':['🍦','2 ลูก 39.-'],'ร้านดอกไม้':['💐','ช่อละ 199.-'],'ร้านเกม':['🎮','เกมใหม่ล่าสุด']};
 const AWT={};function awTex(col,val){const k=col+val;return AWT[k]||(AWT[k]=tex(256,val?64:128,(c,W,H)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#fbf7ee':col;c.fillRect(i*W/8,0,W/8,val?H*.55:H)}
  if(val)for(let i=0;i<8;i++){c.fillStyle=i%2?'#fbf7ee':col;c.beginPath();c.arc(i*W/8+W/16,H*.55,W/16,0,Math.PI);c.fill()}}))}
+const cabs=[];let ARC=null,nightNow=0;
+function arcadeRoom(x,fz,w,ID,GH){const R=Props.arcade({tex,FT:World.FT,w,ID,GH}),zone={g:R.g,x,w,fz,face:-1,id:ID,gh:GH,door:R.door,obst:R.obst.map(([a,b,c,d])=>[x+a,fz+b,c,d]),type:'ร้านตู้เกม',keeper:R.keeper};
+ R.g.position.set(x,0,fz);scene.add(R.g);R.cabs.forEach(c=>{c.fx+=x;c.fz+=fz;cabs.push(c)});ZONES.push(zone);ARC=Object.assign(R,{zone})}
 function interior(x,fz,w,ID,GH,face,type,shopCol){const g=new THREE.Group(),sgn=face<0?1:-1,zone={g,x,w,fz,face,id:ID,gh:GH,door:.55,obst:[],type};ZONES.push(zone);
  g.position.set(x,0,fz);g.rotation.y=face<0?0:Math.PI;scene.add(g);
  const B=(lx,ly,lz,bw,bh,bd,m,ob)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),typeof m=='number'?imt(m):m);me.position.set(lx,ly,lz);me.receiveShadow=true;g.add(me);if(ob)zone.obst.push([x+sgn*lx,fz+sgn*lz,bw/2,bd/2]);return me};
@@ -239,15 +243,15 @@ const HOUSES=[['#e9dcc6','#9c6b3d','ร้านกาแฟ','#7a4a2a'],['#cfe0
 const PIPE=mt(0x9aa0a6,{roughness:.6}),GRATE=mt(0x2a2c30,{roughness:.7,metalness:.5}),METER=mt(0xd6d3cb,{roughness:.7});
 const SEEN={};
 function house(x,z,w,d,floors,face,o){const h=floors*3.1+.5,side=mt(new THREE.Color(o.base).multiplyScalar(.72).getHex(),{roughness:.95});
- const shutter=!o.noInt&&SEEN[o.shop]&&Math.random()<.3,first=o.noInt||(SEEN[o.shop]=1),   /* only a duplicate shop may be shuttered: the bank, gold shop, pharmacy… always open */open=!shutter&&!o.noInt,GH=96*h/(24+96*floors),ID=Math.min(4,d-1.5),fz=z+face*(d/2+.015);
- if(open){box(x,(h+GH)/2,z,w,h-GH,d,side,scene,false);if(!o.room)box(x,GH/2,z-face*ID/2,w,GH,d-ID,side,scene,false);   /* room: the MFC dining hall is behind this shop */interior(x,fz-face*.012,w,ID,GH,face,o.shop,o.shopCol)}else box(x,h/2,z,w,h,d,side,scene,false);
+ const shutter=!o.noInt&&!o.arcade&&SEEN[o.shop]&&Math.random()<.3,first=o.noInt||o.arcade||(SEEN[o.shop]=1),   /* only a duplicate shop may be shuttered: the bank, gold shop, pharmacy… always open */open=!shutter&&!o.noInt,GH=96*h/(24+96*floors),ID=o.arcade?6.3:Math.min(4,d-1.5),fz=z+face*(d/2+.015);
+ if(open){box(x,(h+GH)/2,z,w,h-GH,d,side,scene,false);if(!o.room)box(x,GH/2,z-face*ID/2,w,GH,d-ID,side,scene,false);   /* room: the MFC dining hall is behind this shop */o.arcade?arcadeRoom(x,fz-face*.012,w,ID,GH):interior(x,fz-face*.012,w,ID,GH,face,o.shop,o.shopCol)}else box(x,h/2,z,w,h,d,side,scene,false);
  const HT=houseTex(Object.assign({floors,win:o.win=w>7?4:3,balcony:false,shutter,open,w},o)),hm=mt(0xffffff,{map:HT.map,emissive:0xffffff,emissiveMap:HT.emi,emissiveIntensity:0,transparent:open,roughness:.85,side:open?THREE.DoubleSide:THREE.FrontSide});houseMats.push(hm);   /* DoubleSide: จากข้างในร้านจะเห็นประตู/กรอบหน้าต่างด้วย */
  plane(x,h/2,fz,w,h,hm,face<0?Math.PI:0);
  box(x,h+.2,fz-face*.09,w-.04,.4,.16,mt(new THREE.Color(o.trim).getHex()),scene,false);
  frontKit(x,fz,w,h,GH,floors,face,o,HT.wins,HT.H);
- if(!o.noInt){const sh=24*h/(24+96*floors)*.94;   /* shop name on its own high-resolution board, clear of the awning above and the glass below */
+ if(!o.noInt&&!o.arcade){const sh=24*h/(24+96*floors)*.94;   /* shop name on its own high-resolution board, clear of the awning above and the glass below */
   plane(x,GH-sh/.94/2,fz+face*.02,w-.1,sh,new THREE.MeshBasicMaterial({map:tex(1024,128,(c,W,H)=>{c.fillStyle=o.shopCol;c.fillRect(0,0,W,H);c.fillStyle='rgba(255,255,255,.28)';c.fillRect(0,0,W,5);c.fillRect(0,H-5,W,5);const F=letter(o.shop);c.fillStyle='rgba(0,0,0,.32)';fitText(c,o.shop,W/2+4,H/2+6,W*.8,H*.76,104,F);c.fillStyle='#fffaf0';fitText(c,o.shop,W/2,H/2,W*.8,H*.76,104,F)})}),face<0?Math.PI:0)}
- {const awm=mt(0xffffff,{map:awTex(o.shopCol,0),roughness:.8}),aw=new THREE.Mesh(new THREE.BoxGeometry(w-.6,.04,.72),awm);aw.rotation.x=face*.22;add(aw,x,GH+.34,fz+face*.35);   /* the whole awning, fringe included, hangs above the name board */
+ if(!o.arcade){const awm=mt(0xffffff,{map:awTex(o.shopCol,0),roughness:.8}),aw=new THREE.Mesh(new THREE.BoxGeometry(w-.6,.04,.72),awm);aw.rotation.x=face*.22;add(aw,x,GH+.34,fz+face*.35);   /* the whole awning, fringe included, hangs above the name board */
   {const sm=mt(new THREE.Color(o.shopCol).getHex(),{roughness:.8,side:THREE.DoubleSide}),tri=new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(.7,-.16),new THREE.Vector2(0,-.16)]);[-1,1].forEach(sd=>{const sp=new THREE.Mesh(new THREE.ShapeGeometry(tri),sm);sp.rotation.y=face<0?Math.PI/2:-Math.PI/2;add(sp,x+sd*(w-.6)/2,GH+.42,fz)})}   /* side cheeks close the ends */
   const vm=new THREE.MeshStandardMaterial({map:awTex(o.shopCol,1),roughness:.8,transparent:true,alphaTest:.5,side:THREE.DoubleSide}),va=new THREE.Mesh(new THREE.PlaneGeometry(w-.6,.16).translate(0,-.08,0),vm);va.rotation.y=face<0?Math.PI:0;va.userData.live=1;add(va,x,GH+.26,fz+face*.71);SWING.push({o:va,ax:'x',a:.16,f:2.6,ph:Math.random()*6});
   if(open){const ad=SHOPAD[o.shop]||['🛍',o.shop],bx0=x+(w/2-.5)*(Math.random()<.5?-1:1),bm=mt(new THREE.Color(o.shopCol).getHex());
@@ -262,7 +266,7 @@ function house(x,z,w,d,floors,face,o){const h=floors*3.1+.5,side=mt(new THREE.Co
  return h}
 let hi=0;const nextH=()=>{const h=HOUSES[(hi++)%HOUSES.length];return{base:h[0],trim:h[1],shop:h[2],shopCol:h[3]}};
 const sideH={};
-[[-9.15,4],[9.15,3],[-15.2,3],[15.2,4],[-21.25,5],[21.25,3],[-27.3,3],[27.3,4]].forEach(([x,fl])=>{sideH[x]=occ(()=>house(x,-.5,6,9,fl,-1,Object.assign(nextH(),{noInt:x==-9.15})))});
+[[-9.15,4],[9.15,3],[-15.2,3],[15.2,4],[-21.25,5],[21.25,3],[-27.3,3],[27.3,4]].forEach(([x,fl])=>{sideH[x]=occ(()=>house(x,-.5,6,9,fl,-1,x==-9.15?Object.assign(nextH(),{arcade:1,shop:'ร้านตู้เกม',shopCol:'#5b21b6',trim:'#4c2a8a',base:'#d9cdf0'}):nextH()))});
 const oppH={};for(let i=0;i<10;i++){const x=-27+i*6;oppH[x]=occ(()=>house(x,-21,6,6,3+((i*7)%3),1,nextH()))}
 /* ส่วนขยายเมือง: ตึกแถวเพิ่มทั้งสองฝั่ง + ร้านแบบใหม่ */
 {const H2={'ร้านอุปกรณ์ไอที':['#dfe7f1','#334155','#0ea5e9'],'ร้านไอศกรีม':['#fde2ec','#be185d','#ec4899'],'ร้านดอกไม้':['#e7f3df','#4d7c0f','#65a30d'],'ร้านเกม':['#e4dcf7','#5b21b6','#7c3aed']},
@@ -880,6 +884,8 @@ function deliver(cu,look,done){const from=port(false,0,0,10),p=spawn('pickup',fr
 function clear(){while(people.length){const p=people[0];if(p.box&&!p.carry)scene.remove(p.box);remove(p)}tCust=1.2}
 /* พนักงานในร้านอื่น ๆ */
 ZONES.forEach(z=>{if(!z.keeper)return;const sg=z.face<0?1:-1,f=figure(Object.assign(randomLook(),{acc2:0,noPack:1}));f.g.position.set(z.x+sg*z.keeper[0],0,z.fz+sg*z.keeper[1]);f.g.rotation.y=z.face<0?Math.PI:0;scene.add(f.g);f.g.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(x=>{if(!x||!x.emissive||KEEPMATS.includes(x))return;if(x.map){x.emissive.set(0xffffff);x.emissiveMap=x.map}else x.emissive.copy(x.color);x.needsUpdate=true;KEEPMATS.push(x)})});KEEPERS.push({f,t:Math.random()*5,speed:1,seed:Math.random()*9})});
+/* two people at the arcade machines, by day */
+if(ARC)ARC.players.forEach(c=>{const f=figure(Object.assign(randomLook(),{acc2:0,noPack:1,cane:0,coat:null}));f.g.position.set(c.fx,0,c.fz);f.g.rotation.y=c.t+Math.PI;scene.add(f.g);KEEPERS.push({f,t:Math.random()*5,speed:1,seed:Math.random()*9,o:{type:1},day:1})});
 /* พนักงาน (ตัวเรา) */
 {const me=figure({female:false,skin:0xe0ac84,shirt:0xb3121f,pants:0x222222,hair:0x14100e,h:1});me.g.position.set(2.5,0,2.65);me.g.rotation.y=Math.PI;scene.add(me.g);var seller=me,sellerP={f:me,t:0,speed:1}}
 /* เมื่อโมเดลตัวละครหลักโหลดเสร็จ: เปลี่ยนพนักงานร้าน (ตัวที่บังคับได้) เป็นโมเดลจาก Blender */
@@ -1022,33 +1028,10 @@ const WORSEN=300;let hurtV=null,hurtT=0;function hurtFX(){const now=performance.
  if(cv)cv.style.filter=sev>.05?`blur(${(sev*pl*2.5).toFixed(1)}px) brightness(${(1-.25*sev*pl).toFixed(2)})`:''}
 const nearBtn=()=>{if(!pov)return null;const g=pov.p.f.g;return btns.find(b=>Math.hypot(g.position.x-b.x,g.position.z-b.z)<1.2)||null};
 
-/* ---------- ร้านตู้เกม 16-bit (ตึกข้าง ๆ ด้านซ้าย) — คลิกที่ตู้เพื่อเล่นได้จริง ---------- */
-const cabs=[],ARC_X=-9.15;
-{const fac=new THREE.Mesh(new THREE.PlaneGeometry(5.9,3.0),new THREE.MeshBasicMaterial({map:tex(512,260,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1a0b2e');g.addColorStop(1,'#07030f');c.fillStyle=g;c.fillRect(0,0,w,h);
-  c.strokeStyle='rgba(236,72,153,.35)';c.lineWidth=2;for(let x=-200;x<w+200;x+=34){c.beginPath();c.moveTo(w/2+(x-w/2)*.35,150);c.lineTo(x,h);c.stroke()}for(let y=150;y<h;y+=(y-140)*.35+4){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}
-  ['#ff4d6d','#4cc9f0','#ffd166','#06d6a0','#c77dff','#ff9f1c'].forEach((col,i)=>{const x=24+i*80;c.fillStyle='#120818';c.fillRect(x,70,54,120);c.fillStyle=col;c.globalAlpha=.85;c.fillRect(x+7,84,40,32);c.globalAlpha=1;c.fillStyle=col;c.fillRect(x+4,72,46,8);c.fillStyle='#2a1838';c.fillRect(x+2,124,50,12)});
-  c.font=`bold 30px ${World.FT}`;c.textAlign='center';c.shadowColor='#22d3ee';c.shadowBlur=16;c.fillStyle='#a5f3fc';c.fillText('GAME ZONE · ตู้เกม',w/2,44);c.shadowBlur=0;
-  c.strokeStyle='#ec4899';c.lineWidth=6;c.strokeRect(3,3,w-6,h-6)}),toneMapped:false}));fac.position.set(ARC_X,1.5,-5.035);fac.rotation.y=Math.PI;scene.add(fac);
- const neon=new THREE.Mesh(new THREE.PlaneGeometry(4.6,.82),new THREE.MeshBasicMaterial({transparent:true,map:tex(1024,184,(c,w,h)=>{c.fillStyle='#0a0612';c.beginPath();c.roundRect?c.roundRect(4,4,w-8,h-8,40):c.rect(4,4,w-8,h-8);c.fill();
-  c.lineWidth=8;c.strokeStyle='#ec4899';c.shadowColor='#ec4899';c.shadowBlur=24;c.stroke();c.textAlign='center';c.textBaseline='middle';c.font=`900 92px ${World.FT}`;c.fillStyle='#fdf4ff';c.shadowColor='#d946ef';c.fillText('ARCADE',w/2-150,h/2+4);
-  c.font=`900 70px ${World.FT}`;c.fillStyle='#67e8f9';c.shadowColor='#22d3ee';c.fillText('16-BIT',w/2+250,h/2+4)}),toneMapped:false}));{const mq=mt(0x1a1030,{roughness:.45,metalness:.3});box(ARC_X,3.86,-5.3,5.3,1.16,.56,mq,scene,false);[3.3,4.42].forEach(y=>box(ARC_X,y,-5.33,5.42,.09,.66,mt(0xb8317a,{roughness:.35,metalness:.4}),scene,false))}neon.position.set(ARC_X,3.86,-5.595);neon.rotation.y=Math.PI;scene.add(neon);
- const ART={beat:['#ff4d6d','#3b1878','BEAT LANES'],maze:['#38b764','#141a5c','BYTE MUNCHER'],plat:['#41a6f6','#b4532a','PIXEL TECH'],tetro:['#22d3ee','#7e22ce','NEON BLOCKS'],fight:['#f43f5e','#1e1b4b','NEON CLASH']};
- [['beat',-11.15],['maze',-10.15],['plat',-9.15],['tetro',-8.15],['fight',-7.15]].forEach(([id,x])=>{const [c1,c2,title]=ART[id],g=new THREE.Group();
-  const body=mt(0x15121f,{roughness:.55}),sideM=mt(0xffffff,{map:tex(64,160,(c,w,h)=>{const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,c1);gr.addColorStop(1,c2);c.fillStyle=gr;c.fillRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.25)';for(let i=0;i<6;i++)c.fillRect(0,20+i*22,w,4);c.fillStyle='#0b0b12';c.fillRect(0,h-26,w,26)}),roughness:.6});
-  const shell=new THREE.Mesh(new THREE.BoxGeometry(.8,1.9,.72),[sideM,sideM,body,body,body,body]);shell.position.y=.95;shell.castShadow=true;g.add(shell);
-  const scv=document.createElement('canvas');scv.width=128;scv.height=112;const sctx=scv.getContext('2d'),stx=new THREE.CanvasTexture(scv);stx.magFilter=THREE.NearestFilter;stx.minFilter=THREE.NearestFilter;
-  const bez=new THREE.Mesh(new THREE.BoxGeometry(.7,.6,.06),mt(0x050507));bez.position.set(0,1.34,.36);bez.rotation.x=-.12;g.add(bez);
-  const scr=new THREE.Mesh(new THREE.PlaneGeometry(.6,.5),new THREE.MeshBasicMaterial({map:stx,toneMapped:false}));scr.position.set(0,1.34,.395);scr.rotation.x=-.12;g.add(scr);
-  const mq=new THREE.Mesh(new THREE.PlaneGeometry(.78,.24),new THREE.MeshBasicMaterial({map:tex(256,80,(c,w,h)=>{const gr=c.createLinearGradient(0,0,w,0);gr.addColorStop(0,c2);gr.addColorStop(.5,c1);gr.addColorStop(1,c2);c.fillStyle=gr;c.fillRect(0,0,w,h);c.font=`bold 30px ${World.FT}`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.shadowColor='#000';c.shadowBlur=6;c.fillText(title,w/2,h/2)}),toneMapped:false}));
-  mq.position.set(0,1.79,.365);g.add(mq);
-  const cp=new THREE.Mesh(new THREE.BoxGeometry(.78,.08,.34),mt(0x1f1b2e));cp.position.set(0,.98,.47);cp.rotation.x=.3;g.add(cp);
-  const stick=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.12,6),mt(0x222222));stick.position.set(-.2,1.06,.48);g.add(stick);const ball=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),mt(0xe11d48));ball.position.set(-.2,1.12,.48);g.add(ball);
-  [0xfde047,0x22d3ee,0xf472b6].forEach((cl,i)=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.03,12),new THREE.MeshBasicMaterial({color:cl}));b.position.set(.04+i*.09,1.02,.5-i*.01);b.rotation.x=.3;g.add(b)});
-  const coin=new THREE.Mesh(new THREE.PlaneGeometry(.18,.24),new THREE.MeshBasicMaterial({map:tex(64,86,(c,w,h)=>{c.fillStyle='#222';c.fillRect(0,0,w,h);c.fillStyle='#f97316';c.fillRect(20,18,24,30);c.fillStyle='#fff';c.font='bold 14px "Sign Mitr",sans-serif';c.textAlign='center';c.fillText('25¢',w/2,70)})}));coin.position.set(0,.5,.362);g.add(coin);
-  g.position.set(x,0,-5.45);g.rotation.y=Math.PI;g.userData.arcade=id;scene.add(g);SOB.push([x,-5.45,.42]);cabs.push({g,id,sctx,stx,t:Math.random()*.15})})}
-let cabT=0;function cabTick(dt,T){if((cabT-=dt)>0||typeof Arcade=='undefined')return;cabT=.12;cabs.forEach(c=>{Arcade.attract(c.id,c.sctx,T+c.t*20);c.stx.needsUpdate=true})}
-function cabHit(r){const h=r.intersectObjects(cabs.map(c=>c.g),true)[0];if(!h)return null;let o=h.object;while(o&&!o.userData.arcade)o=o.parent;return o?o.userData.arcade:null}
-function nearCab(){if(!pov)return null;const g=pov.p.f.g;let best=null,bd=1.5;cabs.forEach(c=>{const d=Math.hypot(g.position.x-c.g.position.x,g.position.z-(-6.1));if(d<bd){bd=d;best=c}});return best}
+/* ---------- ร้านตู้เกม: เดินเข้าไปเล่นได้ (ห้องทั้งห้องอยู่ใน Props.arcade) ---------- */
+let cabT=0;function cabTick(dt,T){if(!ARC||!ARC.zone.g.visible)return;ARC.tick(T,nightNow);if((cabT-=dt)>0||typeof Arcade=='undefined'||Math.hypot(camera.position.x-ARC.zone.x,camera.position.z+3)>14)return;cabT=.12;ARC.screens.forEach((c,i)=>{Arcade.attract(c.id,c.ctx,T+i*4);c.tex.needsUpdate=true})}
+function cabHit(r){const h=r.intersectObjects([...cabs.map(c=>c.g),...(ARC&&!pov?[ARC.sign]:[])],false)[0];return h?h.object.userData.arcade:null}
+function nearCab(){if(!pov)return null;const g=pov.p.f.g.position;let best=null,bd=.8;cabs.forEach(c=>{const d=Math.hypot(g.x-c.fx,g.z-c.fz);if(d<bd){bd=d;best=c}});return best}
 /* ---------- มุมมอง POV: ดับเบิลคลิกที่คน (หรือกดปุ่ม 🎮) เพื่อเข้าไปบังคับเดิน ---------- */
 const OBST=[[-3.4,-4.2,1.3,.4],[3.4,-4.2,1.3,.4],[-2.9,1.1,.9,.5],[5.35,-1.4,.45,2.2],[-5.72,-1.4,.25,2.3],[2.4,1.75,1.7,.43],[-5.4,3.4,.3,.3],[5.4,2.6,.3,.3],[5.4,-4.3,.3,.3]];
 const ceil=new THREE.Mesh(new THREE.PlaneGeometry(12,9.6),mt(0xf4f1ea,{roughness:.95}));ceil.rotation.x=Math.PI/2;ceil.position.set(0,3.8,-.25);ceil.visible=false;ceil.userData.live=1;scene.add(ceil);
@@ -1067,7 +1050,7 @@ function navTick(){if(!navDirty||typeof Life=='undefined')return;navDirty=false;
  /* whoever set off before this map existed (page load, new furniture) gets a fresh route */
  [...people,sellerP].forEach(p=>{if(p.path&&p.path.length)p.path=Nav.trip([p.f.g.position.x,p.f.g.position.z],p.path)})}
 /* people give way: a walker is pushed off anyone nearer than two shoulders, leaning to its right so two who meet head-on pass each other */
-const bodies=()=>[sellerP.f.g,...people.filter(p=>!p.gone).map(p=>p.f.g),...(typeof Life!='undefined'&&Life.movers||[]),...KEEPERS.map(k=>k.f.g),...(window.MFC&&MFC.waiter?[MFC.waiter.g]:[]),...(window.Cone&&Cone.g?[Cone.g]:[])];
+const bodies=()=>[sellerP.f.g,...people.filter(p=>!p.gone).map(p=>p.f.g),...(typeof Life!='undefined'&&Life.movers||[]),...KEEPERS.filter(k=>k.f.g.visible).map(k=>k.f.g),...(window.MFC&&MFC.waiter?[MFC.waiter.g]:[]),...(window.Cone&&Cone.g?[Cone.g]:[])];
 /* pushed off course so the next step would enter an object → plan again from here (at most twice a second) */
 function strayed(p,g,sx,sz,T){if(!Nav.solid(g.position.x+sx,g.position.z+sz)||Nav.solid(g.position.x,g.position.z)||T-(p.rr||-9)<.5)return false;p.rr=T;p.path=Nav.trip([g.position.x,g.position.z],p.path);return true}
 function giveWay(g,dt,all,p){if((p.sq=(p.sq||0)-dt)>0)return;   /* boxed in for .8 s: slip past for a moment instead of standing there */
@@ -1080,7 +1063,6 @@ function rules(x,z){const R=.24;if(window.MFC&&MFC.room&&MFC.room(x,z))return tr
   if(Z===SHOPZ&&x<-5.3&&x>-6.6&&Math.abs(z-BDOOR.z)<.42)return true;             /* ประตูหลังร้าน */
   if(Math.abs(x-Z.x)>Z.w/2-R-.08||dz>Z.id-R)return false;
   return true}
- if(x>-11.65&&x<-6.65&&z>-5.98)return false;            /* ตู้เกม */
  for(const A of ALLEYS)if(x>A.x0+R&&x<A.x1-R&&(z-A.zA)*A.dir>-.3&&(A.zB-z)*A.dir>.35+R)return true;
  return Math.abs(x)<48.75&&z<-5.03-R&&z>-17.98+R}
 function enterPOV(p){if(!p||p.gone)return;if(pov)exitPOV();if(p!==sellerP)sellerP.path=[];
@@ -1195,8 +1177,8 @@ function update(dt,T){
   for(const o of cars){if(o===c||Math.sign(o.v)!==dir)continue;const gap=(o.g.position.x-c.g.position.x)*dir;if(gap>0&&gap<9)want=Math.min(want,Math.max(0,(gap-3.6)*1.1))}   /* keep a gap to the car ahead */
   c.sp+=(want-c.sp)*Math.min(1,dt*(want<c.sp?3.5:1.2));c.g.position.x+=dir*c.sp*dt;const W=c.g.children[0].userData.wheels;if(W)for(const w of W)w.rotation.z-=c.sp*dt/.3;if(Math.abs(c.g.position.x)>56){c.g.position.x=-dir*56;c.wait=restTime()}}   /* wraps inside the dark end tunnels */
 
- if((cullT-=dt)<=0){cullT=.3;const c=camera.position;ZONES.forEach(z=>{z.g.visible=Math.hypot(c.x-z.x,c.z-z.fz)<27});KEEPERS.forEach(k=>{k.f.g.visible=k.ctl||k.f.g.position.distanceTo(c)<22});DIST.forEach(o=>{o.visible=Math.hypot(c.x-o.position.x,c.z-o.position.z)<36});people.forEach(p=>{if(p.kind=='walk'&&!p.ctl)p.f.g.visible=Math.hypot(c.x-p.f.g.position.x,c.z-p.f.g.position.z)<45})}   /* far shops: skip their insides and staff (fog hides them anyway) */
- KEEPERS.forEach(k=>{if(k.ctl||!k.f.g.visible)return;k.t+=dt;anim(k,dt,false,{})});
+ if((cullT-=dt)<=0){cullT=.3;const c=camera.position;ZONES.forEach(z=>{z.g.visible=Math.hypot(c.x-z.x,c.z-z.fz)<27});KEEPERS.forEach(k=>{k.f.g.visible=k.ctl||!(k.day&&isNight())&&k.f.g.position.distanceTo(c)<22});DIST.forEach(o=>{o.visible=Math.hypot(c.x-o.position.x,c.z-o.position.z)<36});people.forEach(p=>{if(p.kind=='walk'&&!p.ctl)p.f.g.visible=Math.hypot(c.x-p.f.g.position.x,c.z-p.f.g.position.z)<45})}   /* far shops: skip their insides and staff (fog hides them anyway) */
+ KEEPERS.forEach(k=>{if(k.ctl||!k.f.g.visible)return;k.t+=dt;anim(k,dt,false,k.o||{})});
  sellerP.t+=dt;if(!sellerP.ctl){const g=sellerP.f.g;if(sellerP.path&&sellerP.path.length){const [tx,tz]=sellerP.path[0],dx=tx-g.position.x,dz=tz-g.position.z,d=Math.hypot(dx,dz),st=1.5*dt;
   if(d<=st){g.position.x=tx;g.position.z=tz;sellerP.path.shift()}else{g.position.x+=dx/d*st;g.position.z+=dz/d*st;turn(g,Math.atan2(dx,dz),dt)}anim(sellerP,dt,true)}
   else{turn(g,Math.PI,dt);anim(sellerP,dt,false,{type:Math.sin(T*.3)>.2})}}}

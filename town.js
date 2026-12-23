@@ -92,10 +92,13 @@ const MENU={
   I('ทัวร์นาเมนต์หน้าร้าน','Shop-front tournament',1500,'คนดูเยอะ ลูกค้าพิเศษมาบ่อยขึ้น + XP +10% ทั้งวัน','Big crowd: more special customers + 10% XP today',()=>{up('special',2);up('xp',1.1)}),
   I('จอยเกมมือสอง','Used gamepad',300,'ฝึกมือ XP +6% ทั้งวัน','Practice: +6% XP today',()=>up('xp',1.06)),
   Object.assign(I('สปอนเซอร์ทีมอีสปอร์ต','Sponsor an esports team',8000,'ชื่อร้านดัง ลูกค้าพิเศษมาบ่อยขึ้น ถาวร','Famous shop: more special customers forever',()=>{mark('esport');perm('special',.3)}),one('esport'))]},
+ 'ร้านตู้เกม':{ic:'🕹️',items:[I('เลือกเกมเล่นเลย','Pick a game and play',0,'เล่นตู้ไหนก็ได้ในร้าน (เดินไปที่ตู้แล้วกด F ก็ได้)','Any machine in the shop (or walk up to one and press F)',()=>{unmodal();if(typeof Arcade!='undefined')Arcade.open();return 'stay'}),
+  I('ตุ๊กตาจากเคาน์เตอร์ของรางวัล','A soft toy from the prize counter',120,'วางที่ร้านเรา ลูกค้ารอได้นานขึ้น 8% ทั้งวัน','On our counter: customers wait 8% longer today',()=>up('pat',1.08)),
+  I('กาชาปองสุ่มพวงกุญแจ','Capsule key ring',20,'ยิ้มทั้งวัน ทิป +3% ทั้งวัน','All smiles: +3% tips today',()=>up('tip',.03))]},
  'ธนาคาร':{ic:'🏦',bank:true},'ร้านทอง':{ic:'🪙',gold:true},
  'คลินิก':{ic:'🏥',heal:true},'ร้านยา':{ic:'💊',heal:true}};
 /* the shop signs are Thai; English players get the name in the window and on the button */
-const EN={'ร้านกาแฟ':'Café','ร้านเบเกอรี่':'Bakery','มินิมาร์ท':'Minimart','ก๋วยเตี๋ยว':'Noodle shop','ซ่อมมือถือ':'Phone repair','ร้านหนังสือ':'Bookshop','ร้านถ่ายเอกสาร':'Copy shop','ร้านเสื้อผ้า':'Clothes shop','ร้านอุปกรณ์ไอที':'IT gear shop','ร้านไอศกรีม':'Ice cream shop','ร้านดอกไม้':'Flower shop','ร้านเกม':'Game shop','ธนาคาร':'Bank','ร้านทอง':'Gold shop','คลินิก':'Clinic','ร้านยา':'Pharmacy'},tn=t=>s.lang=='en'&&EN[t]||t;
+const EN={'ร้านตู้เกม':'Arcade','ร้านกาแฟ':'Café','ร้านเบเกอรี่':'Bakery','มินิมาร์ท':'Minimart','ก๋วยเตี๋ยว':'Noodle shop','ซ่อมมือถือ':'Phone repair','ร้านหนังสือ':'Bookshop','ร้านถ่ายเอกสาร':'Copy shop','ร้านเสื้อผ้า':'Clothes shop','ร้านอุปกรณ์ไอที':'IT gear shop','ร้านไอศกรีม':'Ice cream shop','ร้านดอกไม้':'Flower shop','ร้านเกม':'Game shop','ธนาคาร':'Bank','ร้านทอง':'Gold shop','คลินิก':'Clinic','ร้านยา':'Pharmacy'},tn=t=>s.lang=='en'&&EN[t]||t;
 function quiz(){const q=QUIZ[Math.floor(Math.random()*QUIZ.length)];
  modal(`<h2>📱 ${L(['ควิซช่าง','Tech quiz'])}</h2><div class="speech">${L(q[0])}</div><div class="menu">${q[1].map((a,i)=>`<button onclick="Town.answer(${i},${q[2]})">${L(a)}</button>`).join('')}</div>`)}
 function answer(i,ok){M.used[today()+':quiz']=(M.used[today()+':quiz']||0)+1;if(i===ok){s.money+=300;Meta.addXP(25);toast('✅ '+L(['ถูกต้อง! +฿300 +25 XP','Correct! +฿300 +25 XP']));if(typeof FX!='undefined')FX.sparks(16)}else{toast('❌ '+L(M.used[today()+':quiz']<3?['ยังไม่ถูก ลองข้อต่อไปได้เลย','Not quite — try the next one']:['ยังไม่ถูก พรุ่งนี้มาลองใหม่','Not quite — try again tomorrow']));if(typeof bad=='function')bad()}save();ui();unmodal()}
@@ -142,10 +145,10 @@ Object.keys(M.deco).forEach(deco);
 function nearZone(){const pv=Shop.pov;if(!pv||!pv.p||pv.dead)return null;const q=pv.p.f.g.position;
  return (Shop.zones||[]).find(z=>{const sg=z.face<0?1:-1,d=(q.z-z.fz)*sg;return Math.abs(q.x-z.x)<z.w/2-.2&&d>-1.3&&d<(z.id||4)})||null}
 const btn=document.createElement('button');btn.className='go';btn.style.cssText='display:none';
-btn.onclick=()=>open(nearZone());
+btn.onclick=()=>Shop.nearCab?Arcade.open(Shop.nearCab):open(nearZone());
 let shown=null;
 setInterval(()=>{for(const k in D)if(!M.deco||!M.deco[k]){D[k].parent&&D[k].parent.remove(D[k]);delete D[k]}const st=$('acts');if(st&&btn.parentNode!==st)st.appendChild(btn);
- const z=s.view=='shop'&&!Shop.nearCab&&!Shop.nearBtn&&!(s.hurt&&Shop.nearPharm)?nearZone():null;const lb=z?`${(MENU[z.type]||{ic:'🏪'}).ic} ${L(['เข้า','Enter: '])}${tn(z.type)} (F)`:'';if(lb!==shown){shown=lb;btn.style.display=z?'block':'none';if(z)btn.textContent=lb}},150);
+ const z=s.view=='shop'&&!Shop.nearCab&&!Shop.nearBtn&&!(s.hurt&&Shop.nearPharm)?nearZone():null;const lb=z?`${(MENU[z.type]||{ic:'🏪'}).ic} ${L(['เข้า','Enter: '])}${tn(z.type)} (F)`:s.view=='shop'&&Shop.nearCab&&typeof Arcade!='undefined'?'🕹️ '+L(['เล่น ','Play '])+(Arcade.games.find(g=>g.id==Shop.nearCab)||{name:''}).name+' (F)':'';if(lb!==shown){shown=lb;btn.style.display=lb?'block':'none';if(lb)btn.textContent=lb}},150);
 addEventListener('keydown',e=>{if(e.code!='KeyF'||e.repeat||s.view!='shop'||$('cz').className=='on'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName))return;
  if(Shop.nearCab||Shop.nearBtn||(s.hurt&&Shop.nearPharm))return;const z=nearZone();if(z){e.preventDefault();open(z)}});
 daily();
