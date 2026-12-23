@@ -332,7 +332,7 @@ function solidMap(){const {C,X0,Z0,W:w,H:h,raw}=PN,u0=X0-U0,v0=VZ-Z0;
  POSTS.forEach(([u,v,r])=>{const [x,z]=W(u,v),n=Math.ceil(r/C)+1;for(let b=-n;b<=n;b++)for(let a=-n;a<=n;a++)if(Math.hypot(a,b)*C<=r+C*.4){const k=at(x+a*C,z+b*C);if(k>=0)raw[k]=1}});
  /* past the fence, row by row */const E=[...fenceL,fenceL[0]];for(let j=0;j<h;j++){const v=v0-(j+.5)*C,X=[];for(let i=0;i<E.length-1;i++){const [a,b]=E[i],[c,d]=E[i+1];if((b>v)!==(d>v))X.push(a+(c-a)*(v-b)/(d-b))}X.sort((a,b)=>a-b);for(let i=0;i<w;i++){const u=u0+(i+.5)*C;let c=0;for(const x of X)if(x<u)c++;const k=j*w+i;if(!(c&1)){if(!(Math.abs(u-7.35)<1.6&&v<1&&v>-1.4))raw[k]=1;continue}
    if(F[k]<.1&&u>43.5&&v>10&&v<56&&(u>54.5||v>45)&&inWater(u,v,.02))raw[k]=1;if(i&&j&&(F[k-1]-F[k]>.5||F[k-w]-F[k]>.5))raw[k]=1;if(i&&F[k]-F[k-1]>.5)raw[k-1]=1;if(j&&F[k]-F[k-w]>.5)raw[k-w]=1}}
- F=null;PN.grow();ready=true}
+ F=null;PN.grow()}
 const PN_LOW=.3,PN_TOP=1.5;
 const trip=(a,b)=>{const A=inPark(...a),B=inPark(...b),gi=[GX,-25.6],go=[GX,-21.5];return A&&B?PN.trip(a,[b]):A?[...PN.trip(a,[gi]),go,...Nav.trip(go,[b])]:B?[...Nav.trip(a,[go]),gi,...(g?PN.trip(gi,[b]):[b])]:Nav.trip(a,[b])};
 
@@ -350,7 +350,7 @@ function visitors(dt,on){vis=(vis||[]).filter(o=>!o.p.gone);if(!on){if(vis.lengt
 let jobs=null;
 /* all: finish now; otherwise one slice per frame, so the street never stutters while the park is prepared */
 function build(all=true){if(!jobs){g=new T.Group();g.visible=false;creekL=curve(CREEK,false,.45);S.add(g);jobs=[shape,lawn,ground,shells,play0,()=>{furnish();lamps();fence()},plants,()=>{water();backs();signs()},...[0,1,2,3,4,5].map(levels),solidMap,merge]}
- while(jobs.length){jobs.shift()();if(!all)return}}
+ while(jobs.length){jobs.shift()();ready=!jobs.length;if(!all)return}}   /* usable only when every slice is done */
 function lawn(){const n=TU.length,m=TV.length,P=[],C=[],U=[],I=[];TV.forEach((v,j)=>TU.forEach((u,i)=>{const [x,z]=W(u,v),h=TH[j*n+i];let k=.93+.07*Math.sin(u*.42+Math.sin(v*.3)*1.4)*Math.cos(v*.37)+.03*Math.sin(u*1.9+v*1.3);k+=.05*Math.sin(h*4.2)*sm(.5,1.4,h)+.10*sm(1,7,h);P.push(x,h-(h?0:.0),z);C.push(k*(1+.05*sm(1,7,h)),k,k*(.96-.10*sm(1,7,h)));U.push(u*.648,v*.648);if(i&&j){const cu=(TU[i-1]+u)/2,cv_=(TV[j-1]+v)/2;if(cv_<-.4&&(cu>-.5&&cu<70.5||cu<-.5&&cv_<-1.5))return;const q=j*n+i;I.push(q-n-1,q-n,q,q-n-1,q,q-1)}}));
  const t=label(256,256,(x,w,h)=>{x.fillStyle='#86c257';x.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const v=rnd();x.strokeStyle=v<.45?'rgba(92,150,58,.55)':v<.85?'rgba(158,214,104,.5)':'rgba(206,236,140,.45)';x.lineWidth=1.1;const X=rnd()*w,Y=rnd()*h;x.beginPath();x.moveTo(X,Y);x.lineTo(X+rr(-2,2),Y-rr(3,7));x.stroke()}});t.wrapS=t.wrapT=T.RepeatWrapping;lawnM=green({map:t,vertexColors:true,roughness:1,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0});
  const q=new T.BufferGeometry();[['position',P,3],['color',C,3],['uv',U,2]].forEach(([k,a,s_])=>q.setAttribute(k,new T.Float32BufferAttribute(a,s_)));q.setIndex(I);q.computeVertexNormals();const e=new T.Mesh(q,lawnM);e.receiveShadow=true;e.userData.live=1;g.add(e)}
