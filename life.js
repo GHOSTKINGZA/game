@@ -88,7 +88,7 @@ function shopTick(dt){if((tShop-=dt)<=0){const hr=(typeof s!='undefined'?s.clock
 /* ---------- ป้ายไฟหน้าร้านข้างทาง (กะพริบ) ---------- */
 const SIGN={'ก๋วยเตี๋ยว':['🍜 OPEN','#ffb03b'],'ร้านกาแฟ':['☕ COFFEE','#ff7ad9'],'ร้านยา':['✚ 24H','#3dff8b'],'คลินิก':['✚ OPEN','#4fd9ff'],'ร้านทอง':['★ GOLD','#ffd84a'],'มินิมาร์ท':['24/7','#4fd9ff'],'ร้านเบเกอรี่':['🥐 FRESH','#ffb03b'],'ซ่อมมือถือ':['📱 FIX','#9d7bff'],'ร้านหนังสือ':['📖 OPEN','#ff7ad9'],'ร้านถ่ายเอกสาร':['🖨 COPY','#4fd9ff']};
 const rc=new THREE.Raycaster();
-const signs=ZN.map((z,i)=>{const [t,c]=SIGN[z.type]||['OPEN','#ff4f6d'],cv=document.createElement('canvas');cv.width=256;cv.height=96;const x=cv.getContext('2d');
+const signs=ZN.filter(z=>z.type!='ร้านตู้เกม').map((z,i)=>{const [t,c]=SIGN[z.type]||['OPEN','#ff4f6d'],cv=document.createElement('canvas');cv.width=256;cv.height=96;const x=cv.getContext('2d');
  x.fillStyle='#0b0f1acc';x.beginPath();x.roundRect?x.roundRect(4,4,248,88,18):x.rect(4,4,248,88);x.fill();x.strokeStyle=c;x.lineWidth=5;x.shadowColor=c;x.shadowBlur=16;x.stroke();
  x.font='bold 44px "Sign Mitr",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(t,128,50);
  const sg=z.face<0?1:-1,m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.34),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),transparent:true,depthWrite:false}));
