@@ -200,4 +200,4 @@ function idleTick(dt){if(walk.on||s.view!='bench'){if(idleT)idleT.f.g.visible=fa
  if(idleT&&!idleT.f.hero&&typeof Hero!='undefined'&&Hero.ready){sc.remove(idleT.f.g);idleT=null}
  if(!idleT){const f=(typeof Hero!='undefined'&&Hero.ready&&Hero.make())||Shop.figure({female:false,skin:0xe0ac84,shirt:0xb3121f,pants:0x222222,hair:0x14100e,acc:1,acc2:1,h:1,noModel:1});f.g.scale.multiplyScalar(W_SC);f.g.position.set(-11.2,F,-2.2);f.g.rotation.y=Math.PI/2-.25;sc.add(f.g);idleT={f,t:0,speed:1,seed:1,v:1.2}}
  idleT.f.g.visible=true;idleT.t+=dt;Shop.anim(idleT,dt,false,{wave:idleT.t%14>11.5})}
-return{_w:walk,nav:WN,can:wCan,frame,mascots,drink,petCat,walkStart,walkStop,get walking(){return walk.on}}})();
+return{get drink15(){return drinkT},_w:walk,nav:WN,can:wCan,frame,mascots,drink,petCat,walkStart,walkStop,get walking(){return walk.on}}})();

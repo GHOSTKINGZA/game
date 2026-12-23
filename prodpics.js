@@ -5,6 +5,7 @@ const S=128,cache={};
 const KIND=[ // first match wins: [regex on the English name, kind, main colour, accent]
  [/americano/i,'iced','#3b2416','#e9dccb'],[/latte/i,'hot','#c79a6b','#fff8ef'],[/thai iced tea/i,'iced','#e8792b','#fff1e0'],
  [/espresso machine/i,'espresso','#c0c4cc','#2b2f36'],[/chocolate cake|party cake/i,'cake','#5a3220','#ff6b8a'],
+ [/fried chicken|bucket/i,'drum','#d98a34','#f7efe0'],[/biryani/i,'rice','#f0c25a','#c9782a'],[/iced tea/i,'water','#e08a3c','#0f766e'],
  [/tom yum/i,'bowl','#e2542b','#f7c948'],[/clear noodle/i,'bowl','#f2e3c4','#7cc36a'],[/meatball/i,'bowl','#d9b38c','#8a5a3a'],[/big special/i,'bowl','#e2542b','#8a5a3a'],
  [/chicken rice/i,'rice','#f6f2e8','#e9c07a'],[/croissant/i,'croissant','#d9913a','#f2c27a'],[/donut/i,'donut','#e6b07a','#4a2a1a'],[/garlic bread/i,'bread','#d9a35a','#6cae4a'],
  [/cookie/i,'jar','#d9a35a','#6b3e1f'],[/thermal paste/i,'tube','#c9ced6','#2b6cb0'],[/energy drink/i,'can','#d92b3a','#f7c948'],[/water/i,'water','#8fd3ff','#2b6cb0'],
@@ -83,6 +84,7 @@ function draw(c,kind,A,B,label){
  case 'pad':c.beginPath();c.moveTo(24,48);c.bezierCurveTo(24,30,104,30,104,48);c.bezierCurveTo(112,84,100,104,86,90);c.lineTo(42,90);c.bezierCurveTo(28,104,16,84,24,48);c.fillStyle=A;c.fill();c.lineWidth=3;c.strokeStyle='rgba(30,25,45,.85)';c.stroke();
   R(36,48,8,22,2,'#9aa1ad',0);R(29,55,22,8,2,'#9aa1ad',0);[[84,50,B],[94,60,'#4ac08a'],[74,60,'#2b6cb0'],[84,70,'#f7c948']].forEach(([x,y,col])=>E(x,y,5,5,col,0));break;
  case 'jersey':P([[38,18],[54,14],[74,14],[90,18],[110,38],[96,50],[90,46],[90,110],[38,110],[38,46],[32,50],[18,38]],A);T('01',64,70,30,B);break;
+ case 'drum':c.save();c.translate(64,64);c.rotate(.6);R(-8,18,16,34,5,B);E(-7,54,9,9,B);E(8,54,9,9,B);E(0,-12,32,36,A);E(-10,-22,6,5,'#f0b466',0);E(12,-4,5,4,'#b5631c',0);E(-6,6,4,4,'#b5631c',0);c.restore();break;
  default:R(30,30,68,68,10,A);T(label.slice(0,1),64,64,40,B)}
 }
 return name=>{if(cache[name])return cache[name];const cv=document.createElement('canvas');cv.width=cv.height=S;const c=cv.getContext('2d'),k=KIND.find(r=>r[0].test(name))||[0,'box','#9aa1ad','#fff'];

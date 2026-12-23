@@ -1,0 +1,59 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "players": {
+      ".read": "root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['first','last'])",
+        "nick": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "device": { ".validate": "newData.isString() && newData.val().length <= 10" },
+        "lang": { ".validate": "newData.isString() && newData.val().length <= 2" },
+        "$num": { ".validate": "newData.isNumber()" }
+      }
+    },
+    "scores": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        "players": {
+          "$k": {
+            "nick": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "$num": { ".validate": "newData.isNumber()" }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    },
+    "survey": {
+      ".read": "root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "list": {
+          "$i": {
+            "c": { ".validate": "newData.isString() && newData.val().length <= 300" }
+          }
+        }
+      }
+    },
+    "data": {
+      "users": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid",
+          "game": { "save": { ".validate": "newData.isString() && newData.val().length <= 200000" } }
+        }
+      }
+    },
+    "parts": {
+      ".read": "auth != null",
+      ".write": "root.child('admins').child(auth.uid).val() === true"
+    },
+    "admins": {
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    }
+  }
+}

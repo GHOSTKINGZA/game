@@ -135,7 +135,7 @@ const rect={f:[0,0,CW,FH],s:[0,FH,96,160],t:[96,FH,96,160]};
 const sub=(r,x,y,w,h)=>{const [X,Y,Wd,Hd]=rect[r];return[X+x*Wd,Y+y*Hd,w*Wd,h*Hd]};
 /* move a geometry's 0..1 uv into one area of the atlas (from vertex a to b) */
 const uvTo=(g,cell,[x,y,w,h],a=0,b)=>{const u=g.attributes.uv,p=1.2;for(let i=a;i<(b==null?u.count:b);i++)u.setXY(i,(cell*CW+x+p+u.getX(i)*(w-2*p))/(CW*N),1-(y+p+(1-u.getY(i))*(h-2*p))/AH);return g};
-const box=(w,h,d,cell,F=rect.f,S=rect.s,T=rect.t,...seg)=>{const g=new THREE.BoxGeometry(w,h,d,...seg),n=g.groups.map(q=>{const ix=g.index.array.slice(q.start,q.start+q.count);return[Math.min(...ix),Math.max(...ix)+1]});[S,S,T,T,F,F].forEach((r,i)=>uvTo(g,cell,r,...n[i]));return g};
+const box=(w,h,d,cell,F=rect.f,S=rect.s,T=rect.t,...seg)=>{const g=new THREE.HardBox(w,h,d,...seg),n=g.groups.map(q=>{const ix=g.index.array.slice(q.start,q.start+q.count);return[Math.min(...ix),Math.max(...ix)+1]});[S,S,T,T,F,F].forEach((r,i)=>uvTo(g,cell,r,...n[i]));return g};
 const drum=(r1,r0,h,y,cell,r)=>[-1,1].map(s=>uvTo(new THREE.CylinderGeometry(r1,r0,h,6,1,true,s*Math.PI/2,Math.PI),cell,r).translate(0,y,0));   /* two halves, so the label is whole on both sides */
 const lid=(r,y,cell,a)=>uvTo(new THREE.CircleGeometry(r,12),cell,a).rotateX(-Math.PI/2).translate(0,y,0);
 const join=L=>{const o={position:[],normal:[],uv:[]};L.forEach(g=>{const q=g.index?g.toNonIndexed():g;for(const n in o)o[n].push(...q.attributes[n].array)});const g=new THREE.BufferGeometry();for(const n in o)g.setAttribute(n,new THREE.Float32BufferAttribute(o[n],n=='uv'?2:3));return g};

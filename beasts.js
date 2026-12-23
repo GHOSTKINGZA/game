@@ -8,9 +8,9 @@ const furTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128
 /* soft fill light plus a lit rim, so the round shapes read even in shade and at night */
 const lit=(m,fill,rim)=>{m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  totalEmissiveRadiance+=diffuseColor.rgb*(${fill.toFixed(2)}+${rim.toFixed(2)}*pow(1.-abs(dot(normalize(vViewPosition),normal)),3.));`)};m.customProgramCacheKey=()=>'beast'+fill+rim;return m};
-const FUR=lit(new T3.MeshStandardMaterial({color:0xcfcfcf,skinning:true,vertexColors:true,map:furTex,roughness:.88}),.12,.4),
- WING=lit(new T3.MeshStandardMaterial({color:0xcfcfcf,skinning:true,vertexColors:true,map:furTex,roughness:.7,side:T3.DoubleSide}),.14,.2),
- EYE=lit(new T3.MeshStandardMaterial({skinning:true,vertexColors:true,roughness:.12}),.18,.1);
+const FUR=lit(new T3.MeshStandardMaterial({color:0xcfcfcf,defines:{STANDARD:'',NOSNOW:''},skinning:true,vertexColors:true,map:furTex,roughness:.88}),.12,.4),
+ WING=lit(new T3.MeshStandardMaterial({color:0xcfcfcf,defines:{STANDARD:'',NOSNOW:''},skinning:true,vertexColors:true,map:furTex,roughness:.7,side:T3.DoubleSide}),.14,.2),
+ EYE=lit(new T3.MeshStandardMaterial({defines:{STANDARD:'',NOSNOW:''},skinning:true,vertexColors:true,roughness:.12}),.18,.1);
 const F=(c,...a)=>typeof c=='function'?c(...a):c;
 /* swept tube. P = [[y,z,half-width,half-height,x?],…]; both ends are rounded off */
 function tube(P,col,seg=12,sub=3){const Q=[],n=P.length,at=(i,k)=>{const p=P[Math.max(0,Math.min(n-1,i))];return p[k]||0};
@@ -101,7 +101,7 @@ function cat(base,light=0xfff4e2,o={tabby:85}){const g=new T3.Group(),c=coat(bas
 /* sitting upright on a bin or a motorbike seat. eyes glow at night, so they have their own material */
 function sitCat(base,light=0xfff4e2,o={tabby:85}){const g=new T3.Group(),c=coat(base,light,o),C=(x,y,z,ny,nz)=>c.at(x,z,y,nz<0?1:.2,st(.35,.8,nz)*st(.035,.015,Math.abs(x))*st(.05,.12,y));
  mesh(g,[tube([[.045,-.045,.072,.075],[.09,-.03,.074,.078],[.15,-.002,.057,.062],[.205,.022,.043,.047],[.25,.036,.036,.038]],C,13,3),both(s=>[blob(s*.058,.05,-.01,.032,.052,.066,C),blob(s*.066,.014,.05,.019,.014,.034,c.l),tube([[.15,.05,.021,.024,s*.028],[.08,.07,.0165,.018,s*.028],[.02,.072,.0165,.017,s*.026]],(x,y,z)=>mix(c.b,c.l,st(.06,.03,y)),9,2),blob(s*.026,.013,.085,.019,.013,.024,c.l)])],0,0,0,FUR,true);
- const head=grp(g,0,.285,.055);mesh(head,catHead(c),0,0,0,FUR,true).userData.r=.04;const e=catEyes(head,lit(new T3.MeshStandardMaterial({skinning:true,vertexColors:true,roughness:.15,emissive:IRIS,emissiveIntensity:.2}),.1,.1));
+ const head=grp(g,0,.285,.055);mesh(head,catHead(c),0,0,0,FUR,true).userData.r=.04;const e=catEyes(head,lit(new T3.MeshStandardMaterial({defines:{STANDARD:'',NOSNOW:''},skinning:true,vertexColors:true,roughness:.15,emissive:IRIS,emissiveIntensity:.2}),.1,.1));
  const tail=grp(g,0,.03,-.09),tm=mesh(tail,[tube([[0,.02,.016,.016,0],[-.006,-.06,.016,.016,.01],[-.008,-.14,.0155,.0155,.045],[-.008,-.18,.015,.015,.1],[.004,-.17,.011,.011,.15]],(x,y,z)=>o.tabby?mix(c.b,c.d,st(.1,.5,Math.sin(z*110+x*40))*.8):c.b,9,3)]);chain(tail,tm,[[-.006,-.06,.01],[-.008,-.14,.045],[-.008,-.18,.1]]);const em=e.material;rig(g,0,.05);return{g,head,tail,eyes:[{material:em}]}}
 /* curled up asleep, about .3 long */
 function loafCat(base,light=0xffffff,o={tabby:60}){const g=new T3.Group(),c=coat(base,light,o),C=(x,y,z,ny)=>c.at(x,y,z,ny,0);

@@ -11,7 +11,7 @@ function loadNew(){if(typeof THREE.GLTFLoader=='undefined')return load();
   const c=(a,n)=>{const k=a.animations[0].clone();k.name=n;return k};
   clips=[c(r,'idle'),c(w,'walk'),c(u,'run'),c(j,'jump')];
   tpl.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
-   const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m.map){m.emissive=new THREE.Color(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=0;mats.push(m)}})}});   /* self-light so the player isn't a black silhouette at night (shop.js light() drives emissiveIntensity) */
+   const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m.isMeshStandardMaterial)m.defines=Object.assign({STANDARD:''},m.defines,{NOSNOW:''});if(m.map){m.emissive=new THREE.Color(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=0;mats.push(m)}})}});   /* self-light so the player isn't a black silhouette at night (shop.js light() drives emissiveIntensity) */
   fixHair(tpl);
   ready=true;waiters.splice(0).forEach(f=>{try{f()}catch(e){console.warn(e)}})}).catch(e=>{console.warn('hero new model failed, using old',e);load()})}
 function load(){if(typeof THREE.GLTFLoader=='undefined'||!window.HERO_GLB){console.warn('hero: loader/model missing');return}

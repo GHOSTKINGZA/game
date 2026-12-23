@@ -44,9 +44,9 @@ function skin(){const p=spec(),c=K.get(p.cpu),m=K.get(p.mb),r=K.get(p.ram),g=p.g
   const lab=(t,a,b,s=13)=>txt(x,t,a,b,`bold ${s}px system-ui`,'rgba(255,255,255,.75)');
   lab('DIMM_A1  A2  B1  B2',330,30);lab('M2_1  PCIe 4.0',60,372);lab('PCIE_X16',20,446);lab('CPU_FAN',8,140);lab('ATX_PWR',w-80,330);
   [[170,40],[260,40],[170,230],[260,230],[140,90],[290,90]].forEach(([a,b])=>{for(let k=0;k<4;k++){x.fillStyle=k%2?'#8a8f99':'#2b2e35';x.beginPath();x.arc(a+k*11,b,4.5,0,7);x.fill()}});
-  txt(x,m.br.toUpperCase(),20,590,`900 40px ${FT}`,ac);txt(x,nm(m),20,560,'bold 18px system-ui','rgba(255,255,255,.8)')});
+  txt(x,m.br.toUpperCase(),84,592,`900 40px ${FT}`,ac);mobS.visible=false;txt(x,nm(m),236,598,'bold 18px system-ui','rgba(255,255,255,.8)')});
  pcbM.material.map=pcbTex;pcbM.material.color.set(0xffffff);pcbM.material.needsUpdate=true;
- paint(chipD,(x,w,h)=>{const gr=x.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#5b616c');gr.addColorStop(1,'#1d2026');x.fillStyle=gr;x.fillRect(0,0,w,h);x.strokeStyle=ac;x.lineWidth=5;x.beginPath();x.moveTo(0,h*.75);x.lineTo(w*.4,h*.75);x.lineTo(w*.55,h*.25);x.lineTo(w,h*.25);x.stroke();txt(x,m.br.toUpperCase(),w/2,h*.5,`900 30px ${FT}`,'#fff','center',w-10)});
+ paint(chipD,(x,w,h)=>{const gr=x.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#5b616c');gr.addColorStop(1,'#1d2026');x.fillStyle=gr;x.fillRect(0,0,w,h);x.strokeStyle=ac;x.lineWidth=5;x.beginPath();x.moveTo(0,h*.75);x.lineTo(w*.4,h*.75);x.lineTo(w*.55,h*.25);x.lineTo(w,h*.25);x.stroke()});
  paint(vrmD,(x,w,h)=>{x.fillStyle='#2a2e36';x.fillRect(0,0,w,h);for(let i=0;i<12;i++){x.fillStyle=i%2?'#454b56':'#1e2128';x.fillRect(0,i*20,w,12)}x.fillStyle=ac;x.fillRect(w-14,0,6,h)});
  /* ซีพียู */
  paint(cpuD,(x,w,h)=>{const gr=x.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#e9edf3');gr.addColorStop(.5,'#a9b0bb');gr.addColorStop(1,'#d7dce4');x.fillStyle=gr;x.fillRect(0,0,w,h);
@@ -183,6 +183,6 @@ function frame(dt,T){
   if(k){const x=K.get(spec()[PARTKEY[k]]);if(x)name=`${P[k].e} ${x.name}${k.startsWith('ram')?' · DDR'+x.type[1]:''}${k.startsWith('ram')||k=='gpu'||k=='cpu'?'':''}`}}
  if(name){if(tip.textContent!=name)tip.textContent=name;tip.style.display='block';tip.style.left=mx+14+'px';tip.style.top=my+14+'px'}else tip.style.display='none'}
 function hide(){$('timer').style.display='none';$('tip').style.display='none';airP.visible=false}
-return{skin,frame,hide,buttons,toggle,photo,coffee,duck,burst,confetti,st}})();
+return{get boost(){return boost},skin,frame,hide,buttons,toggle,photo,coffee,duck,burst,confetti,st}})();
 /* ทาลายชิ้นส่วนใหม่ทุกครั้งที่สเปคเปลี่ยน */
 {const base=applyOrder;applyOrder=function(){base();Bench.skin()}}

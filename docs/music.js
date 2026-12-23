@@ -14,7 +14,7 @@ const title=i=>i<SONGS.length?L(SONGS[i].n):files[i-SONGS.length].name;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function graph(){const ac=audio();if(!ac)return null;if(!bus){bus=ac.createGain();an=ac.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.7;data=new Uint8Array(an.frequencyBinCount);bus.connect(an);an.connect(ac.destination);
  noiseBuf=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}volume();return ac}
-function volume(){if(bus)bus.gain.value=s.mute?0:st.vol*Settings.st.master}
+let duck=1;function volume(){if(bus)bus.gain.value=s.mute?0:st.vol*Settings.st.master*duck}
 /* ---------- เพลงสังเคราะห์ ---------- */
 const hz=m=>440*Math.pow(2,(m-69)/12);
 function note(f,t,d,type,v,att=.01,cut=0){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+d);let n=o;if(cut){const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=cut;o.connect(fl);n=fl}n.connect(g);g.connect(gen);o.start(t);o.stop(t+d+.05)}
@@ -58,4 +58,4 @@ function html(){const row=i=>`<div class="song ${st.i==i?'on':''}"><button oncli
  <small>${L(['เพลงในตัว','Built-in'])}</small>${SONGS.map((_,i)=>row(i)).join('')}<small>${L(['เพลงของฉัน','My songs'])}</small>${files.length?files.map((_,k)=>row(SONGS.length+k)).join(''):`<div class="w mu">${L(['ยังไม่มี','None yet'])}</div>`}`}
 /* เบราว์เซอร์ให้เสียงเริ่มได้หลังผู้เล่นแตะหน้าจอครั้งแรก */
 let armed=false;addEventListener('pointerdown',e=>{if(armed)return;armed=true;setTimeout(()=>{if(st.on&&!playing)play()},60)},true);
-return{st,play,pause,toggle,skip,select,setVol,volume,addFiles,remove,load,level,html,shuffle(){st.shuffle=!st.shuffle;onchange()},set onchange(f){onchange=f},get playing(){return playing},get current(){return title(Math.min(st.i,total()-1))}}})();
+return{get duck(){return duck},set duck(v){if(Math.abs(v-duck)>.01){duck=v;volume()}},st,play,pause,toggle,skip,select,setVol,volume,addFiles,remove,load,level,html,shuffle(){st.shuffle=!st.shuffle;onchange()},set onchange(f){onchange=f},get playing(){return playing},get current(){return title(Math.min(st.i,total()-1))}}})();

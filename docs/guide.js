@@ -143,4 +143,4 @@ function shake(){if(!easy)return;shk=.45;stepEl.classList.add('shk');$('tray').c
 const touch=()=>{lastAct=s.t||0;quacked=false};
 ['pointerdown','keydown','wheel'].forEach(ev=>addEventListener(ev,touch,{passive:true}));
 const nextKey=()=>{if(!easy||!s.job)return null;const r=frame.r||info();return r&&r.key};
-return{autoBuild,chips,setCat(i){cat=i;tone(620,.04,'triangle');ui()},end,nextKey,sort,hdr,lock,frame,buttons,mode,focus,screwAll,undo,log,shake,get easy(){return easy}}})();
+return{info,get step(){const r=info();return r&&r.i>=0?groups()[r.i][0]:null},pname,autoBuild,chips,setCat(i){cat=i;tone(620,.04,'triangle');ui()},end,nextKey,sort,hdr,lock,frame,buttons,mode,focus,screwAll,undo,log,shake,get easy(){return easy}}})();

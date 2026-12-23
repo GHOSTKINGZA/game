@@ -8,7 +8,7 @@ const SAY={drunk:{idle:['🍺 เอิ๊ก…','🍺 *hic*…'],warn:[['เ�
  homeless:{idle:['💤 …','💤 …'],warn:[['ยะ…อย่าเข้ามานะ! ฉันกลัว','S-stay back! You\'re scaring me'],['อย่าทำอะไรฉันเลย ถอยไป!','Please don\'t hurt me, go away!']],hit:['😨 คนไร้บ้านตกใจกลัวเลยสู้กลับ','😨 The frightened man fought back']}};
 const isNight=()=>{const h=s.clock%24;return h>=19||h<5.5};
 let on=false,slots=[];   /* one entry per occupied alley tonight */
-function roll(){slots=AL.map(a=>({a,kind:Math.random()<.5?(Math.random()<.5?'drunk':'homeless'):null})).filter(x=>x.kind)}
+function roll(){slots=AL.map(a=>({a,kind:Math.random()<.5?(Math.random()<.5?'drunk':'homeless'):null})).filter((x,i)=>i&&x.kind)}   /* never in Soi 1: the MFC stall is there */
 function make(o){const a=o.a,L_=Math.abs(a.zB-a.zA),x=a.x0+(a.x1-a.x0)*.42,z=a.zA+a.dir*L_*.58,k=Object.assign(Shop.randomLook(false),{apron:0,tie:0,cane:0,shades:0,crown:0,camo:0,ears:0,bow:0,num:0,skirt:false,tails:false,band:0,stache:0,hs:0,noPack:1},o.kind=='drunk'?{shirt:0xd8d2c4,style:6,pants:0x2f3542,coat:null,hat:null,beard:1,hair:0x2a1d16,acc:.6,acc2:.3,animal:null,wings:null,horns:0,halo:0,h:1}:{shirt:0x6b5d4a,style:3,long:true,coat:0x4a4034,jacket:1,pants:0x3a3a34,hat:'flat',hatC:0x4b4a3f,beard:1,hair:0x8a857c,acc:.6,acc2:.3,animal:null,wings:null,horns:0,halo:0,h:.97});
  const p=Shop.spawn('soi',x,z,k);p.face=a.dir>0?Math.PI:0;p.speed=o.kind=='drunk'?1.9:2.5;o.p=p;o.home=[x,z];o.st='idle';o.t=0;o.cd=0;
  const g=o.props=new THREE.Group();g.position.set(x,0,z+a.dir*.5);const m=c=>new THREE.MeshStandardMaterial({color:c,roughness:.9}),B=(w,h,d,c,px,py,pz,r=0)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m(c));q.position.set(px,py,pz);q.rotation.y=r;g.add(q)};
