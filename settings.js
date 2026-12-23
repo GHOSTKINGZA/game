@@ -53,7 +53,7 @@ function html(tab){
   <label class="vol">🖱️ ${L(['ความไวเมาส์ตอนเดินเอง','Mouse speed while walking'])} <b id="v_sens">${Math.round((st.sens||1)*100)}%</b><input type="range" min=".2" max="3" step=".1" value="${st.sens||1}" oninput="Settings.vol('sens',this.value)"></label>
   ${chk('look','🖱️ '+L(['หันตามเมาส์ทันที ไม่ต้องกดค้าง','Look by moving the mouse, no button held']))}
   ${chk('fps','📈 '+L(['แสดง FPS และความละเอียดที่วาดจริง','Show FPS and render resolution']))}
-  <div class="keys"><b>${L(['ปุ่มลัด','Shortcuts'])}</b><span><kbd>Esc</kbd> ${L(['เปิด/ปิดเมนู','menu'])}</span><span><kbd>-</kbd> <kbd>+</kbd> ${L(['ปรับเสียง','volume'])}</span><span><kbd>P</kbd> ${L(['ถ่ายรูปเครื่อง','photo'])}</span><span><kbd>←</kbd><kbd>→</kbd> ${L(['ในเกมบนจอ PC','in the PC game'])}</span></div>`;
+  <div class="keys"><b>${L(['ปุ่มลัด','Shortcuts'])}</b><span><kbd>Esc</kbd> ${L(['เปิด/ปิดเมนู','menu'])}</span><span><kbd>Alt</kbd> ${L(['ตอนเดินเอง: เอาเมาส์ไปกดปุ่ม','while walking: free the mouse'])}</span><span><kbd>[</kbd> <kbd>]</kbd> ${L(['ความไวเมาส์','mouse speed'])}</span><span><kbd>-</kbd> <kbd>+</kbd> ${L(['ปรับเสียง','volume'])}</span><span><kbd>P</kbd> ${L(['ถ่ายรูปเครื่อง','photo'])}</span><span><kbd>←</kbd><kbd>→</kbd> ${L(['ในเกมบนจอ PC','in the PC game'])}</span></div>`;
  const q=(k,n,d)=>`<button class="qbtn ${st.q==k?'on':''}" onclick="Settings.preset('${k}')"><b>${n}</b><small>${d}</small></button>`;
  const w=Math.round(cv.clientWidth*pr()),h=Math.round(cv.clientHeight*pr());
  return `<div class="qrow">${q('low',L(['ต่ำ','Low']),L(['เครื่องช้า/มือถือ','slow PC / phone']))}${q('medium',L(['ปานกลาง','Medium']),L(['สมดุล','balanced']))}${q('high',L(['สูง','High']),L(['สวยสุด','best looking']))}</div>
