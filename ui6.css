@@ -142,3 +142,5 @@ html body .altk{display:inline-flex;align-items:center;gap:6px;font:600 13px var
 /* tablets and small windows: bars wrap to a second line instead of cutting off "Power on", "More" or the menu button */
 @media(min-width:900px) and (max-width:1180px){html .vb #tray .tabs{flex-wrap:wrap;row-gap:6px;overflow:visible}html #tray .tabs .tools small{display:none}html body.vb #tray .tabs .ext{margin-left:auto}html .vs #cams{flex-wrap:wrap}}
 @media(min-width:900px) and (max-width:1000px){html #hd{flex-wrap:wrap}}
+/* small phones: the compass leaves room for the meters and the food button on its left; the online tabs fit without sliding */
+@media(max-width:560px){html body #way .w1{max-width:calc(100vw - 218px)}html #menu .tabs3{flex-wrap:wrap;overflow:visible}}
