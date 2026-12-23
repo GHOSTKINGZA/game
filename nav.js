@@ -19,7 +19,9 @@ function build(scene,skip,gaps){raw.fill(0);scene.updateMatrixWorld(true);const 
      const lo=Math.min(P[0][1],P[1][1],P[2][1]),hi=Math.max(P[0][1],P[1][1],P[2][1]);if(hi<LOW||lo>TOP)continue;if(lo<LOW)P=clip(P,LOW,1);if(hi>TOP)P=clip(P,TOP,-1);if(P.length>1)poly(P)}}}
   o.children.forEach(walk)})(scene);
  gaps.forEach(d=>{for(let j=iz(d.z-d.hz);j<=iz(d.z+d.hz);j++)for(let i=ix(d.x-d.hx);i<=ix(d.x+d.hx);i++)if(i>=0&&j>=0&&i<W&&j<H)raw[j*W+i]=0});
- fat.set(raw);for(let j=R;j<H-R;j++)for(let i=R;i<W-R;i++)if(raw[j*W+i])for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++)if(a*a+b*b<=R*R)fat[(j+b)*W+i+a]=1;
+ grow()}
+/* raw → fat; the park fills raw itself, because its ground is not level */
+function grow(){fat.set(raw);for(let j=R;j<H-R;j++)for(let i=R;i<W-R;i++)if(raw[j*W+i])for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++)if(a*a+b*b<=R*R)fat[(j+b)*W+i+a]=1;
  ready=true}
 const at=(x,z)=>{const i=ix(x),j=iz(z);return i<0||j<0||i>=W||j>=H?-1:j*W+i};
 const solid=(x,z)=>{if(!ready)return false;const k=at(x,z);return k>=0&&fat[k]===1};
@@ -43,5 +45,5 @@ function route(a,b){if(!ready)return[b.slice()];const s=free(a[0],a[1]),e=free(b
  return out}
 /* whole trip through several waypoints */
 function trip(a,pts){const out=[];for(const p of pts){const r=route(a,p);if(!r){continue}out.push(...r);a=out.length?out[out.length-1]:a}return out.length?out:pts.map(p=>p.slice())}
-return{build,solid,route,trip,free,clear,raw,fat,C,X0,Z0,W,H,get ready(){return ready}}};
+return{build,grow,solid,route,trip,free,clear,raw,fat,C,X0,Z0,W,H,get ready(){return ready}}};
 const Nav=makeNav({C:.1,X0:-50,Z0:-24.6,W:1000,H:300,LOW:.27,TOP:1.5,R:3});
