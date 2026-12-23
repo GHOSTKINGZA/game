@@ -28,7 +28,7 @@ const uT={value:0},uN={value:0},uH={value:600};
 const bulbs=[],wires=[],LC=['#ff4d4d','#ffd24d','#4dff88','#4db8ff','#ff7ad9'];
 const lamp=(x,y,z,c)=>bulbs.push([x,y,z,c]);
 const string=(a,b,sag,n,warm)=>{let o=null;for(let i=0;i<=n;i++){const t=i/n,p=a.clone().lerp(b,t);p.y-=Math.sin(t*Math.PI)*sag;if(o)wires.push(o.x,o.y,o.z,p.x,p.y,p.z);if(i&&i<n)lamp(p.x,p.y-.05,p.z,warm?'#ffd9a0':LC[i%5]);o=p}};
-[-34,-24.2,-12.1,-2.6,9,18.2,30].forEach((x,i)=>string(V(x,5.5,-5.1),V(x+rr(-1.6,1.6),5.5,-17.9),1.15,26,i%2));
+[-34,-24.2,-12.1,-2.6,9,18.2,30].forEach((x,i)=>string(V(x,5.5,-5.1),V(Math.round(x/6)*6,5.5,-17.78),1.15,26,i%2));   /* tied to the pillar between two shops, not across a window */
 string(V(-6,4.12,-5.75),V(0,4.12,-5.75),.2,20,0);string(V(0,4.12,-5.75),V(6,4.12,-5.75),.2,20,0);
 
 /* ---------- the fir ---------- */

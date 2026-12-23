@@ -1,0 +1,62 @@
+/* props2.js — small street models with real shapes: leafy pot plants, wheelie bins, air-conditioner units, washing on a line.
+   Each is one coloured geometry (made once, shared), so a caller can merge it into a building or hang it on one mesh. Loads before shop.js. */
+const Props=(()=>{const T=THREE,PI=Math.PI,LOW=typeof Settings!='undefined'&&Settings.st.q=='low',col=new T.Color();
+let seed=77;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,rr=(a,b)=>a+rnd()*(b-a),pickA=a=>a[(rnd()*a.length)|0];
+const bag=()=>({P:[],N:[],C:[]}),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),V=(x,y,z)=>new T.Vector3(x,y,z);
+/* add a geometry; faces that look down are a little darker, so shapes read in the shade too */
+const put=(b,g,k,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>{const q=g.index?g.toNonIndexed():g.clone();M.compose(V(x,y,z),Q.setFromEuler(E.set(rx,ry,rz)),V(sx,sy,sz));q.applyMatrix4(M);const p=q.attributes.position.array,n=q.attributes.normal.array;col.set(k);for(let i=0;i<p.length;i+=3){const s=.80+.22*(n[i+1]*.5+.5);b.P.push(p[i],p[i+1],p[i+2]);b.N.push(n[i],n[i+1],n[i+2]);b.C.push(col.r*s,col.g*s,col.b*s)}return b};
+const geo=b=>{const g=new T.BufferGeometry();[['position',b.P],['normal',b.N],['color',b.C]].forEach(([n,a])=>g.setAttribute(n,new T.Float32BufferAttribute(a,3)));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(b.P.length/3*2),2));return g};
+const Bx=T.HardBox||T.BoxGeometry,Cy=(r0,r1,h,n)=>{const g=new T.LatheGeometry([new T.Vector2(0,h/2),new T.Vector2(r0,h/2),new T.Vector2(r1,-h/2),new T.Vector2(0,-h/2)],n);g.computeVertexNormals();return g};   /* exact, cheap versions of the rounded shapes look.js hands out */
+const lathe=(pts,n=20)=>new T.LatheGeometry(pts.map(([r,y])=>new T.Vector2(r,y)),n);
+const rbox=(w,h,d,r,q=2)=>{const s=new T.Shape(),x=w/2-r,y=h/2-r;s.moveTo(-x,-h/2);s.lineTo(x,-h/2);s.absarc(x,-y,r,-PI/2,0);s.lineTo(w/2,y);s.absarc(x,y,r,0,PI/2);s.lineTo(-x,h/2);s.absarc(-x,y,r,PI/2,PI);s.lineTo(-w/2,-y);s.absarc(-x,-y,r,PI,PI*1.5);const b=Math.min(r*.6,d*.2);return new T.ExtrudeGeometry(s,{depth:d-b*2,bevelEnabled:true,bevelThickness:b,bevelSize:b*.8,bevelSegments:q>1?2:1,curveSegments:q>1?(LOW?2:4):2}).translate(0,0,-(d-b*2)/2)};
+
+/* ---------- plants ---------- */
+/* one leaf: a rounded blade folded along its middle, growing from (x,y,z) towards d; seen from both sides */
+function leaf(b,x,y,z,d,len,wid,k,curl=.25,lod=0){   /* lod 0: eight triangles a side, 1: four, 2: two (seen from across the street) */
+ const D=d.clone().normalize(),S=V(0,1,0).cross(D);if(S.lengthSq()<1e-4)S.set(1,0,0);S.normalize();const U=D.clone().cross(S).normalize(),o=V(x,y,z),at=(t,w,h)=>o.clone().addScaledVector(D,len*t).addScaledVector(S,wid*w).addScaledVector(U,h*len+Math.abs(w)*wid*.3),m1=at(.34,0,.04),m2=at(.72,0,-curl*.35),tip=at(1,0,-curl),L1=at(.30,1,.03),R1=at(.30,-1,.03),L2=at(.72,.74,-curl*.35),R2=at(.72,-.74,-curl*.35);
+ const up=U.y<0?U.clone().negate():U,n=up.multiplyScalar(.75).add(D.clone().multiplyScalar(.45)).normalize();col.set(k);const F=lod==2?[[o,tip,L1],[o,R1,tip]]:lod==1?[[o,m1,L1],[L1,m1,tip],[o,R1,m1],[R1,tip,m1]]:[[o,m1,L1],[L1,m1,m2],[L1,m2,L2],[L2,m2,tip],[o,R1,m1],[R1,m2,m1],[R1,R2,m2],[R2,tip,m2]];F.forEach((t,i)=>{const s=i<F.length/2?1.06:.90;for(const q of [t,[t[0],t[2],t[1]]])q.forEach(p=>{b.P.push(p.x,p.y,p.z);b.N.push(n.x,n.y,n.z);const h=s*(p===o?.70:1);b.C.push(col.r*h,col.g*h,col.b*h)})})}
+const GR=['#4f9a3a','#5fae45','#3f8a35','#74bd52'],FL=['#ef5f8a','#ffd23f','#ffffff','#ff7a3d','#c77dff'];
+/* leafy round bush, radius 1 at (0,0,0) */
+function bush(b,x,y,z,r,o={}){const n=o.n||(LOW?30:54),K=o.K||GR,lod=o.lod||1;put(b,new T.IcosahedronGeometry(r*(lod==2?.80:.66),lod==2?0:1),K[2],x,y,z,0,0,0,1,.92,1);for(let i=0;i<n;i++){const v=1-2*(i+.5)/n*.86,q=Math.sqrt(1-v*v),t=i*2.4+rnd()*.4,d=V(Math.cos(t)*q,v,Math.sin(t)*q),p=d.clone().multiplyScalar(r*rr(.42,.60));d.x+=rr(-.5,.5);d.y+=rr(0,.7);d.z+=rr(-.5,.5);leaf(b,x+p.x,y+p.y*.92,z+p.z,d,r*rr(.44,.60),r*rr(.19,.27),pickA(K),.14,lod)}
+ for(let i=0;i<(o.bloom||0);i++){const t=rnd()*6.28,v=rr(.15,.95),q=Math.sqrt(1-v*v),R=r*1.05,X=x+Math.cos(t)*q*R,Y=y+v*R*.95,Z=z+Math.sin(t)*q*R,c=o.c||pickA(FL);for(let k=0;k<5;k++){const a=k*1.2566;leaf(b,X,Y,Z,V(Math.cos(t)*q*.5+Math.cos(a)*.8,v*.5+.25,Math.sin(t)*q*.5+Math.sin(a)*.8),r*.2,r*.08,c,.02,2)}if(lod<2)put(b,new T.IcosahedronGeometry(r*.05,0),'#ffc93c',X,Y+r*.03,Z)}}
+/* broad arching leaves from one crown, like a potted palm or bird-of-paradise */
+function broad(b,y,h){for(let i=0,n=LOW?8:13;i<n;i++){const a=i*2.4,lean=.25+.55*(i/n),x=Math.cos(a),z=Math.sin(a),L=h*rr(.55,.8),sx=x*lean*L*.62,sy=L*(1-lean*.35),sz=z*lean*L*.62;put(b,Cy(.008,.014,Math.hypot(sx,sy,sz),5),'#4a7f34',sx/2,y+sy/2,sz/2,Math.atan2(z*Math.hypot(sx,sz),sy),0,-Math.atan2(x*Math.hypot(sx,sz),sy));leaf(b,sx,y+sy,sz,V(x*(.6+lean),.75-lean*.9,z*(.6+lean)),h*rr(.42,.56),h*.10,pickA(GR),.32)}}
+const POT={clay:[['#bf6b43','#a85a36'],[[0,0],[.135,0],[.15,.02],[.185,.24],[.215,.245],[.22,.31],[.19,.31],[.18,.27],[0,.27]]],stone:[['#cfc9bd','#b8b1a3'],[[0,0],[.15,0],[.16,.03],[.19,.12],[.20,.26],[.225,.27],[.225,.31],[.195,.31],[.185,.275],[0,.275]]],dark:[['#4a5560','#39434d'],[[0,0],[.13,0],[.14,.015],[.20,.29],[.215,.30],[.215,.32],[.185,.32],[.18,.275],[0,.275]]]};
+function pot(b,kind,s=1,tint,lo){const [k,p]=POT[kind];if(lo){put(b,lathe([[.14,0],[.19,.25],[.215,.25],[.215,.31],[0,.285]],9),tint||k[0],0,0,0,0,0,0,s);return}put(b,lathe(p,LOW?12:18),tint||k[0],0,0,0,0,0,0,s);put(b,new T.TorusGeometry(.196,.008,4,LOW?12:18).rotateX(PI/2),tint?tint:k[1],0,.215*s,0,0,0,0,s);put(b,new T.CircleGeometry(.185,16).rotateX(-PI/2),'#4a3524',0,.278*s,0,0,0,0,s)}
+/* finished pot plants, cached by kind: three shapes of each */
+const cache={},mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.78});mat.defines={STANDARD:'',NOSNOW:''};
+const PLANT={bush:b=>bush(b,0,.50,0,.27),bloom:b=>bush(b,0,.49,0,.26,{bloom:LOW?4:8}),cone:b=>{bush(b,0,.46,0,.25);bush(b,0,.72,0,.19);bush(b,0,.92,0,.12)},broad:b=>broad(b,.27,.95)};
+function plantGeo(kind='bush',p='clay',v=0,tint){const k=[kind,p,v%3,tint].join();if(cache[k])return cache[k];const b=bag();seed=101+v*37+kind.length*13;pot(b,p,1,tint);PLANT[kind](b);const g=geo(b);g.userData.shared=1;return cache[k]=g}
+const mesh=(g,o={})=>{const m=new T.Mesh(g,mat);m.castShadow=m.receiveShadow=true;m.userData.pr=1;return Object.assign(m,o)};
+const join=(L_,ox=0,oz=0)=>{const b=bag();L_.forEach(([g,x,y,z,ry=0,s=1])=>{const p=g.attributes.position.array,n=g.attributes.normal.array,k=g.attributes.color.array,c=Math.cos(ry),q=Math.sin(ry);for(let i=0;i<p.length;i+=3){b.P.push((p[i]*c+p[i+2]*q)*s+x-ox,p[i+1]*s+y,(-p[i]*q+p[i+2]*c)*s+z-oz);b.N.push(n[i]*c+n[i+2]*q,n[i+1],-n[i]*q+n[i+2]*c);b.C.push(k[i],k[i+1],k[i+2])}});const m=mesh(geo(b));m.position.set(ox,0,oz);m.userData.live=1;return m};
+let vn=0;const plant=(kind,p,s=1,tint)=>{const m=mesh(plantGeo(kind,p,vn++,tint));m.scale.setScalar(s);m.rotation.y=vn*1.3;return m};
+/* bare greenery for balconies and window boxes, radius .2 */
+const tuft=(v=0,bloom)=>{const k='t'+(v%4)+(bloom?1:0);if(cache[k])return cache[k];const b=bag();seed=301+v*41;bush(b,0,0,0,.2,{n:LOW?12:20,bloom:bloom?4:0,lod:2});return cache[k]=geo(b)},smallPot=(v=0)=>{const k='p'+(v%3);if(cache[k])return cache[k];const b=bag();pot(b,['clay','stone','dark'][v%3],.62,null,1);return cache[k]=geo(b)};
+
+/* ---------- wheelie bin: tapered body, ribbed front, domed lid, handle, wheels. Front looks along +z ---------- */
+function binGeo(k='#2f8f4e'){const id='bin'+k;if(cache[id])return cache[id];const b=bag(),dk='#'+new T.Color(k).multiplyScalar(.72).getHexString(),body=rbox(.50,.80,.54,.07),p=body.attributes.position;for(let i=0;i<p.count;i++){const f=.80+.20*(p.getY(i)+.4)/.8;p.setX(i,p.getX(i)*f);p.setZ(i,p.getZ(i)*(f+.02))}body.computeVertexNormals();put(b,body,k,0,.47,0);
+ [-.13,0,.13].forEach(x=>put(b,rbox(.045,.46,.03,.012,1),dk,x,.45,.232,-.075));put(b,rbox(.56,.05,.60,.02,1),dk,0,.875,0);
+ const lid=rbox(.57,.09,.62,.04),q=lid.attributes.position;for(let i=0;i<q.count;i++)if(q.getY(i)>0)q.setY(i,q.getY(i)+.055*(1-Math.pow(q.getZ(i)/.31,2))*(1-Math.pow(q.getX(i)/.3,2)));lid.computeVertexNormals();put(b,lid,k,0,.93,.01,.04);put(b,rbox(.30,.03,.05,.012,1),dk,0,.925,.335);
+ put(b,Cy(.018,.018,.46,8).rotateZ(PI/2),dk,0,.90,-.345);[-.2,.2].forEach(x=>put(b,new Bx(.035,.05,.09),dk,x,.90,-.31));
+ [-.23,.23].forEach(x=>{put(b,Cy(.10,.10,.05,18).rotateZ(PI/2),'#23272c',x,.10,-.19);put(b,Cy(.045,.045,.056,10).rotateZ(PI/2),'#9aa3ac',x,.10,-.19)});put(b,Cy(.014,.014,.5,6).rotateZ(PI/2),'#5b636b',0,.10,-.19);
+ /* white recycling mark on the front */
+ for(let i=0;i<3;i++){const a=i*2.0944;put(b,new T.RingGeometry(.052,.072,8,1,0,1.35),'#ffffff',0,.66,.268,-.075,0,a);put(b,new T.CircleGeometry(.026,3),'#ffffff',Math.cos(a+1.45)*.062,.66+Math.sin(a+1.45)*.062,.264,-.075,0,a+1.45)}
+ return cache[id]=geo(b)}
+
+/* ---------- outdoor air-conditioner unit on wall brackets. Back against z = 0, fan looks along +z ---------- */
+function acGeo(v=0,lo){const id='ac'+(v%2)+!!lo;if(cache[id])return cache[id];const b=bag(),w=.78,h=.54,d=.28,z=.09+d/2,f=.09+d+.004;
+ if(lo){put(b,new Bx(w,h,d),v%2?'#e3e1d8':'#eceff1',0,0,z);put(b,new T.CircleGeometry(.205,14),'#3a4249',-.13,0,f);put(b,new T.RingGeometry(.195,.225,14),'#cfd4d8',-.13,0,f+.004);[.08,.14].forEach(r=>put(b,new T.RingGeometry(r-.008,r,12),'#c4cacf',-.13,0,f+.006));for(let i=0;i<2;i++)put(b,new T.PlaneGeometry(.40,.012),'#c4cacf',-.13,0,f+.007,0,0,i*PI/2+.6);for(let i=0;i<4;i++)put(b,new T.PlaneGeometry(.15,.018),'#aab2b9',.275,.15-i*.08,f);[-.27,.27].forEach(x=>put(b,new Bx(.04,.04,d+.1),'#8a939c',x,-h/2-.02,(d+.1)/2));return cache[id]=geo(b)}put(b,rbox(w,h,d,.035),v%2?'#e3e1d8':'#eceff1',0,0,z);const cx=-.13;
+ put(b,new T.CircleGeometry(.205,20),'#2c3238',cx,0,f+.012);put(b,new T.RingGeometry(.198,.226,24),'#c9ced3',cx,0,f+.02);for(let i=0;i<5;i++)put(b,new T.CircleGeometry(.19,6,i*1.2566,.75),'#59626b',cx,0,f+.014);put(b,new T.CircleGeometry(.05,14),'#8a939c',cx,0,f+.017);[.075,.12,.165].forEach(r=>put(b,new T.RingGeometry(r-.004,r+.004,20),'#d5dade',cx,0,f+.024));for(let i=0;i<4;i++)put(b,new T.PlaneGeometry(.42,.007),'#d5dade',cx,0,f+.025,0,0,i*PI/4);
+ for(let i=0;i<6;i++)put(b,new Bx(.15,.012,.008),'#b4bbc1',.275,.17-i*.065,f+.006,-.4);put(b,new Bx(.11,.035,.006),'#4a90c2',.275,-.215,f+.005);
+ [-.27,.27].forEach(x=>{put(b,new Bx(.035,.035,d+.12),'#8a939c',x,-h/2-.018,(d+.12)/2);put(b,new Bx(.035,.24,.03),'#8a939c',x,-h/2-.12,.015);put(b,new Bx(.022,.022,.36),'#8a939c',x,-h/2-.12,.15,.72)});
+ put(b,new T.TubeGeometry(new T.CatmullRomCurve3([V(.36,-.12,.2),V(.45,-.14,.2),V(.47,-.22,.12),V(.47,-.5,.03),V(.47,-.8,.03)]),9,.022,6),'#d9d4c4');put(b,new T.CylinderGeometry(.03,.03,.02,8),'#8a939c',.47,-.62,.03);
+ return cache[id]=geo(b)}
+
+/* ---------- washing: a cloth that hangs in folds from a line at y = 0, pegged at the corners ---------- */
+function clothGeo(k,shape=0,lo){const id='cl'+k+shape+!!lo;if(cache[id])return cache[id];const b=bag();seed=11+shape*7;
+ if(lo){const w=shape==2?.30:.42,h=shape==2?.34:.56;put(b,new T.PlaneGeometry(w,h),k,0,-h/2,0);put(b,new T.PlaneGeometry(w,h),k,0,-h/2,-.004,0,PI);put(b,new T.PlaneGeometry(w,.035),'#ffffff',0,-h+.05,.004);return cache[id]=geo(b)}
+ if(shape==1&&typeof Folk!='undefined'){Folk.garment(new T.Color(k).getHex(),1,0,-.05,0,0).forEach(([g,c])=>put(b,g,c))}
+ else{const w=shape==2?.30:.42,h=shape==2?.34:.56,q=new T.PlaneGeometry(w,h,8,4),p=q.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),t=(h/2-y)/h;p.setZ(i,Math.sin(x*26+shape)*.022*t+Math.sin(x*11)*.012);p.setY(i,y-h/2-.012*Math.sin((x/w+.5)*PI)*(1-t));p.setX(i,x*(1-.06*t))}q.computeVertexNormals();put(b,q,k);const r=q.clone();r.scale(-1,1,1);r.computeVertexNormals();const n=r.toNonIndexed();for(let i=0;i<n.attributes.position.count;i++)n.attributes.position.setX(i,-n.attributes.position.getX(i));const a=n.attributes.position.array;for(let i=0;i<a.length;i+=9)for(let j=0;j<3;j++){const t=a[i+3+j];a[i+3+j]=a[i+6+j];a[i+6+j]=t}n.computeVertexNormals();
+  /* keep only one of the two windings per side */put(b,n,k);[-.4,.4].forEach(x=>put(b,new Bx(.018,.06,.02),'#d9a45a',x*w,-.005,0));put(b,new T.PlaneGeometry(w*.96,.03),'#ffffff',0,-h+.05,.03)}
+ return cache[id]=geo(b)}
+return{plant,join,plantGeo,bush,broad,tuft,smallPot,binGeo,acGeo,clothGeo,mesh,mat,geo,bag,put,rbox,lathe,leaf}})();
