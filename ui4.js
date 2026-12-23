@@ -76,17 +76,16 @@ function swap(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,
  if(!window.__tip4){window.__tip4=1;let tm,tip;const show=b=>{const t=b.getAttribute('aria-label')||b.title;if(!t)return;tip=tip||document.body.appendChild(Object.assign(document.createElement('div'),{id:'tip4'}));tip.textContent=t;tip.classList.add('on');const r=b.getBoundingClientRect();tip.style.left=Math.max(8,Math.min(innerWidth-8-tip.offsetWidth,r.left+r.width/2-tip.offsetWidth/2))+'px';tip.style.top=Math.max(8,r.top-40)+'px'};
   document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#cams button');if(!b||e.pointerType=='mouse')return;tm=setTimeout(()=>{b.dataset.lp=1;show(b)},420)});
   const end=()=>{clearTimeout(tm);setTimeout(()=>tip&&tip.classList.remove('on'),900)};['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,end));
-  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#cams button');if(b&&b.dataset.lp){delete b.dataset.lp;e.stopPropagation();e.preventDefault()}},true);
-  const iv=setInterval(()=>{try{if(s.view=='bench'&&!localStorage.pcsim2_coach){localStorage.pcsim2_coach=1;clearInterval(iv);toast('💡 '+L(['ปุ่มเครื่องมือเป็นไอคอน: ชี้เมาส์ค้าง หรือแตะค้าง เพื่อดูชื่อ','Tool buttons are icons: hover or long-press to see the name']))}}catch(e){}},2000)}
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#cams button');if(b&&b.dataset.lp){delete b.dataset.lp;e.stopPropagation();e.preventDefault()}},true);}
  /* bench toolbar buttons show only their icon: keep the words as the accessible name + tooltip */
  root.querySelectorAll&&root.querySelectorAll('#cams button:not(.big):not([aria-label])').forEach(b=>{const t=b.textContent.trim();if(t){b.setAttribute('aria-label',t);if(!b.title)b.title=t}});
  list.forEach(n=>{RX.lastIndex=0;const f=document.createElement('span');f.innerHTML=n.nodeValue.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]).replace(RX,(m,k)=>svg(E[k]));n.replaceWith(...f.childNodes)})}
 /* left panel can be folded to a single button; the choice is remembered */
-let folded=false;try{folded=localStorage.pcsim2_fold=='1'}catch(e){}
-function foldBtn(){const e=document.getElementById('side');if(!e||!e.childElementCount)return;e.classList.toggle('fold',folded);
+const fold={vs:false,vb:true},FK={vs:'pcsim2_fold',vb:'pcsim2_foldb'},fv=()=>s.view=='bench'?'vb':'vs';for(const v in FK)try{const x=localStorage[FK[v]];if(x)fold[v]=x=='1'}catch(e){}   /* the bench starts folded: the case needs the room */
+function foldBtn(){const e=document.getElementById('side');if(!e||!e.childElementCount)return;e.classList.toggle('fold',fold[fv()]);
  if(e.querySelector(':scope>.sfold'))return;const b=document.createElement('button');b.type='button';b.className='sfold';
- const paint=()=>{const th=s.lang!='en';b.textContent=folded?(th?'▸ แสดงแผง':'▸ Show panel'):(th?'▾ ซ่อนแผง':'▾ Hide panel');b.setAttribute('aria-expanded',!folded)};
- b.onclick=()=>{folded=!folded;try{localStorage.pcsim2_fold=folded?'1':'0'}catch(x){}e.classList.toggle('fold',folded);paint()};paint();e.prepend(b)}
+ const paint=()=>{const th=s.lang!='en',folded=fold[fv()];b.textContent=folded?(s.view=='bench'?(th?'📋 ข้อมูลงาน':'📋 Job info'):th?'▸ แสดงแผง':'▸ Show panel'):(th?'▾ ซ่อนแผง':'▾ Hide panel');b.setAttribute('aria-expanded',!folded)};
+ b.onclick=()=>{const v=fv(),f=fold[v]=!fold[v];try{localStorage[FK[v]]=f?'1':'0'}catch(x){}e.classList.toggle('fold',f);paint()};paint();e.prepend(b)}
 let busy=false;const mo=new MutationObserver(ms=>{if(busy)return;busy=true;const seen=new Set();ms.forEach(m=>{const r=m.target.nodeType==1?m.target:m.target.parentNode;if(r&&!seen.has(r)){seen.add(r);swap(r)}});foldBtn();mo.takeRecords();busy=false});
 function watch(){ROOTS.forEach(id=>{const e=document.getElementById(id);if(e){swap(e);mo.observe(e,{childList:true,subtree:true,characterData:true})}});foldBtn()}
 /* ---- theme: auto | dark | light, saved; html[data-theme] holds the resolved value ---- */

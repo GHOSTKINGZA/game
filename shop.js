@@ -838,10 +838,10 @@ const people=[],SLOTS=[[1.55,.7],[.15,.25],[-1.15,-.55]],DOOR_IN=[0,-4.1],DOOR_O
 /* traffic leaving by one tunnel rests in the dark before it returns: gaps of random length, longer at night */
 const restTime=()=>{const h=s.clock%24;return RR(3,12)*(h>=20||h<6?2.5:1)};
 function tunnelWait(c,all,dir,dt){if(!(c.wait>0))return false;c.wait-=dt;if(c.wait<=0&&all.some(o=>o!==c&&!(o.wait>0)&&(o.d||Math.sign(o.v))===dir&&Math.abs(o.g.position.x-c.g.position.x)<9))c.wait=1;return c.wait>0}
-/* people come from, and go back to, a real place on their side of the street (an alley or a shop door), one the camera is not looking at when there is a choice */
+/* people come from, and go back to, a real place on their side of the street (an alley other than Soi 1, whose end is the MFC stall, or a shop door), one the camera is not looking at when there is a choice */
 const frus=new THREE.Frustum(),frM=new THREE.Matrix4();
 const seen=(x,z)=>{frus.setFromProjectionMatrix(frM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));return Math.hypot(camera.position.x-x,camera.position.z-z)<30&&frus.containsPoint(new THREE.Vector3(x,1,z))};
-function port(opp,x0,lo,hi){const all=[...ALLEYS.filter(a=>!people.some(p=>p.kind=='soi'&&p.f.g.position.x>a.x0-.5&&p.f.g.position.x<a.x1+.5)).map(a=>({x:(a.x0+a.x1)/2-.15,z:a.zA+a.dir*3.4})),...ZONES.map(z=>({x:z.x,z:z.fz-z.face*.9}))].filter(p=>p.z<-11===opp),
+function port(opp,x0,lo,hi){const all=[...ALLEYS.slice(1).filter(a=>!people.some(p=>p.kind=='soi'&&p.f.g.position.x>a.x0-.5&&p.f.g.position.x<a.x1+.5)).map(a=>({x:(a.x0+a.x1)/2-.15,z:a.zA+a.dir*3.4})),...ZONES.map(z=>({x:z.x,z:z.fz-z.face*.9}))].filter(p=>p.z<-11===opp),
   near=all.filter(p=>Math.abs(p.x-x0)>=lo&&Math.abs(p.x-x0)<=hi),l=near.length?near:all,hid=l.filter(p=>!seen(p.x,p.z)),q=hid.length?hid:l;return q[(Math.random()*q.length)|0]}
 const layer=()=>$('bubbles');
 function spawn(kind,x,z,look){look=look||randomLook();const f=figure(look),p={kind,f,look,path:[],t:Math.random()*9,speed:1.25+Math.random()*.35,bubble:null,text:'',done:null,face:null,hold:0,gone:false,box:null};f.g.position.set(x,0,z);scene.add(f.g);people.push(p);return p}
@@ -1052,12 +1052,12 @@ function navTick(){if(!navDirty||typeof Life=='undefined')return;navDirty=false;
  /* whoever set off before this map existed (page load, new furniture) gets a fresh route */
  [...people,sellerP].forEach(p=>{if(p.path&&p.path.length)p.path=Nav.trip([p.f.g.position.x,p.f.g.position.z],p.path)})}
 /* people give way: a walker is pushed off anyone nearer than two shoulders, leaning to its right so two who meet head-on pass each other */
-const bodies=()=>[sellerP.f.g,...people.filter(p=>!p.gone).map(p=>p.f.g),...(typeof Life!='undefined'&&Life.movers||[]),...KEEPERS.map(k=>k.f.g)];
+const bodies=()=>[sellerP.f.g,...people.filter(p=>!p.gone).map(p=>p.f.g),...(typeof Life!='undefined'&&Life.movers||[]),...KEEPERS.map(k=>k.f.g),...(window.MFC&&MFC.waiter?[MFC.waiter.g]:[])];
 /* pushed off course so the next step would enter an object → plan again from here (at most twice a second) */
 function strayed(p,g,sx,sz,T){if(!Nav.solid(g.position.x+sx,g.position.z+sz)||Nav.solid(g.position.x,g.position.z)||T-(p.rr||-9)<.5)return false;p.rr=T;p.path=Nav.trip([g.position.x,g.position.z],p.path);return true}
 function giveWay(g,dt,all,p){if((p.sq=(p.sq||0)-dt)>0)return;   /* boxed in for .8 s: slip past for a moment instead of standing there */
  const ox=g.position.x,oz=g.position.z;for(const o of all){if(o===g)continue;let dx=g.position.x-o.position.x,dz=g.position.z-o.position.z;const d=Math.hypot(dx,dz);if(d>.56||d<1e-4)continue;const k=Math.min(.56-d,dt*1.3)/d,x=g.position.x+(dx-dz*.7)*k,z=g.position.z+(dz+dx*.7)*k;if(!Nav.solid(x,z)&&rules(x,z)){g.position.x=x;g.position.z=z}}
- const h=p.at||(p.at=[ox,oz,0]);if(Math.hypot(h[0]-ox,h[1]-oz)>.35){h[0]=ox;h[1]=oz;h[2]=0}else if((h[2]+=dt)>.8){h[2]=0;p.sq=1.2}}
+ const h=p.hold0||(p.hold0=[ox,oz,0]);if(Math.hypot(h[0]-ox,h[1]-oz)>.35){h[0]=ox;h[1]=oz;h[2]=0}else if((h[2]+=dt)>.8){h[2]=0;p.sq=1.2}}
 function rules(x,z){const R=.24;if(window.MFC&&MFC.room&&MFC.room(x,z))return true;
  if(x<-5.3&&x>-6.6&&Math.abs(z-BDOOR.z)<.42&&z>-4)return true;
  for(const Z of [SHOPZ,...ZONES]){if(Math.abs(x-Z.x)>Z.w/2)continue;const dz=(z-Z.fz)*-Z.face;if(dz<=-(.15+R))continue;

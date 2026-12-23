@@ -81,8 +81,8 @@ const chair=(x,z,ry,k)=>{const c=Math.cos(ry),s=Math.sin(ry),at=(a,y,b)=>[x+a*c+
 {const q=new T3.PlaneGeometry(.44,.42,6,6).rotateX(-Math.PI/2),p=q.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,-.02+x*x*.35+Math.max(0,z-.12)*-.25)}q.computeVertexNormals();const u=q.clone();{const I=u.index.array;for(let i=0;i<I.length;i+=3){const t=I[i];I[i]=I[i+1];I[i+1]=t}u.translate(0,-.022,0);u.computeVertexNormals()}const a=q.toNonIndexed(),b=u.toNonIndexed(),m=new T3.BufferGeometry();for(const n of ['position','normal'])m.setAttribute(n,new T3.Float32BufferAttribute([...a.attributes[n].array,...b.attributes[n].array],3));chair.seat=m;
  const o=new T3.Shape();o.moveTo(-.21,0);o.lineTo(.21,0);o.lineTo(.215,.28);o.quadraticCurveTo(.2,.5,0,.51);o.quadraticCurveTo(-.2,.5,-.215,.28);o.closePath();for(let i=-2;i<=2;i++){const h=new T3.Path(),x0=i*.068,tp=.41-Math.abs(i)*.035;h.moveTo(x0-.019,.10);h.lineTo(x0-.019,tp);h.quadraticCurveTo(x0,tp+.03,x0+.019,tp);h.lineTo(x0+.019,.10);h.closePath();o.holes.push(h)}
  const bk=new T3.ExtrudeGeometry(o,{depth:.018,bevelEnabled:true,bevelThickness:.007,bevelSize:.006,bevelSegments:1,curveSegments:8}),p2=bk.attributes.position;for(let i=0;i<p2.count;i++){const x=p2.getX(i);p2.setZ(i,p2.getZ(i)+x*x*1.1)}bk.computeVertexNormals();chair.back=bk}
-const RED='#c20c14',ORG='#e03c06',SEAT=[];   /* chair: x, z, facing; third value true = somebody sits there */
-[[37.95,.05,-Math.PI/2,ORG,1],[37.95,.65,-Math.PI/2,RED,0],[36.75,.05,Math.PI/2,RED,1],[36.75,.65,Math.PI/2,RED,0],[37.95,2.25,-Math.PI/2,RED,1],[37.95,2.85,-Math.PI/2,ORG,0],[36.75,2.25,Math.PI/2,RED,0],[36.75,2.85,Math.PI/2,ORG,1],[34.3,2.8,Math.PI/2,RED,0],[34.3,3.35,Math.PI/2,RED,0],[35.5,2.8,-Math.PI/2,ORG,0],[35.5,3.35,-Math.PI/2,RED,1]].forEach(([x,z,r,k,p])=>{chair(x,z,r,k);if(p)SEAT.push([x,z,r])});
+const RED='#c20c14',ORG='#e03c06',CH=[];   /* chairs: x, z, facing */
+[[37.95,.05,-1,ORG],[37.95,.65,-1,RED],[36.75,.05,1,RED],[36.75,.65,1,RED],[37.95,2.25,-1,RED],[37.95,2.85,-1,ORG],[36.75,2.25,1,RED],[36.75,2.85,1,ORG],[34.3,2.8,1,RED],[34.3,3.35,1,RED],[35.5,2.8,-1,ORG],[35.5,3.35,-1,RED]].forEach(([x,z,d,k])=>{const r=d*Math.PI/2;chair(x,z,r,k);CH.push([x,z,r])});
 /* spare chairs stacked by the wall, bin, plates of chicken and fries, sauce */
 for(let i=0;i<4;i++){const y=i*.085;put(chair.seat,RED,[33.15,.425+y,-.55],[0,.3,0]);put(chair.back,RED,[33.09,.43+y,-.74],[-.17,.3,0])}[[-.2,.19],[.2,.19],[-.2,-.19],[.2,-.19]].forEach(([a,b])=>put(leg,RED,[33.15+a,.21,-.55+b],[0,0,0],[1.1,.43,1.1]));
 put(new T3.CylinderGeometry(.17,.13,.36,18),'#26282c',[38.3,.18,1.42]);put(new T3.TorusGeometry(.17,.018,8,20),'#c9ccd2',[38.3,.36,1.42],[Math.PI/2,0,0]);
@@ -114,9 +114,36 @@ const fan=new T3.Group();fan.position.set(CX,H-.42,1.35);{const m=new T3.MeshSta
 /* ---------- people ---------- */
 const plain={tie:0,cane:0,shades:0,crown:0,camo:0,ears:0,bow:0,num:0,band:0,tails:false,animal:null,wings:null,horns:0,halo:0,noPack:1,bag:null,hat:null,apron:0,skirt:false,coat:null};
 const person=k=>{const L=window.Look,f=L&&L.fest;if(f)L.fest=false;const q=Shop.figure(Object.assign(Shop.randomLook(!!k.female),plain,k));if(f)L.fest=true;g.add(q.g);return q};
-const guests=SEAT.map(([x,z,r],i)=>{const f=person([{female:false,shirt:0x2b2b30,style:6,hs:0,hair:0x15100d,skin:0x9c6b45},{female:true,shirt:0xf2a93b,style:0,skin:0xf1c9a5},{female:false,shirt:0x8a5a5e,style:6,beard:1,hair:0x15100d,skin:0xc68e63},{female:false,shirt:0xf4f2ec,style:6,hair:0x15100d,hs:5,skin:0x9c6b45},{female:true,shirt:0x2f7fa8,style:0,skin:0xe0ac84}][i%5]);f.g.position.set(x-Math.sin(r)*.02,0,z-Math.cos(r)*.02);f.g.rotation.y=r;return{f,t:i*1.7,i}});
-const sit=(o,dt)=>{o.t+=dt;const f=o.f,t=o.t;f.hips.position.y=.55;f.legs.forEach((l,i)=>{l.rotation.set(-1.5,0,(i?1:-1)*.05);f.knees[i].rotation.x=1.48;f.feet[i].rotation.x=.02});f.body.rotation.x=.05+Math.sin(t*1.1)*.012;
- const eat=Math.max(0,Math.sin(t*.7+o.i))*1,e=eat*eat*(3-2*eat);f.arms.forEach((a,i)=>{const k=i==o.i%2?e:0;a.rotation.set(-.62-k*.25,0,(i?-1:1)*.10);a.userData.fore.rotation.set(-.85-k*1.15,0,0)});f.head.rotation.set(.1+e*.05,Math.sin(t*.45+o.i*2)*.35*(1-e),0)};
+/* customers: come along the pavement, down the soi and into the hall, sit and eat, then walk back out the same way */
+const mix=(a,b,w)=>a+(b-a)*w,ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},rnd2=(a,b)=>a+Math.random()*(b-a);
+let cs=[],spots=null,seeded=false,next=0;
+/* where to stand before sitting: the nearest open floor beside the chair (never through its back or the neighbouring chair) */
+const findSpots=()=>CH.map(([x,z,r])=>{let s=null,m=1.05;for(let a=-.9;a<=.9;a+=.1)for(let b=.45;b<=.95;b+=.1)for(const k of [-1,1]){const q=[x+a,z+k*b],d=Math.hypot(a,b);if(d<m&&!Nav.solid(q[0],q[1])&&MFC.room(q[0],q[1])&&!CH.some(c=>Math.abs(c[0]-x)<.3&&(c[1]-z)*k>0&&Math.abs(c[1]-z)<.9)&&Nav.route([31.5,.65],q)){m=d;s=q}}return s&&{x:x-Math.sin(r)*.02,z,r,s}}).filter(Boolean);
+const walk=(p,pts,done)=>{p.path=Nav.trip([p.f.g.position.x,p.f.g.position.z],pts);p.done=done;p.face=null};
+const settle=o=>{o.st='down';o.t=0;o.p.ctl=true;o.yaw=o.p.f.g.rotation.y};
+function come(seated){const free=spots.filter(c=>!cs.some(o=>o.c===c));if(!free.length)return;const c=free[(Math.random()*free.length)|0];let k;do k=Shop.randomLook();while(k.role=='kid');Object.assign(k,plain);
+ const a=seated?{x:c.s[0],z:c.s[1]}:Shop.port(false,31.5,6,34),p=Shop.spawn('mfc',a.x,a.z,k),o={p,c,st:'in',t:0,i:(Math.random()*9)|0,stay:rnd2(35,80)};cs.push(o);
+ if(seated){settle(o);o.t=9;o.stay*=Math.random()}else walk(p,[[a.x,-6.3],[31.2,-6.2],[31.2,-1.8],[31.3,.4],[33.1,.4],c.s],()=>settle(o))}
+function goHome(o){const p=o.p,to=Shop.port(false,31.5,6,34);o.st='out';p.ctl=false;walk(p,[[33.1,.95],[31.8,.9],[31.8,-1.8],[31.8,-6.3],[to.x,-6.4],[to.x,to.z]],()=>{cs=cs.filter(q=>q!==o);Shop.remove(p)})}
+/* sitting is laid over the ordinary standing pose: w 0 = standing, 1 = seated */
+function sit(o,dt,w,moving){const p=o.p,f=p.f,t=p.t+=dt,h=f.g.scale.y||1,v=1-w;p.act=null;p.at=9;Shop.anim(p,dt,moving,{});if(!w)return;
+ f.hips.position.x*=v;f.hips.position.y=mix(f.hips.position.y,.55/h,w);[f.hips,f.body,f.chest].forEach(b=>{b.rotation.y*=v;b.rotation.z*=v});
+ f.legs.forEach((l,i)=>{l.rotation.set(mix(l.rotation.x,-1.5,w),l.rotation.y*v,mix(l.rotation.z,(i?1:-1)*.05,w));f.knees[i].rotation.x=mix(f.knees[i].rotation.x,1.48,w);f.feet[i].rotation.x=mix(f.feet[i].rotation.x,.02,w)});f.body.rotation.x=mix(f.body.rotation.x,.05+Math.sin(t*1.1)*.012,w);
+ const e=ease(Math.sin(t*.7+o.i));f.arms.forEach((a,i)=>{const k=i==o.i%2?e:0,r=a.userData.fore.rotation;a.rotation.set(mix(a.rotation.x,-.62-k*.25,w),a.rotation.y*v,mix(a.rotation.z,(i?-1:1)*.10,w));r.set(mix(r.x,-.85-k*1.15,w),0,r.z*v)})}
+function customers(dt,on){if(cs.some(o=>o.p.gone)){cs=[];seeded=false}   /* the street was cleared (new game) */
+ if(!Nav.ready||!Shop.spawn)return;if(!spots)spots=findSpots();const hr=s.clock%24,want=hr>=22||hr<6?2:LOW?3:5;
+ if(!seeded){seeded=true;for(let i=0;i<Math.min(3,want);i++)come(true);next=4}
+ if((next-=dt)<=0){next=rnd2(6,14);if(cs.length<want+1&&cs.filter(o=>o.st!='out').length<want)come(false)}
+ const cam=Shop.camera.position;for(const o of cs.slice()){const p=o.p,g=p.f.g,c=o.c,q=g.position;
+  if(Shop.pov&&Shop.pov.p===p){if(!o.pov&&o.st!='in'&&o.st!='out'){q.set(c.s[0],0,c.s[1]);o.st='out'}o.pov=true;continue}   /* the player took this one over */
+  if(o.pov){o.pov=false;if(!p.path.length)goHome(o)}
+  g.visible=q.x>32.6?on:Math.hypot(cam.x-q.x,cam.z-q.z)<45;
+  if(o.st=='in'||o.st=='out')continue;o.t+=dt;
+  if(o.st=='eat'){if(o.t>o.stay){o.st='up';o.t=0}else if(on)sit(o,dt,1,false);continue}
+  const T=1.6,u=Math.min(1,o.t/T),k=o.st=='down'?u:1-u,m=ease(k/.6),w=ease((k-.35)/.65),n=1-m;   /* beside the chair → in front of it → down; standing up runs it backwards */
+  q.x=n*n*c.s[0]+(1-n*n)*c.x;q.z=(1-m*m)*c.s[1]+m*m*c.z;
+  const face=k>.4?c.r:o.st=='down'?Math.atan2(c.x-c.s[0],c.z-c.s[1]):Math.atan2(c.s[0]-c.x,c.s[1]-c.z);let r=face-g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));g.rotation.y+=r*Math.min(1,dt*7);
+  if(on)sit(o,dt,w,k<.45&&u<1);if(u>=1){if(o.st=='down'){o.st='eat';o.t=0;g.rotation.y=c.r}else goHome(o)}}}
 /* the waiter: long white shirt, white cap, a red tray */
 const wf=person({female:false,skin:0xb57a4c,shirt:0xfcfbf7,style:6,long:true,pants:0xf4f2ec,hair:0x17110d,beard:1,hs:0,coat:0xfcfbf7,jacket:0,shoe:0x4a3222}),wt={f:wf,t:0,speed:1.1,seed:5,ctl:true};
 {const m=new T3.MeshStandardMaterial({color:0xfbfaf6,roughness:.9,emissive:0xfbfaf6,emissiveIntensity:.25}),c1=new T3.Mesh(new T3.CylinderGeometry(.198,.208,.10,26,1,true),m),c2=new T3.Mesh(new T3.SphereGeometry(.198,26,8,0,Math.PI*2,0,Math.PI/2),m);c1.position.y=.115;c2.position.y=.165;c2.scale.y=.32;wf.head.add(c1,c2)}
@@ -124,9 +151,9 @@ const tray=new T3.Group();{const t=new T3.Mesh(new T3.BoxGeometry(.46,.025,.32),
 /* his round: hatch → a table → hatch */
 const HOME=[33.45,2.45],STOP=[[36.2,.35],[36.2,2.55],[35.95,2.35]],way=[[34.0,1.5],[35.6,1.35]];let leg_=0,path=[],wait=1.5,k_=0;wf.g.position.set(HOME[0],0,HOME[1]);
 const go=(a,b)=>Nav.ready?Nav.trip(a,[b]):[b];
-function serve(dt){const p=wf.g.position;if(path.length){const [tx,tz]=path[0],dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz),me=Shop.pov&&Shop.pov.p.f.g.position,block=me&&Math.hypot(me.x-p.x-dx/(d||1)*.4,me.z-p.z-dz/(d||1)*.4)<.55;if(d<.06)path.shift();else if(!block){const v=Math.min(d,1.05*dt);p.x+=dx/d*v;p.z+=dz/d*v;let r=Math.atan2(dx,dz)-wf.g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));wf.g.rotation.y+=r*Math.min(1,dt*7)}Shop.anim(wt,dt,!block&&path.length>0,{carry:1})}
+function serve(dt){const p=wf.g.position;if(path.length){const [tx,tz]=path[0],dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz),me=Shop.pov&&Shop.pov.p.f.g.position,ahead=(o,r)=>Math.hypot(o.x-p.x-dx/(d||1)*.4,o.z-p.z-dz/(d||1)*.4)<r,block=me&&ahead(me,.55)||cs.some(o=>o.st!='eat'&&ahead(o.p.f.g.position,.4));if(d<.06)path.shift();else if(!block){const v=Math.min(d,1.05*dt);p.x+=dx/d*v;p.z+=dz/d*v;let r=Math.atan2(dx,dz)-wf.g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));wf.g.rotation.y+=r*Math.min(1,dt*7)}Shop.anim(wt,dt,!block&&path.length>0,{carry:1})}
  else{Shop.anim(wt,dt,false,{carry:1});if(leg_==1){let r=Math.PI/2-wf.g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));wf.g.rotation.y+=r*Math.min(1,dt*6)}if((wait-=dt)<=0){if(leg_==0){leg_=1;path=go([p.x,p.z],STOP[k_++%STOP.length]);wait=2.6}else{leg_=0;path=go([p.x,p.z],HOME);wait=3.2}}}
- const bow=leg_==1&&!path.length?Math.sin(Math.min(1,Math.max(0,(2.6-wait)/1.1))*Math.PI)*.42:0;wf.body.rotation.x+=bow;const y=wf.g.rotation.y;tray.position.set(p.x+Math.sin(y)*(.40+bow*.25),1.03-bow*.28,p.z+Math.cos(y)*(.40+bow*.25));tray.rotation.y=y;tray.userData.food.visible=leg_==1&&(path.length>0||wait>1.6)}
-let last=performance.now();const _f=Shop.frame;Shop.frame=function(){const n=performance.now(),dt=Math.max(0,Math.min(.06,(n-last)/1000));last=n;const c=Shop.camera.position,on=c.x>28.5&&c.x<X1+.4&&c.z>-9.5&&c.z<4.3;g.visible=on;if(on){fan.rotation.y-=dt*9;guests.forEach(o=>sit(o,dt));serve(dt);tube.color.setScalar(.97+.03*Math.sin(n/37)*Math.sin(n/420))}return _f.apply(this,arguments)};
-MFC.group=g;MFC.movers=[wf.g,tray,fan];MFC.waiter=wf;
+ const bow=leg_==1&&!path.length?Math.sin(Math.min(1,Math.max(0,(2.6-wait)/1.1))*Math.PI)*.3:0;if(bow)wf.body.rotation.x=bow;const y=wf.g.rotation.y;tray.position.set(p.x+Math.sin(y)*(.40+bow*.25),1.03-bow*.28,p.z+Math.cos(y)*(.40+bow*.25));tray.rotation.y=y;tray.userData.food.visible=leg_==1&&(path.length>0||wait>1.6)}
+let last=performance.now();const _f=Shop.frame;Shop.frame=function(){const n=performance.now(),dt=Math.max(0,Math.min(.06,(n-last)/1000));last=n;const c=Shop.camera.position,on=c.x>28.5&&c.x<X1+.4&&c.z>-9.5&&c.z<4.3;g.visible=on;customers(dt,on);if(on){fan.rotation.y-=dt*9;serve(dt);tube.color.setScalar(.97+.03*Math.sin(n/37)*Math.sin(n/420))}return _f.apply(this,arguments)};
+MFC.group=g;MFC.movers=[wf.g,tray,fan];MFC.waiter=wf;Object.defineProperty(MFC,'customers',{get:()=>cs});
 })();

@@ -23,7 +23,7 @@ html body #way .w2{border-radius:0 18px 18px 0;padding:0 12px;font-size:18px;bor
 html body #way.go button{background:#e2571e}#way.go{box-shadow:0 4px 0 #8f2f08,0 8px 18px #0004}#way.go .c{color:#e2571e}
 #waypin{position:absolute;z-index:3;transform:translate(-50%,-100%);display:none;pointer-events:none;background:#e2571e;color:#fff;font:700 15px var(--rd);padding:6px 12px;border-radius:14px;border:2px solid #fff;box-shadow:0 4px 12px #0006;white-space:nowrap}
 #waypin::after{content:'';position:absolute;left:50%;top:100%;border:9px solid transparent;border-top-color:#e2571e;transform:translate(-50%,0)}
-html body #act{position:absolute;left:50%;bottom:116px;transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:12px;max-width:min(520px,calc(100% - 24px));padding:12px 24px 12px 16px;border:3px solid #fff;border-radius:24px;background:#1f9d55;color:#fff;font:700 20px/1.25 var(--rd);text-align:left;box-shadow:0 5px 0 #12633a,0 10px 24px #0006,0 0 0 0 #1f9d5588;animation:act2 1.8s ease-out infinite;touch-action:none;user-select:none;-webkit-user-select:none}
+html body #act{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:12px;max-width:min(520px,calc(100% - 24px));padding:12px 24px 12px 16px;border:3px solid #fff;border-radius:24px;background:#1f9d55;color:#fff;font:700 20px/1.25 var(--rd);text-align:left;box-shadow:0 5px 0 #12633a,0 10px 24px #0006,0 0 0 0 #1f9d5588;animation:act2 1.8s ease-out infinite;touch-action:none;user-select:none;-webkit-user-select:none}
 #act .e{font-size:34px;line-height:1;flex:none}#act small{display:block;font-size:14px;font-weight:500;opacity:.95}
 html body #act.hold{background:#d97a12;box-shadow:0 5px 0 #8a4a05,0 10px 24px #0006}#act .g{position:absolute;left:0;bottom:0;height:7px;border-radius:0 0 20px 20px;background:#fff;width:0}
 @keyframes act2{0%{outline:0 solid #ffffffcc;outline-offset:0}70%,100%{outline:3px solid #ffffff00;outline-offset:14px}}
@@ -113,7 +113,7 @@ function next(){if(s.view!='bench'||!s.job||!Guide.easy||busy()||(typeof Deco!='
  if(st=='extra'&&spec().strip&&!s.led)return part('led',L(['ไฟ RGB','the RGB lights']),'🌈');
  if(r.key&&DESKI[r.key])return{e:DESKI[r.key].e,t:L(['วาง','Place '])+L(DESKI[r.key].n)+L(['บนโต๊ะ',' on the desk']),f:()=>trayPick(r.key,null)};
  if(r.key&&P[r.key])return part(r.key,Guide.pname(st=='paste'&&r.key=='paste'?'paste':r.key),P[r.key].e);return null}
-function part(k,n,e){const have=s.own[k]>0,c=isFree()||have?'':' '+baht(pr(k));return{e,t:L(['ใส่ ','Fit '])+n,sub:have||isFree()?L(['แตะเพื่อใส่ หรือลากจากชั้นวาง','tap to fit, or drag it from the shelf']):L(['ซื้อแล้วใส่เลย','buy and fit'])+c,f(){if(!(s.own[k]>0)){if(!buy(k))return;s.own[k]=(s.own[k]||0)+1}if(window.Kid&&Kid.on)Kid.teach(k);place(k);ui()}}}
+function part(k,n,e){const have=s.own[k]>0,c=isFree()||have?'':' '+baht(pr(k));return{e,t:L(['ใส่ ','Fit '])+n,sub:have||isFree()?L(['แตะเพื่อใส่ หรือลากจากชั้น','tap to fit, or drag it from the shelf']):L(['ซื้อแล้วใส่เลย','buy and fit'])+c,f(){if(!(s.own[k]>0)){if(!buy(k))return;s.own[k]=(s.own[k]||0)+1}if(window.Kid&&Kid.on)Kid.teach(k);place(k);ui()}}}
 let cur=null;
 function drawAct(){cur=next();act.style.display=cur?'flex':'none';if(!cur){holding=false;return}act.className=cur.hold?'hold':'';set(act,`<span class="e">${cur.e}</span><span>${cur.t}${cur.sub?`<small>${cur.sub}</small>`:''}</span><i class="g"></i>`)}
 act.addEventListener('click',()=>{if(cur&&cur.f){cur.f();setTimeout(drawAct,60)}});
