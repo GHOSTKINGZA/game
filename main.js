@@ -182,7 +182,9 @@ layer(Shop,'frame');layer(Shop,'update');
    its own threads. Until a batch is ready its objects are simply not drawn yet; only a whole scene the player has just opened is waited for.
    shortcut: relies on how three r128 keeps its programs (getUniforms, info.programs); check this block when lib/three.min.js is updated. */
 const Ahead=(()=>{const gl=ren.getContext(),G=Object.getPrototypeOf(gl),ext=gl.getExtension('KHR_parallel_shader_compile'),open=new Set(),jobs=[],draw=ren.render;
-const finish=b=>{if(open.delete(b)){b.list.forEach(p=>{const u=p.getUniforms(),r=new u.constructor(gl,p.program);u.seq=r.seq;u.map=r.map});if(b.after)jobs.push(b.after)}};
+const finish=b=>{if(open.delete(b)){b.list.forEach(p=>{const u=p.getUniforms(),r=new u.constructor(gl,p.program);u.seq=r.seq;u.map=r.map});
+ if(b.list.length)b.roots.forEach(r=>r.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)}));   /* a material used before, in another scene, keeps the empty list of values it got while its new program was being built: it stayed black */
+ if(b.after)jobs.push(b.after)}};
 const done=b=>{if(open.has(b)&&b.list.every(p=>!p.program||G.getProgramParameter.call(gl,p.program,ext.COMPLETION_STATUS_KHR)))finish(b);return !open.has(b)};
 /* roots: what will be drawn · after: runs just before the next picture once everything is ready */
 function ask(roots,scene,camera,after){const b={list:[],roots,scene,after};open.add(b);if(!ext){finish(b);return b}

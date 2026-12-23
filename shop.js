@@ -374,7 +374,7 @@ const TRK=1.42,leafGeo=seed=>{let q=seed;const rnd=()=>(q=(q*16807)%2147483647)/
  leafGeos=[7,91,533].map(leafGeo),
  sprayTex=tex(128,128,(c)=>{c.translate(64,64);for(let i=0;i<15;i++){const an=i*2.4,r=i<5?16:40,x=Math.cos(an)*r,y=Math.sin(an)*r;c.save();c.translate(x,y);c.rotate(an+.5);c.fillStyle=['#ffffff','#e6e6e6','#cfcfcf'][i%3];c.beginPath();c.moveTo(-20,0);c.quadraticCurveTo(0,-15,22,0);c.quadraticCurveTo(0,15,-20,0);c.fill();c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=1.5;c.beginPath();c.moveTo(-18,0);c.lineTo(20,0);c.stroke();c.restore()}c.setTransform(1,0,0,1,0,0);c.clearRect(62,62,4,4);c.fillStyle='#fff';c.fillRect(58,58,12,12)}),
  leafM=[0xffffff,0xf4ffe2,0xeaf7cf].map(k=>new THREE.MeshStandardMaterial({vertexColors:true,map:sprayTex,color:k,alphaTest:.45,roughness:.75})),shadeG=new THREE.IcosahedronGeometry(1,1),shadeM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
-const fallLeafGeo=new THREE.PlaneGeometry(.12,.08);
+const fallLeafGeo=new THREE.CircleGeometry(.07,7).scale(.62,1.2,1);
 function tree(x,z,s=1){const g=new THREE.Group(),bark=new THREE.MeshStandardMaterial({map:barkTex,color:0xb08a6a,roughness:.95}),sway=new THREE.Group();g.add(sway);
  /* ลำต้น: lathe โคนบาน แล้วบิดเกลียวตามความสูง */
  const prof=[[.42,0],[.3,.12],[.22,.4],[.19,.9],[.18,1.5],[.2,2.0],[.26,2.35],[.2,2.5]]  .map(([r,y])=>new THREE.Vector2(r*s,y*s*TRK));
@@ -461,7 +461,7 @@ function envTick(dt,T){
  for(const t of trees){const w=Math.sin(T*.9+t.ph)*gust;t.sway.rotation.z=w*.025;t.sway.rotation.x=Math.cos(T*.7+t.ph)*.015*gust;
   if(t.pads)t.pads.forEach(p=>{p.pad.rotation.z=Math.sin(T*2.1+p.ph)*p.amp*gust;p.pad.rotation.x=Math.cos(T*1.7+p.ph*1.3)*p.amp*.8*gust;p.pad.position.y+=(Math.sin(T*2.4+p.ph)*.0012*gust);const sc=1+Math.sin(T*1.3+p.ph)*.015;p.pad.scale.set(sc,1/sc,sc)});
   if(t.leaves)t.leaves.forEach(l=>{l.t+=dt;if(l.t<0)return;const m=l.m;if(!m.visible){m.visible=true;const a=Math.random()*6.28,r=Math.random()*1.1*t.s;m.position.set(Math.cos(a)*r,3.7*t.s,Math.sin(a)*r);l.vx=(Math.random()-.3)*.6}
-   m.position.y-=dt*.55;m.position.x+=Math.sin(l.t*3+t.ph)*dt*.5+l.vx*dt*gust;m.rotation.set(l.t*2.3,l.t*1.7,Math.sin(l.t*4)*.8);if(m.position.y<.06){m.visible=false;l.t=-(3+Math.random()*9)}})}
+   m.position.y-=dt*.55;m.position.x+=Math.sin(l.t*3+t.ph)*dt*.5+l.vx*dt*gust;m.rotation.set(l.t*2.3,l.t*1.7,Math.sin(l.t*4)*.8);const c=camera.position,q=m.parent.position;if(m.position.y<.06||Math.hypot(q.x+m.position.x-c.x,m.position.y-c.y,q.z+m.position.z-c.z)<1.2){m.visible=false;l.t=-(3+Math.random()*9)}})}
  for(const f of flags){const p=f.geo.attributes.position,b=f.base;for(let k=0;k<p.count;k++){const x=b[k*3],y=b[k*3+1];p.setZ(k,Math.sin(T*4+f.ph+x*9+y*1.5)*.05*(x+.25)*2)}p.needsUpdate=true}
  for(const w of SWING)w.o.rotation[w.ax]=(Math.sin(T*w.f+w.ph)+.4*Math.sin(T*w.f*2.3+w.ph*2))*w.a*gust;   /* hanging signs and awning fringes in the wind */
  DANCE.draw(T);
