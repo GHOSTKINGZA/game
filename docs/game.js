@@ -270,7 +270,7 @@ const CN={all:['ภาพรวม','Overview'],mobo:['เมนบอร์ด'
 let o=JSON.parse(JSON.stringify(PRE.all)),g0=JSON.parse(JSON.stringify(PRE.all)),orb=null;
 function setCam(v){s.rear=v=='rear';if(!s.rear)s.cam=v;g0=JSON.parse(JSON.stringify(PRE[v]))}
 const rc=new THREE.Raycaster(),pln=new THREE.Plane(new THREE.Vector3(0,0,1),-.25),v2=new THREE.Vector2(),hv=new THREE.Vector3();
-const ray=(e,camera)=>{const r=cv.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);rc.setFromCamera(v2,camera);return rc};
+const ray=(e,camera)=>{const r=cv.getBoundingClientRect();if(window.Aim&&Aim.locked)v2.set(0,0);else v2.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);rc.setFromCamera(v2,camera);return rc};
 function map(e){return ray(e,cam).ray.intersectPlane(pln,hv)?{x:450+hv.x*100,y:300-hv.y*100,cx:e.clientX,cy:e.clientY}:{x:-99,y:-99,cx:e.clientX,cy:e.clientY}}
 /* screws are hit-tested in screen pixels at their real depth: the flat plane under the pointer drifts off the screw head when the camera is angled */
 function scrDist(q,p){const r=cv.getBoundingClientRect(),v=V3(q.x,q.y,q.z).project(cam);return Math.hypot(r.left+(v.x+1)/2*r.width-p.cx,r.top+(1-v.y)/2*r.height-p.cy)}

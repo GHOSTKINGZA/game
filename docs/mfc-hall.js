@@ -155,5 +155,5 @@ function serve(dt){const p=wf.g.position;if(path.length){const [tx,tz]=path[0],d
  else{Shop.anim(wt,dt,false,{carry:1});if(leg_==1){let r=Math.PI/2-wf.g.rotation.y;r=Math.atan2(Math.sin(r),Math.cos(r));wf.g.rotation.y+=r*Math.min(1,dt*6)}if((wait-=dt)<=0){if(leg_==0){leg_=1;path=go([p.x,p.z],STOP[k_++%STOP.length]);wait=2.6}else{leg_=0;path=go([p.x,p.z],HOME);wait=3.2}}}
  const bow=leg_==1&&!path.length?Math.sin(Math.min(1,Math.max(0,(2.6-wait)/1.1))*Math.PI)*.3:0;if(bow)wf.body.rotation.x=bow;const y=wf.g.rotation.y;tray.position.set(p.x+Math.sin(y)*(.40+bow*.25),1.03-bow*.28,p.z+Math.cos(y)*(.40+bow*.25));tray.rotation.y=y;tray.userData.food.visible=leg_==1&&(path.length>0||wait>1.6)}
 let last=performance.now();const _f=Shop.frame;Shop.frame=function(){const n=performance.now(),dt=Math.max(0,Math.min(.06,(n-last)/1000));last=n;const c=Shop.camera.position,on=c.x>28.5&&c.x<X1+.4&&c.z>-9.5&&c.z<4.3;g.visible=on;customers(dt,on);if(on){fan.rotation.y-=dt*9;serve(dt);tube.color.setScalar(.97+.03*Math.sin(n/37)*Math.sin(n/420))}return _f.apply(this,arguments)};
-MFC.group=g;MFC.movers=[wf.g,tray,fan];MFC.waiter=wf;Object.defineProperty(MFC,'customers',{get:()=>cs});
+MFC.group=g;MFC.movers=[wf.g,tray,fan];MFC.waiter=wf;MFC.sit=sit;Object.defineProperty(MFC,'customers',{get:()=>cs});
 })();

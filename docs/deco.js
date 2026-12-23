@@ -164,7 +164,7 @@ function wCan(x,z){const R=1.3;if(x<-21+R||x>21-R||z<-11.85+R||z>19-R)return fal
 function walkStart(look){if(walk.on)return;if(walk.f){sc.remove(walk.f.g);walk.f=null}WN.build(sc,new Set([big.g,items.door,idleT&&idleT.f.g]),[]);const lk=Object.assign({female:false,skin:0xe0ac84,shirt:0xb3121f,pants:0x222222,hair:0x14100e,acc:1,acc2:1,h:1},look||{},{noModel:1});
  walk.p=null;if(walk.f)sc.remove(walk.f.g);walk.f=(typeof Hero!='undefined'&&Hero.ready&&Hero.make())||Shop.figure(lk);walk.f.g.scale.multiplyScalar(W_SC);walk.f.g.position.set(-18.8,F,-7.2);walk.f.g.traverse(o=>{o.castShadow=true});sc.add(walk.f.g);
  walk.on=true;walk.yaw=Math.PI*.2;walk.pitch=-.12;walk.y=0;walk.vy=0;walk.third=true;walk.fov0=cam.fov;cam.fov=68;cam.updateProjectionMatrix();
- say2('🚶 เดินในห้องช่างได้แล้ว · WASD เดิน · ลากเมาส์มอง · Space กระโดด · V สลับมุมมอง · เดินเข้าประตูเพื่อกลับหน้าร้าน · Esc ไปที่โต๊ะ','🚶 Walk the workshop · WASD · drag to look · Space jump · V switch view · door → shop · Esc → desk');if(typeof ui=='function')ui()}
+ say2('🚶 เดินในห้องช่างได้แล้ว · WASD เดิน · ขยับเมาส์เพื่อหัน · Space กระโดด · V สลับมุมมอง · เดินเข้าประตูเพื่อกลับหน้าร้าน · Esc ไปที่โต๊ะ','🚶 Walk the workshop · WASD · move the mouse to look · Space jump · V switch view · door → shop · Esc → desk');if(typeof ui=='function')ui()}
 function walkStop(){if(!walk.on)return;walk.on=false;if(walk.f){sc.remove(walk.f.g);walk.f=null}cam.fov=walk.fov0||40;cam.updateProjectionMatrix();for(const k in walk.keys)delete walk.keys[k];if(typeof ui=='function')ui()}
 addEventListener('keydown',e=>{if(!walk.on||s.view!='bench')return;if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName)||PC.isOpen||(typeof Arcade!='undefined'&&Arcade.isOpen))return;
  const k=keyName(e);if(k=='escape'){walkStop();e.stopImmediatePropagation();e.preventDefault();return}
@@ -172,7 +172,7 @@ addEventListener('keydown',e=>{if(!walk.on||s.view!='bench')return;if(/INPUT|TEX
  e.preventDefault();e.stopImmediatePropagation()},true);
 addEventListener('keyup',e=>{delete walk.keys[keyName(e)]},true);addEventListener('blur',()=>{for(const k in walk.keys)delete walk.keys[k]});
 cv.addEventListener('pointerdown',e=>{if(walk.on&&s.view=='bench')walk.drag={x:e.clientX,y:e.clientY}});
-addEventListener('pointermove',e=>{if(!walk.drag||!walk.on)return;walk.yaw-=(e.clientX-walk.drag.x)*.0045;walk.pitch=Math.max(-1.2,Math.min(1.1,walk.pitch-(e.clientY-walk.drag.y)*.0035));walk.drag={x:e.clientX,y:e.clientY}});
+addEventListener('pointermove',e=>{if(!walk.drag||!walk.on)return;if(!Aim.free(e))Aim.turn((e.clientX-walk.drag.x)*1.4,(e.clientY-walk.drag.y)*1.35);walk.drag={x:e.clientX,y:e.clientY}});
 addEventListener('pointerup',()=>{walk.drag=null});
 const wv=new THREE.Vector3();
 const slideW=(P,mx,mz,ok)=>{const x=P.x,z=P.z;if(ok(x+mx,z))P.x+=mx;if(ok(P.x,z+mz))P.z+=mz;const want=Math.hypot(mx,mz),got=Math.hypot(P.x-x,P.z-z);if(got>want*.6)return;   /* blocked: glide round the obstacle instead of sticking to it */
@@ -183,7 +183,7 @@ function walkTick(dt){const f=walk.f,g=f.g,K=walk.keys;if(window.Pad){Pad.show(t
  const crouch=!!(K.c||K.control),run=!!K.shift&&!crouch;
  if(walk.y<=.05)unstickW(g.position,wCan,walk,dt);   /* never trapped inside furniture */
  let moving=false;if(fw||rt){const sp=(crouch?4:run?19:9)*dt,fx=Math.sin(walk.yaw),fz=Math.cos(walk.yaw),len=Math.hypot(fw,rt),mx=(fx*fw-fz*rt)/len*sp,mz=(fz*fw+fx*rt)/len*sp,x=g.position.x,z=g.position.z;
-  slideW(g.position,mx,mz,wCan);moving=Math.hypot(g.position.x-x,g.position.z-z)>sp*.2;walk.dir=Math.atan2(mx,mz)}
+  slideW(g.position,mx,mz,wCan);moving=Math.hypot(g.position.x-x,g.position.z-z)>sp*.2;walk.dir=Math.atan2(mx,mz);if(walk.third)Aim.follow(walk,walk.dir,dt)}
  if(!walk.third)g.rotation.y=walk.yaw;else{let dlt=(moving?walk.dir:g.rotation.y)-g.rotation.y;dlt=Math.atan2(Math.sin(dlt),Math.cos(dlt));g.rotation.y+=dlt*Math.min(1,dt*6)}
  walk.vy-=40*dt;walk.y=Math.max(0,walk.y+walk.vy*dt);if(walk.y==0)walk.vy=0;g.position.y=F+walk.y;g.visible=walk.third;
  walk.p=walk.p||{t:0,speed:1};walk.p.f=f;walk.p.t+=dt;walk.p.v=crouch?.75:run?3.6:1.6;Shop.anim(walk.p,dt,moving,{run,crouch,air:walk.y>.05});walk.crouch=crouch;

@@ -195,21 +195,17 @@ function shopDecor(){if(typeof Shop=='undefined'||!Shop.scene||Shop.scene.userDa
   const sh=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,.34,16,1,true),new THREE.MeshStandardMaterial({color:0xffe9b0,emissive:0xffd68a,emissiveIntensity:.9,side:THREE.DoubleSide}));sh.position.y=1.6;lamp.add(sh);
   const clk=new THREE.Mesh(new THREE.CircleGeometry(.28,28),new THREE.MeshBasicMaterial({map:T(128,128,(c,w,h)=>{c.fillStyle='#fff';c.beginPath();c.arc(64,64,62,0,7);c.fill();c.strokeStyle='#222';c.lineWidth=6;c.stroke();c.lineCap='round';c.beginPath();c.moveTo(64,64);c.lineTo(64,28);c.moveTo(64,64);c.lineTo(88,74);c.stroke();c.fillStyle='#b3121f';c.beginPath();c.arc(64,64,5,0,7);c.fill();for(let i=0;i<12;i++){const a=i*Math.PI/6;c.beginPath();c.moveTo(64+Math.sin(a)*50,64-Math.cos(a)*50);c.lineTo(64+Math.sin(a)*57,64-Math.cos(a)*57);c.lineWidth=4;c.stroke()}})}));clk.position.set(5.93,2.75,2.7);clk.rotation.y=-Math.PI/2;S.add(clk);
   const rim=new THREE.Mesh(new THREE.TorusGeometry(.29,.025,8,28),mt(0x20242d));rim.position.set(5.92,2.75,2.7);rim.rotation.y=-Math.PI/2;S.add(rim)}
- [[-5.35,-4.35]].forEach(([x,z],i)=>{const g=new THREE.Group();g.position.set(x,0,z);S.add(g);
-  const pot=new THREE.Mesh(new THREE.CylinderGeometry(.26,.2,.42,16),mt(i%2?0xe8e2d4:0xb5603a));pot.position.y=.21;g.add(pot);
-  const lm=mt(0x2f9e4f,{roughness:.7});for(let k=0;k<9;k++){const a=k/9*6.28,l=new THREE.Mesh(new THREE.SphereGeometry(.3,10,8),lm);l.scale.set(.32,1.5,.12);l.position.set(Math.cos(a)*.14,.8+(k%3)*.12,Math.sin(a)*.14);l.rotation.z=Math.cos(a)*.45;l.rotation.x=-Math.sin(a)*.45;g.add(l)}});
+ {const p=Props.plant('broad','clay',1.25);p.position.set(-5.35,0,-4.35);S.add(p)}
  /* facade: window flower boxes, door planters, welcome mat, string lights */
  const leaf=mt(0x2f9e4f,{roughness:.8}),bloom=[0xff4d6d,0xffd166,0xff9ff3,0xffffff];
- [-3.42,3.42].forEach((x,k)=>{bx(3.5,.24,.34,0x6b4226,x,.64,-5.32);for(let i=0;i<14;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.1,8,6),i%2?mt(bloom[(i+k)%4],{roughness:.6}):leaf);f.position.set(x-1.6+i*.245,.82+(i%3)*.04,-5.32+((i%2)-.5)*.1);S.add(f)}});
- [-1.8,1.8].forEach((x,i)=>{const g=new THREE.Group();g.position.set(x,0,-5.55);S.add(g);const p=new THREE.Mesh(new THREE.CylinderGeometry(.3,.24,.5,16),mt(i?0x2d3748:0xe8e2d4,{roughness:.5}));p.position.y=.25;g.add(p);
-  for(let k=0;k<5;k++){const b=new THREE.Mesh(new THREE.IcosahedronGeometry(.3-k*.03,1),leaf);b.position.set((k%2?.06:-.06),.62+k*.2,0);b.scale.set(1,.9,1);g.add(b)}});
+ [-3.42,3.42].forEach((x,k)=>{bx(3.5,.24,.34,0x6b4226,x,.64,-5.32);{const b=Props.bag();for(let i=0;i<8;i++)Props.bush(b,-1.55+i*.443,.88,0,.17,{n:34,bloom:3,c:['#ff5f7e','#ffd166','#f7a8cf','#ffffff'][(i+k)%4]});const f=Props.mesh(Props.geo(b));f.position.set(x,0,-5.32);S.add(f)}});
+ [-1.8,1.8].forEach((x,i)=>{const p=Props.plant('cone',i?'dark':'stone',1.3);p.position.set(x,0,-5.55);S.add(p)});
  const mat=add(new THREE.PlaneGeometry(1.5,.8),new THREE.MeshStandardMaterial({roughness:1,map:T(256,136,(c,w,h)=>{c.fillStyle='#b3121f';c.fillRect(0,0,w,h);c.strokeStyle='#ffe9a8';c.lineWidth=6;c.strokeRect(8,8,w-16,h-16);c.fillStyle='#fff';c.font='bold 40px "Sign Mitr",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('WELCOME',w/2,h/2)})}),0,.016,-5.55);mat.rotation.x=-Math.PI/2;
  {const n=22,bm=new THREE.MeshBasicMaterial({color:0xfff0b8}),wire=[];for(let i=0;i<n;i++){const t=i/(n-1),x=-5.9+t*11.8,y=2.5-Math.sin(t*Math.PI*4)*0+(-.18)*Math.abs(Math.sin(t*Math.PI*4));const b=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),bm);b.position.set(x,y,-6.12);S.add(b)}}
  /* street across the road: flower pots, café tables with umbrellas, pennant bunting */
  const UC=[0xff6b81,0xffd166,0x4fd1c5,0xa29bfe,0xff9f43];
  for(let i=0;i<10;i++){const cx=-27+i*6;
-  [-2.3,2.3].forEach((dx,k)=>{const g=new THREE.Group();g.position.set(cx+dx,.12,-17.7);S.add(g);const p=new THREE.Mesh(new THREE.CylinderGeometry(.22,.17,.34,12),mt(UC[(i+k)%5],{roughness:.6}));p.position.y=.17;g.add(p);
-   for(let b=0;b<4;b++){const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.17,1),b%2?leaf:mt(bloom[(b+i)%4],{roughness:.6}));l.position.set((b%2?.07:-.07),.42+b*.09,(b>1?.05:-.05));g.add(l)}});
+  [-2.3,2.3].forEach((dx,k)=>{const p=Props.plant((i+k)%3?'bloom':'bush','clay',.95,'#'+new THREE.Color(UC[(i+k)%5]).lerp(new THREE.Color(0xb08a6a),.35).getHexString());p.position.set(cx+dx,.012,-17.7);S.add(p);Shop.DIST.push(p)});
   if(i%3==1){const g=new THREE.Group();g.position.set(({1:-10.6,4:1.4,7:7.4})[i],.12,-16.5);   /* beside a shop door, clear of every lamp, pole, traffic light and tree (an umbrella is .95 wide) */S.add(g);const col=UC[i%5];
    const t=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.05,18),mt(0xf5efe6));t.position.y=.72;g.add(t);const l=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.72,8),mt(0x555555));l.position.y=.36;g.add(l);
    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.9,8),mt(0xdddddd));pole.position.set(0,.95,0);g.add(pole);
