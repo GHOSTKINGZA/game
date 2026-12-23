@@ -462,7 +462,7 @@ function benchFrame(dt,T){
  const on=s.pw||s.rgb.preview||T<(s.rgbDemo||0),so=on&&s.rgb.mode!='off'&&s.led;let lit=so?1:0;paintStrip(so,T);
  rgb.forEach(r=>{const l=on&&s.rgb.mode!='off'&&rgbCan(r.tag);if(l){rgbColor(tmpC,r.o,T);r.m.color.setRGB(.08,.08,.08);r.m.emissive.copy(tmpC).lerp(WHITE,.22);r.m.emissiveIntensity=1;lit++}else{r.m.color.set(0x3a3e47);r.m.emissive.set(0x08090b)}if(r.g){r.g.material.opacity=l?(s.dim?.6:.34):0;if(l)r.g.material.color.copy(tmpC)}});
  fanSpd+=((s.pw?24:0)-fanSpd)*Math.min(1,dt*(s.pw?1.3:.5));fans.forEach(f=>{f.rotation.z-=dt*fanSpd;const u=f.userData,k=Math.min(1,fanSpd/24);if(u.blur){u.blur.material.opacity=.32*k;u.mat.opacity=1-.6*k}});pl2.intensity=lit?(s.dim?1.5:.7)*s.rgb.bright:0;if(lit)rgbColor(pl2.color,180,T);
- hemi.intensity+=((s.dim?.12:.40)-hemi.intensity)*.1;dl.intensity+=((s.dim?.12:.52)-dl.intensity)*.1;
+ hemi.intensity+=((s.dim?.31:.46)-hemi.intensity)*.1;dl.intensity+=((s.dim?.22:.52)-dl.intensity)*.1;hemi.color.setRGB(1,s.dim?.88:.97,s.dim?.74:.93);
  ledM.material.emissive.set(s.fail?(Math.sin(T*12)>0?0xff3333:0x330000):s.pw?0x44ff44:0x113311);
  sm.forEach(q=>{const v=!!s.inst[q.part];q.g.visible=v;if(!v)return;const p=s.scr[q.k]||0;q.rg.visible=p<100;q.rg.scale.setScalar(1+.15*Math.sin(T*6));q.rg.material.emissive.set(p?0xf5b942:0x4fd1c5);q.rg.material.color.set(p?0xf5b942:0x4fd1c5);q.h.position.z=(1-p/100)*.06;q.h.rotation.z=-p*.12});
  const z=s.sel&&P[s.sel]&&!got(s.sel)&&!s.panelOn?P[s.sel].z:null;zo.visible=!!z;if(z){zo.position.copy(V3(z[0]+z[2]/2,z[1]+z[3]/2,.3));zo.scale.set(z[2]/100+.1,z[3]/100+.1,.4+.02*Math.sin(T*6));zo.material.color.set(inZ(z,s.pt)?0x55ff55:0x4fd1c5)}
