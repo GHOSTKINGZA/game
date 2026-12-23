@@ -5,7 +5,7 @@ const KEY='pcsim_meta';
 const blank=()=>({xp:0,lv:1,combo:0,best:0,day:0,lost:0,quests:[],ev:null,up:{},bank:0,gold:0,used:{},buff:{},perm:{},deco:{}});
 const pm=k=>M.perm&&M.perm[k]||0;   /* permanent perks bought in street shops (town.js) */
 const bf=k=>M.buff&&M.buff.day===s.day&&M.buff[k]||0;   /* today's buff from a street shop (town.js) */
-const M=Object.assign(blank(),(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}})());
+const M=(()=>{try{return keepTypes(blank(),JSON.parse(localStorage.getItem(KEY)))}catch(e){return blank()}})();M.lv=Math.max(1,Math.floor(M.lv));M.xp=Math.max(0,M.xp);
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){}};
 const need=l=>150+100*(l-1);
 const R=a=>a[Math.floor(Math.random()*a.length)];
@@ -149,7 +149,7 @@ UI4.fanfare=function(){_fan.apply(this,arguments);if(!pending)return;
 /* ---------- ฮุกเล็กๆ สำหรับภารกิจ ---------- */
 const _xmp=window.xmpOn;if(_xmp)window.xmpOn=function(){const was=RL().xmp;_xmp.apply(this,arguments);if(!was&&RL().xmp)prog('xmp')};
 const _paste=window.pickPaste;if(_paste)window.pickPaste=function(k){_paste.apply(this,arguments);if(k=='pea')prog('pea')};
-const _start=window.startGame;window.startGame=function(how){if(how=='new'){Object.assign(M,blank());rmUps();keep()}return _start.apply(this,arguments)};
+addEventListener('newshop',()=>{const inv=M.inv;for(const k in M)if(k!='inv')delete M[k];Object.assign(M,blank(),{goldP:40000});if(inv)inv.length=0;rmUps();keep()});   /* only once the player has really confirmed: this used to wipe the level and upgrades even after Cancel */
 
 /* ---------- อัปเกรดร้าน (มีของจริงในฉาก) ---------- */
 const objs={};

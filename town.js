@@ -94,9 +94,11 @@ const MENU={
   Object.assign(I('สปอนเซอร์ทีมอีสปอร์ต','Sponsor an esports team',8000,'ชื่อร้านดัง ลูกค้าพิเศษมาบ่อยขึ้น ถาวร','Famous shop: more special customers forever',()=>{mark('esport');perm('special',.3)}),one('esport'))]},
  'ธนาคาร':{ic:'🏦',bank:true},'ร้านทอง':{ic:'🪙',gold:true},
  'คลินิก':{ic:'🏥',heal:true},'ร้านยา':{ic:'💊',heal:true}};
+/* the shop signs are Thai; English players get the name in the window and on the button */
+const EN={'ร้านกาแฟ':'Café','ร้านเบเกอรี่':'Bakery','มินิมาร์ท':'Minimart','ก๋วยเตี๋ยว':'Noodle shop','ซ่อมมือถือ':'Phone repair','ร้านหนังสือ':'Bookshop','ร้านถ่ายเอกสาร':'Copy shop','ร้านเสื้อผ้า':'Clothes shop','ร้านอุปกรณ์ไอที':'IT gear shop','ร้านไอศกรีม':'Ice cream shop','ร้านดอกไม้':'Flower shop','ร้านเกม':'Game shop','ธนาคาร':'Bank','ร้านทอง':'Gold shop','คลินิก':'Clinic','ร้านยา':'Pharmacy'},tn=t=>s.lang=='en'&&EN[t]||t;
 function quiz(){const q=QUIZ[Math.floor(Math.random()*QUIZ.length)];
  modal(`<h2>📱 ${L(['ควิซช่าง','Tech quiz'])}</h2><div class="speech">${L(q[0])}</div><div class="menu">${q[1].map((a,i)=>`<button onclick="Town.answer(${i},${q[2]})">${L(a)}</button>`).join('')}</div>`)}
-function answer(i,ok){M.used[today()+':quiz']=(M.used[today()+':quiz']||0)+1;if(i===ok){s.money+=300;Meta.addXP(25);toast('✅ '+L(['ถูกต้อง! +฿300 +25 XP','Correct! +฿300 +25 XP']));if(typeof FX!='undefined')FX.sparks(16)}else{toast('❌ '+L(['ยังไม่ถูก ลองใหม่พรุ่งนี้','Not quite — try again tomorrow']));if(typeof bad=='function')bad()}save();ui();unmodal()}
+function answer(i,ok){M.used[today()+':quiz']=(M.used[today()+':quiz']||0)+1;if(i===ok){s.money+=300;Meta.addXP(25);toast('✅ '+L(['ถูกต้อง! +฿300 +25 XP','Correct! +฿300 +25 XP']));if(typeof FX!='undefined')FX.sparks(16)}else{toast('❌ '+L(M.used[today()+':quiz']<3?['ยังไม่ถูก ลองข้อต่อไปได้เลย','Not quite — try the next one']:['ยังไม่ถูก พรุ่งนี้มาลองใหม่','Not quite — try again tomorrow']));if(typeof bad=='function')bad()}save();ui();unmodal()}
 
 /* ---------- ธนาคาร / ร้านทอง ---------- */
 let lastDay=null;
@@ -115,7 +117,7 @@ function open(z){if(!z)return;cur=z;daily();const m=MENU[z.type]||{ic:'🏪',ite
  else if(m.heal)body=(s.hurt||(typeof Surv!='undefined'&&Surv.hp<100))?`<p>${s.hurt?L(['คุณบาดเจ็บอยู่ รักษาเลยไหม?','You are hurt. Get treated?']):L(['เลือดไม่เต็ม ('+Math.round(Surv.hp)+'/100) ให้เติมเลือดไหม?','HP is low ('+Math.round(Surv.hp)+'/100). Top up?'])}</p><div class="center"><button class="go" onclick="Shop.heal();unmodal()">💊 ${L(['รักษา','Treat'])} ${baht(s.hurt?500:200)}</button></div>`:`<p>${L(['สุขภาพแข็งแรงดี ไม่ต้องรักษา','You are healthy — nothing to treat'])}</p>`;
  else body=m.items.map((it,i)=>{const can=!it.ok||it.ok();return `<div class="up4l"><img class="pp" alt="" src="${window.ProdPic?ProdPic(it.n[1]):''}"><span><strong>${L(it.n)}</strong><br><small>${L(it.d)}</small></span>${can?`<button class="go" onclick="Town.buy(${i})">${it.p?baht(it.p):L(['ฟรี','Free'])}</button>`:`<small class="mu">${L(it.no||['-','-'])}</small>`}</div>`}).join('');
  const b=buff(),pc=v=>Math.round(v*100),act=[b.xp&&`XP ×${b.xp}`,b.tip&&`${L(['ทิป','tips'])} +${pc(b.tip)}%`,b.pat&&`${L(['ลูกค้าใจเย็น','patience'])} ×${b.pat}`,b.special&&L(['ลูกค้าพิเศษ ×2','special ×2'])].filter(Boolean),pm=M.perm,per=[pm.xp&&`XP +${pc(pm.xp)}%`,pm.tip&&`${L(['ทิป','tips'])} +${pc(pm.tip)}%`,pm.pat&&`${L(['ลูกค้าใจเย็น','patience'])} +${pc(pm.pat)}%`].filter(Boolean);
- modal(`<h2>${m.ic} ${z.type}</h2><p class="mu">${L(m.hi||['พนักงาน: สวัสดีค่ะ รับอะไรดีคะ?','Staff: Hello! What can I get you?'])} · ${baht(s.money)}</p>${body}${act.length?`<p class="okc">✨ ${L(['บัฟวันนี้','Today\'s buffs'])}: ${act.join(' · ')}</p>`:''}${per.length?`<p class="mu">♾ ${L(['ถาวร','Permanent'])}: ${per.join(' · ')}</p>`:''}<div class="center"><button onclick="unmodal()">${L(['ออกจากร้าน','Leave'])}</button></div>`)}
+ modal(`<h2>${m.ic} ${tn(z.type)}</h2><p class="mu">${L(m.hi||['พนักงาน: สวัสดีค่ะ รับอะไรดีคะ?','Staff: Hello! What can I get you?'])} · ${baht(s.money)}</p>${body}${act.length?`<p class="okc">✨ ${L(['บัฟวันนี้','Today\'s buffs'])}: ${act.join(' · ')}</p>`:''}${per.length?`<p class="mu">♾ ${L(['ถาวร','Permanent'])}: ${per.join(' · ')}</p>`:''}<div class="center"><button onclick="unmodal()">${L(['ออกจากร้าน','Leave'])}</button></div>`)}
 function buyItem(i){const m=MENU[cur&&cur.type];const it=m&&m.items[i];if(!it||(it.ok&&!it.ok()))return;if(it.p&&!pay(it.p))return;const r=it.go();if(r=='stay'){save();ui();return}done('✅ '+L(it.n)+' — '+L(it.d))}
 
 /* ---------- ของตกแต่งในร้านเรา (ซื้อจากร้านข้างทาง) ---------- */
@@ -143,7 +145,7 @@ const btn=document.createElement('button');btn.className='go';btn.style.cssText=
 btn.onclick=()=>open(nearZone());
 let shown=null;
 setInterval(()=>{for(const k in D)if(!M.deco||!M.deco[k]){D[k].parent&&D[k].parent.remove(D[k]);delete D[k]}const st=$('acts');if(st&&btn.parentNode!==st)st.appendChild(btn);
- const z=s.view=='shop'&&!Shop.nearCab&&!Shop.nearBtn&&!(s.hurt&&Shop.nearPharm)?nearZone():null;if(z!==shown){shown=z;btn.style.display=z?'block':'none';if(z)btn.textContent=`${(MENU[z.type]||{ic:'🏪'}).ic} ${L(['เข้าร้าน','Enter'])} ${z.type} (F)`}},150);
+ const z=s.view=='shop'&&!Shop.nearCab&&!Shop.nearBtn&&!(s.hurt&&Shop.nearPharm)?nearZone():null;const lb=z?`${(MENU[z.type]||{ic:'🏪'}).ic} ${L(['เข้า','Enter: '])}${tn(z.type)} (F)`:'';if(lb!==shown){shown=lb;btn.style.display=z?'block':'none';if(z)btn.textContent=lb}},150);
 addEventListener('keydown',e=>{if(e.code!='KeyF'||e.repeat||s.view!='shop'||$('cz').className=='on'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName))return;
  if(Shop.nearCab||Shop.nearBtn||(s.hurt&&Shop.nearPharm))return;const z=nearZone();if(z){e.preventDefault();open(z)}});
 daily();

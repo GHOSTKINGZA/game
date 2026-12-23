@@ -56,9 +56,11 @@ function info(){if(!s.job)return null;
   if(RQ().some(id=>s.cab[id]&&!s.cab[id].neat&&!s.cab[id].w))r.warn.push(['ยังมีสายที่ไม่ได้จัด: แตะที่สาย หรือกด 🪄 จัดให้อัตโนมัติ ในแท็บสายในเคส (คะแนนจัดสายจะไม่เต็ม)','Some cables are untidy: tap a cable or press 🪄 Auto-tidy in the Cables tab (lower cable score)']);return r}
  const k=grp.find(x=>!done(x));if(!k)return r;key=k;r.focus=FOCUS[k]||'all';
  const t=trayKey(k),nm=pname(k);r.key=t;r.tab='parts';
- if(k=='paste'){r.act=s.sel=='paste'?['ลากไปวางที่กรอบกลางซีพียู','Drag it onto the CPU outline']:['เลือก “ซิลิโคน” ในถาด แล้ววางที่ซีพียู','Pick “thermal paste” in the tray and put it on the CPU']}
+ const off=k=='paste'&&s.inst.cooler;   /* cooler on, no paste under it (the overheating repair): it has to come off first */
+ if(off){r.key='pull';r.act=['ถอดชุดระบายความร้อนออกก่อน: เลือก ✋ ถอด แล้วแตะที่พัดลมซีพียู','Take the CPU cooler off first: pick ✋ Remove, then tap the cooler']}
+ else if(k=='paste'){r.act=s.sel=='paste'?['ลากไปวางที่กรอบกลางซีพียู','Drag it onto the CPU outline']:['เลือก “ซิลิโคน” ในถาด แล้ววางที่ซีพียู','Pick “thermal paste” in the tray and put it on the CPU']}
  else r.act=s.sel==t?['ลากไปวางที่กรอบเรืองแสง (หรือคลิกที่กรอบ)','Drag it to the glowing outline (or click the outline)']:['ลาก “'+nm+'” ไปวางที่กรอบเรืองแสง','Drag “'+nm+'” to the glowing outline'];
- try{const z=P[t].z;if(z)r.pin=Object.assign(zc(z),{t:['วางที่นี่','Drop here']})}catch(e){}
+ try{const z=P[t].z;if(z)r.pin=Object.assign(zc(z),{t:off?['ถอดตรงนี้','Take this off']:['วางที่นี่','Drop here']})}catch(e){}
  return r}
 
 /* ---------- วาดแถบด้านบน + ลูกศรชี้ ---------- */
@@ -133,7 +135,7 @@ function undo(){
   if(e.t=='part'){if(!s.inst[e.k])continue;
    if(Object.keys(P).some(x=>x!=e.k&&s.inst[x]&&P[x].need==e.k)||Object.keys(s.cab).some(id=>C[id].need==e.k||(e.k=='psu'&&C[id].req))){logv.push(e);say(['ถอดชิ้นส่วนที่ติดอยู่บนชิ้นนี้ก่อน','Remove what is mounted on it first']);bad();return}
    if(P[e.k].sc)P[e.k].sc.forEach((_,i)=>delete s.scr[e.k+i]);
-   const v=s.var[e.k];if(v)s.own[v]=(s.own[v]||0)+1;delete s.inst[e.k];delete s.var[e.k];if(e.k=='cpu')delete s.inst.paste;
+   const v=s.var[e.k];if(v)s.own[v]=(s.own[v]||0)+1;delete s.inst[e.k];delete s.var[e.k];if(e.k=='cpu'){delete s.inst.paste;delete RL().cpu;delete RL().paste}if(e.k=='paste')delete RL().paste;
    changed();tone(350,.12,'triangle');say(['↶ ย้อนกลับแล้ว — ชิ้นส่วนกลับไปอยู่ในถาด','↶ Undone — the part is back in the tray']);ui();return}
   if(e.t=='cab'){if(!s.cab[e.id])continue;delete s.cab[e.id];changed();tone(300,.1);say(['↶ ถอดสายออกแล้ว','↶ Cable unplugged']);ui();return}
   if(e.t=='fan'){if(!s.fn)continue;s.fn--;s.own.fan=(s.own.fan||0)+1;changed();tone(350,.12,'triangle');say(['↶ ถอดพัดลมแล้ว','↶ Fan removed']);ui();return}

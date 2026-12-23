@@ -893,8 +893,8 @@ function pan(dx,dy){const P=goal.pan;if(!P)return;const k=goal.r*.0016;const rx=
  goal.t[0]=clamp(goal.t[0]-dx*k*rx,P[0][0],P[0][1]);goal.t[2]=clamp(goal.t[2]-dx*k*rz,P[2][0],P[2][1]);goal.t[1]=clamp(goal.t[1]+dy*k,P[1][0],P[1][1])}
 const ptrs=new Map();
 cv.addEventListener('contextmenu',e=>{if(s.view=='shop')e.preventDefault()});
-cv.addEventListener('pointerdown',e=>{if(s.view!='shop')return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,pan:e.button==2||e.button==1||e.shiftKey||ptrs.size>1}});
-addEventListener('pointermove',e=>{if(!drag||s.view!='shop')return;const prev=ptrs.get(e.pointerId);if(prev){prev.px=prev.x;prev.py=prev.y;prev.x=e.clientX;prev.y=e.clientY}
+cv.addEventListener('pointerdown',e=>{if(s.view!='shop')return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});drag={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,pan:e.button==2||e.button==1||e.shiftKey||ptrs.size>1}});
+addEventListener('pointermove',e=>{if(!drag||s.view!='shop')return;const prev=ptrs.get(e.pointerId);if(!prev)return;   /* a finger on the walking stick must not turn the view */{prev.px=prev.x;prev.py=prev.y;prev.x=e.clientX;prev.y=e.clientY}
  if(ptrs.size>1){if(prev)pan((e.clientX-prev.px)/ptrs.size,(e.clientY-prev.py)/ptrs.size);drag.x=e.clientX;drag.y=e.clientY;drag.x0=-1e4;return}
 if(pov){if(!Aim.free(e))Aim.turn((e.clientX-drag.x)*1.4,(e.clientY-drag.y)*1.35);drag.x=e.clientX;drag.y=e.clientY;return}
  if(drag.pan||e.shiftKey)pan(e.clientX-drag.x,e.clientY-drag.y);else{const l=goal.lim;goal.th=clamp(goal.th-(e.clientX-drag.x)*.005,l[0],l[1]);goal.ph=clamp(goal.ph-(e.clientY-drag.y)*.004,l[2],l[3])}
@@ -907,7 +907,7 @@ function keyPan(dt){if(s.view!='shop'||pov)return;const v=420*dt;let dx=0,dy=0;i
  const fw=(held.w?1:0)-(held.s?1:0);if(fw&&goal.pan){const P=goal.pan,sp=fw*dt*goal.r*.45;goal.t[0]=clamp(goal.t[0]-Math.sin(cur.th)*sp,P[0][0],P[0][1]);goal.t[2]=clamp(goal.t[2]-Math.cos(cur.th)*sp,P[2][0],P[2][1]);goal.r=clamp(goal.r*(1-fw*dt*.35),goal.lim[4],goal.lim[5])}
  if(held.q)goal.th=clamp(goal.th+dt*1.2,goal.lim[0],goal.lim[1]);if(held.e)goal.th=clamp(goal.th-dt*1.2,goal.lim[0],goal.lim[1])}
 function camBtn(a){if(a=='reset'){goal=JSON.parse(JSON.stringify(VIEWS[view]));return}const d={l:[90,0],r:[-90,0],u:[0,90],dn:[0,-90]}[a];if(d)pan(d[0],d[1]);else if(a=='in')goal.r=clamp(goal.r*.85,goal.lim[4],goal.lim[5]);else if(a=='out')goal.r=clamp(goal.r*1.18,goal.lim[4],goal.lim[5])}
-addEventListener('pointerup',e=>{if(!drag||s.view!='shop')return;const mv=Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0);drag=null;if(mv>8||e.target!=cv)return;const r=ray(e,camera);
+addEventListener('pointerup',e=>{if(!drag||s.view!='shop'||e.pointerId!==drag.id)return;const mv=Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0);drag=null;if(mv>8||e.target!=cv)return;const r=ray(e,camera);
  for(const p of queue()){if(r.intersectObject(p.f.g,true).length){clearTimeout(clickT);clickT=setTimeout(()=>talk(p),280);return}}
  if(r.intersectObject(backDoor,true).length){goWorkshop();return}
  const xb=r.intersectObjects(btns.map(b=>b.g),true).find(h=>h.object.userData.xbtn);if(xb){pressCross();return}
@@ -1119,6 +1119,7 @@ function povTick(dt){if(!pov)return false;const p=pov.p,g=p.f.g;if(p.gone){exitP
   if(!f.hero){f.legs.forEach(l=>{jt(l,'x',-1.6,1.6,R(-.6,.6));jt(l,'z',-.7,.7,R(-.4,.4))});(f.knees||[]).forEach(k=>jt(k,'x',0,2.2,R(.2,1.4)));
   f.arms.forEach(a=>{jt(a,'x',-3,1.5,R(-2.2,.6));jt(a,'z',-1.6,1.6,R(-1.2,1.2));jt(a.userData.fore,'x',-2.2,0,R(-1.6,-.2))});jt(f.head,'x',-.8,.8,R(-.5,.5));jt(f.head,'z',-.6,.6,R(-.4,.4));jt(f.body,'z',-.5,.5,R(-.3,.3));}
   s.hurt=1;pov.dead={t:3,vx:dir*(c.sp*2.2+4),vy:R(7,9),vz:R(-2.5,2.5),wx:R(-9,9),wy:R(-6,6),wz:-dir*R(6,11),J,kick(k){J.forEach(j=>j.v+=R(-10,10)*k)}};pov.third=true;pov.dist=4;st_flash();const a=0;tone(90,.5,'sawtooth',.18,.3);tone(160,.25,'square',.12,.5);tone(1200,.3,'sawtooth',.05,.2,.05);return false}}
+ if(window.Pad){Pad.show(true,()=>{if(!pov||pov.dead||s.hurt||(pov.y||0)>.001)return;pov.vy=4.6;tone(330,.08,'triangle',.05)});Pad.keys(held)}   /* touch screens: the stick walks here too, not only in the workshop */
  const f=(held.w||held.arrowup?1:0)-(held.s||held.arrowdown?1:0),r=(held.d||held.arrowright?1:0)-(held.a||held.arrowleft?1:0);
  if(held.q)pov.yaw+=dt*1.8;if(s.hurt>1.1&&(f||r))pov.yaw+=Math.sin(performance.now()/650)*(s.hurt-1)*.6*dt;   /* stagger */if(held.e)pov.yaw-=dt*1.8;
  const crouch=!!(held.c||held.control),run=!!held.shift&&!crouch&&!(s.hurt>1.5);   /* light injury can still jog */
@@ -1135,11 +1136,14 @@ function povCam(){const g=pov.p.f.g,sc=g.scale.y||1,fx=Math.sin(pov.yaw),fz=Math
  const eye=new THREE.Vector3(g.position.x+fx*.14,(pov.crouch?1.12:1.55)*sc+g.position.y,g.position.z+fz*.14),look=new THREE.Vector3(fx*cp,Math.sin(pov.pitch),fz*cp);
  if(pov.third){const d=pov.dist,tgt=new THREE.Vector3(g.position.x,1.45*sc+g.position.y,g.position.z);let back=tgt.clone().addScaledVector(look,-d);back.y+=.35;
   /* อย่าให้กล้องทะลุผนัง/เพดาน */
-  if(g.position.z>-4.85&&Math.abs(g.position.x)<6.2){back.x=clamp(back.x,-5.6,5.6);back.z=clamp(back.z,-4.7,4.2);back.y=clamp(back.y,.4,3.6)}else{back.y=Math.max(.4+(window.Park?Park.height(back.x,back.z):0),back.y);
+  if(g.position.z>-4.85&&Math.abs(g.position.x)<6.2){back.x=clamp(back.x,-5.6,5.6);back.z=clamp(back.z,-4.7,3.95);back.y=clamp(back.y,.4,3.6)}else{back.y=Math.max(.4+(window.Park?Park.height(back.x,back.z):0),back.y);
    /* inside a neighbour's shop: keep the camera between its walls, ceiling and door (else it clips through and the view jumps) */
    const Z=ZONES.find(q=>Math.abs(g.position.x-q.x)<q.w/2&&(g.position.z-q.fz)*-q.face>.4&&(g.position.z-q.fz)*-q.face<q.id);
    if(Z){const sg=-Z.face,d=clamp((back.z-Z.fz)*sg,.25,Z.id-.25);back.z=Z.fz+d*sg;back.x=clamp(back.x,Z.x-Z.w/2+.3,Z.x+Z.w/2-.3);back.y=clamp(back.y,.4,Z.gh-.3)}
-   const A=ALLEYS.find(a=>g.position.x>a.x0&&g.position.x<a.x1&&(g.position.z-a.zA)*a.dir>0&&(g.position.z-a.zB)*a.dir<.4);if(A){back.x=clamp(back.x,A.x0+.25,A.x1-.25);if(A!==ALLEYS[7]&&(back.z-A.zB)*A.dir>-.3)back.z=A.zB-A.dir*.3}}   /* in a soi: stay between its walls */
+   const A=ALLEYS.find(a=>g.position.x>a.x0&&g.position.x<a.x1&&(g.position.z-a.zA)*a.dir>0&&(g.position.z-a.zB)*a.dir<.4);if(A){back.x=clamp(back.x,A.x0+.25,A.x1-.25);if(A!==ALLEYS[7]&&(back.z-A.zB)*A.dir>-.3)back.z=A.zB-A.dir*.3}   /* in a soi: stay between its walls */
+   /* on the street: stop at the shop fronts, but look on through a soi's mouth or the door you are walking out of */
+   const px=g.position.x,pz=g.position.z,w=back.z>-5.12?-5.12:back.z<-17.88?-17.88:0;if(w&&!Z&&!A&&pz<-5.12&&pz>-17.88){const x=px+(back.x-px)*(w-pz)/(back.z-pz),F=w>-9?-5:-18,a=ALLEYS.find(a=>a.zA==F&&x>a.x0&&x<a.x1);
+    if(a)back.x=clamp(back.x,a.x0+.25,a.x1-.25);else if(!(Math.abs(w-pz)<1.5&&[SHOPZ,...ZONES].some(q=>q.fz==F&&Math.abs(px-q.x)<q.door+.15))){back.x=x;back.z=w}}}
   if(window.MFC&&MFC.hall&&g.position.x>32.7&&MFC.room(g.position.x,g.position.z)){const q=MFC.hall;back.x=clamp(back.x,g.position.z>-.4&&g.position.z<1.7?31:q.X0+.2,q.X1-.2);back.z=clamp(back.z,q.Z0+.2,q.Z1-.25);back.y=clamp(back.y,.4,2.75)}
   if(window.Park)Park.view(g.position,back);camera.position.copy(back);camera.lookAt(tgt.addScaledVector(look,1.5))}
  else{camera.position.copy(eye);camera.lookAt(eye.add(look))}
@@ -1193,7 +1197,7 @@ const holdTime=()=>!s.started||(typeof Arcade!='undefined'&&Arcade.isOpen)||(typ
 const mmss=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function turn(g,a,dt){let d=a-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*Math.min(1,dt*6)}
 function bubbles(){const on=s.view=='shop',w=cv.clientWidth,h=cv.clientHeight,placed=[];
- for(const p of people){let html=p.text;if(p.kind=='cust'&&p.ready){const pc=p.pat!=null?Math.max(0,p.pat/p.patMax):1,urg=p.pat!=null&&p.pat<25;html=`<b>${L(p.cu.name)}</b>${urg?' 😤':''}<br>💬 ${L(K.uses[p.cu.use].n)}<br>${L(['งบ','Budget'])} <em>${baht(p.cu.budget)}</em>${p.pat!=null?`<div class="pbar"><i style="width:${Math.round(pc*100)}%;background:${pc>.5?'#22c55e':pc>.25?'#f59e0b':'#ef4444'}"></i></div><small class="pt">⏳ ${L(['จะออกจากร้านใน','leaves in'])} ${mmss(p.pat)}</small>`:''}`}
+ for(const p of people){let html=p.text;if(p.kind=='cust'&&p.ready){const pc=p.pat!=null?Math.max(0,p.pat/p.patMax):1,urg=p.pat!=null&&p.pat<25;html=`<b>${L(p.cu.name)}</b>${urg?' 😤':''}<br>💬 ${L(K.uses[p.cu.use].n)}<br>${L(!p.cu.job?['งบ','Budget']:p.cu.job.kind=='repair'?['ค่าซ่อม','Repair fee']:['ค่าแรง','Labour'])} <em>${baht(p.cu.budget)}</em>${p.pat!=null?`<div class="pbar"><i style="width:${Math.round(pc*100)}%;background:${pc>.5?'#22c55e':pc>.25?'#f59e0b':'#ef4444'}"></i></div><small class="pt">⏳ ${L(['จะออกจากร้านใน','leaves in'])} ${mmss(p.pat)}</small>`:''}`}
   if(!on||!html||(view=='outside'&&p.f.g.position.z>-5&&p.kind!='soi')){if(p.bubble)p.bubble.style.display='none';continue}
   if(!p.bubble){p.bubble=document.createElement('div');p.bubble.onclick=()=>{if(p.kind=='cust'&&p.ready)talk(p)};layer().appendChild(p.bubble)}
   const b=p.bubble,cls='bubble'+(p.kind=='cust'?' ask':'')+(p.kind=='cust'&&p.ready&&p.pat!=null&&p.pat<25?' urgent':'');if(b.className!=cls)b.className=cls;if(b._h!==html){b._h=html;b.innerHTML=html}

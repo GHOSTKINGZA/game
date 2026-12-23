@@ -107,6 +107,7 @@ function next(){if(s.view!='bench'||!s.job||!Guide.easy||busy()||(typeof Deco!='
  if(r.i<0||st=='power'&&r.key!='driver')return{e:'⏻',t:L(['เปิดเครื่อง','Power on']),sub:L(['ใส่ครบแล้ว ลองเปิดดู','Everything is in. Try it']),f:()=>A('power')};
  if(s.panelOn)return{e:'🔓',t:L(['เปิดฝาข้างเคส','Open the case']),sub:L(['ก่อนใส่ชิ้นส่วน','before fitting parts']),f:()=>A('panel')};
  if(s.rear)return{e:'↩️',t:L(['กลับมาดูด้านหน้า','Back to the front']),f:()=>A('cam','all')};
+ if(r.key=='pull')return{e:'✋',t:L(['ถอดฮีตซิงก์ออกก่อน','Take the cooler off']),sub:L(['จะได้ทาซิลิโคนที่ซีพียู','so the paste can go on the CPU']),f(){const v=s.var.cooler;s.own[v]=(s.own[v]||0)+1;delete s.inst.cooler;delete s.var.cooler;changed();tone(350,.12,'triangle');ui()}};
  if(r.key=='driver')return{hold:1,e:'🪛',t:L(['กดค้างเพื่อขันน็อต','Hold to screw']),sub:L([`เหลืออีก ${loose().length} ตัว`,`${loose().length} left`])};
  if(r.key=='io')return{e:'🔌',t:L(['ต่อสายหลังเครื่อง','Plug in the back']),sub:L(['ไฟ · จอ · USB · เน็ต','power · screen · USB · internet']),f:()=>IO.open()};
  if(C[r.key]){const id=r.key;return{e:'🔗',t:L(['เสียบ','Plug in '])+L(C[id].n),sub:L(['หรือลากสายในภาพเองก็ได้','or drag it yourself']),f(){if(!srcOk(id))return;if(!s.inst[C[id].need]){trayPick(id);return}s.cab[id]={neat:true};Guide.log('cab',id);changed();okS();if(window.Kid&&Kid.on)Kid.teach(id);ui()}}}
