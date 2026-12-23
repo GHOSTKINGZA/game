@@ -18,7 +18,7 @@ const RES=[['auto',['อัตโนมัติ (ตามคุณภาพ)',
 function pr(){const d=window.devicePixelRatio||1;
  if(st.res!='auto')return +st.res;
  return st.q=='low'?.7:st.q=='high'?Math.min(2,Math.max(d,1.5)):Math.min(d,1.25)}
-let lastSh=-1;
+let lastSh=-1,lastLit='';
 function apply(){
  if(typeof ren=='undefined')return;
  ren.setPixelRatio(pr());try{W=0}catch(e){}
@@ -28,6 +28,7 @@ function apply(){
    if(o.isLight&&o.shadow){o.shadow.mapSize.set(size,size);if(o.shadow.map){o.shadow.map.dispose();o.shadow.map=null}}
    const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>x.needsUpdate=true)}))}
  if(typeof Shop!='undefined')Shop.scene.traverse(o=>{if(o.isLight&&o.userData.deco)o.visible=st.q!='low'});   /* each point light costs every pixel; Low drops the street lamps */
+ {const lit=sh+(st.q=='low');if(lastLit&&lit!==lastLit&&typeof Perf!='undefined'&&Perf.warm)Perf.warm();lastLit=lit}   /* other shadows or lights = new shaders for everything: made in the background, the menu stays usable */
  if(window.Realism)Realism.fx(st.fx!==false);
  if(typeof rgb!='undefined')rgb.forEach(r=>{if(r.g)r.g.visible=!!st.glow});
  if(typeof Music!='undefined')Music.volume();

@@ -36,7 +36,7 @@ Town.buy=function(i){const t=Town.cur&&Town.cur.type,it=t&&Town.menu[t]&&Town.me
 for(const t in Town.menu)(Town.menu[t].items||[]).forEach(it=>{if(usable(it)&&!it.bag){it.bag=1;it.d=[it.d[0]+' · 🎒 เก็บไว้ใช้ทีหลัง',it.d[1]+' · 🎒 kept for later']}});
 
 addEventListener('keydown',e=>{if(!/^[0-9]$/.test(e.key)||e.ctrlKey||e.metaKey||e.altKey||!s.started)return;
- if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName))return;if(document.getElementById('cz')&&document.getElementById('cz').className=='on')return;
+ if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName))return;if(document.getElementById('cz')&&document.getElementById('cz').className=='on'||Menu.isOpen||PC.isOpen)return;
  use((+e.key+9)%10)});
 setInterval(draw,1000);draw();
 window.Hotbar={use,draw,get inv(){return M.inv}}})();

@@ -50,6 +50,7 @@ function flatten(root,keep){root.updateMatrixWorld(true);const inv=new THREE.Mat
  by.forEach(list=>{const m=list[0].material,M=new THREE.Mesh(geoOf(list,!!(m.map||m.normalMap||m.emissiveMap),m.vertexColors?'geo':false),m);M.castShadow=true;M.matrixAutoUpdate=false;root.add(M)})}
 if(typeof Bustle!='undefined')(Bustle.riders||[]).forEach(r=>{try{flatten(r.g,keepLeaf)}catch(e){console.warn('perf rider',e)}});
 Object.assign(Perf,{before,after:count(),count});Shop.renav();
-Shop.warm(()=>Ahead.ask([sc],sc,cam,()=>{if(!Menu.isOpen)return;ren.setScissor(0,0,1,1);ren.setScissorTest(true);ren.render(sc,cam);ren.setScissorTest(false)}))}   /* the workbench next: programs, then its textures through one hidden pixel */
+Perf.warm=()=>Shop.warm(()=>Ahead.ask([sc],sc,cam,()=>{if(!Menu.isOpen)return;ren.setScissor(0,0,1,1);ren.setScissorTest(true);ren.render(sc,cam);ren.setScissorTest(false)}));   /* the street, then the workbench: programs, then its textures through one hidden pixel */
+Perf.warm()}
 /* realism.js finishes dressing the shop in its own load handler, so this has to run after it */
 document.readyState=='complete'?runPerf():addEventListener('load',runPerf);

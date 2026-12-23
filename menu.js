@@ -31,6 +31,7 @@ function render(){let body;
  const keep=el().querySelector('.spane'),top=keep?keep.scrollTop:0;
  el().innerHTML=`<div class="mm ${page}">${body}</div>`;const sp=el().querySelector('.spane');if(sp)sp.scrollTop=top}
 const refresh=()=>{if(isOpen())render()};
+addEventListener('keydown',e=>{if(e.code=='KeyF'&&isOpen())e.stopImmediatePropagation()},true);   /* F talks, enters and pets in the street: not from behind the menu */
 addEventListener('keydown',e=>{const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName);
  if(e.key=='Escape'){if(isOpen()){if(page!='main')back();else if(s.started)hide()}else if($('cz').className!='on'&&!PC.isOpen&&s.started)show()}
  else if(!typing&&(e.key=='-'||e.key=='_'))Settings.nudge(-.1);
