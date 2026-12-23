@@ -20,7 +20,8 @@ const uT={value:0},uN={value:0},uH={value:600};
    p.xz=cameraPosition.xz+mod(p.xz-cameraPosition.xz+15.,30.)-15.;
    vec4 m=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;float d=-m.z;
    gl_PointSize=clamp(H*(.030+.040*q.x*q.x)/max(d,.3),1.8,18.);A=(.55+.45*q.x)*smoothstep(.35,1.6,d)*(1.-smoothstep(12.,15.,d))*smoothstep(-.02,.25,p.y);
-   if((p.z>-4.9||p.z<-18.1)&&p.y<9.)gl_Position=vec4(2.,2.,2.,1.);}`,
+   float x=abs(p.x);bool soi=(x>30.1&&x<32.6||x>44.6&&x<48.8)&&p.z<4.1;   /* not inside the shops; down to the ground in the street, the sois and the whole park */
+   if((p.z>-4.9||p.z<-18.1&&p.z>-24.5)&&!soi&&p.y<9.)gl_Position=vec4(2.,2.,2.,1.);}`,
   fragmentShader:`uniform float N;varying float A;void main(){float r=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,.25,r)*A;gl_FragColor=vec4(mix(vec3(1.),vec3(.72,.8,.95),N),a*.92);}`}));
  snow.frustumCulled=false;snow.renderOrder=5;S.add(snow);if(typeof Life!='undefined')Life.raining=false}
 

@@ -51,6 +51,30 @@ function flatten(root,keep){root.updateMatrixWorld(true);const inv=new THREE.Mat
 if(typeof Bustle!='undefined')(Bustle.riders||[]).forEach(r=>{try{flatten(r.g,keepLeaf)}catch(e){console.warn('perf rider',e)}});
 Object.assign(Perf,{before,after:count(),count});Shop.renav();
 Perf.warm=()=>Shop.warm(()=>Ahead.ask([sc],sc,cam,()=>{if(!Menu.isOpen)return;ren.setScissor(0,0,1,1);ren.setScissorTest(true);ren.render(sc,cam);ren.setScissorTest(false)}));   /* the street, then the workbench: programs, then its textures through one hidden pixel */
+/* ---------- what the camera cannot see is not sent to the graphics card ----------
+   three.js already skips an object that is completely outside the picture. That is no help when many things were joined into one long mesh, or when a
+   thing is in the picture but behind a wall. So: (1) split: long joined meshes are cut into squares, and each square is skipped on its own;
+   (2) a few hundred objects per frame are checked in turn and switched off when they are smaller than a few pixels, are signs seen from behind,
+   or stand in a shop whose front opening is not in the line of sight (and, from inside our shop or a soi, whatever its mouth does not show).
+   Layers are used as the switch, because "visible" already belongs to the shops, the park and the fading trees. */
+Perf.split=function(o,size=12){const g=o.geometry,p=g&&g.attributes.position;if(!p||o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(o.material))return[o];o.updateMatrix();const ix=g.index,n=(ix?ix.count:p.count)/3,by=new Map(),v=new THREE.Vector3(),m=o.matrix;
+ for(let t=0;t<n;t++){let x=0,z=0;for(let j=0;j<3;j++){v.fromBufferAttribute(p,ix?ix.getX(t*3+j):t*3+j).applyMatrix4(m);x+=v.x;z+=v.z}const k=Math.floor(x/3/size)+','+Math.floor(z/3/size);by.has(k)?by.get(k).push(t):by.set(k,[t])}if(by.size<2)return[o];
+ const out=[];by.forEach(T_=>{const G=new THREE.BufferGeometry();for(const a in g.attributes){const A=g.attributes[a],s=A.itemSize,B=new A.array.constructor(T_.length*3*s);let q=0;for(const t of T_)for(let j=0;j<3;j++){const i=(ix?ix.getX(t*3+j):t*3+j)*s;for(let c=0;c<s;c++)B[q++]=A.array[i+c]}G.setAttribute(a,new THREE.BufferAttribute(B,s,A.normalized))}
+  const e=new THREE.Mesh(G,o.material);for(const k of ['castShadow','receiveShadow','renderOrder','visible'])e[k]=o[k];e.matrix.copy(m);e.matrix.decompose(e.position,e.quaternion,e.scale);e.matrixAutoUpdate=false;e.userData=Object.assign({},o.userData);if(o.parent)o.parent.add(e);out.push(e)});if(o.parent)o.parent.remove(o);g.dispose();return out};
+Perf.cull=(()=>{const S=Shop.scene,cam=Shop.camera,V3=()=>new THREE.Vector3(),c=V3(),n=V3(),last=V3(),was={},MIN={low:4,medium:2.5,high:1.5};let L=[],i=0,scan=0,off=0;last.set(1e6,0,0);
+ const ROOM=[{x0:-5,x1:5,zf:-5,d:1,e:10,top:3.5},...Shop.zones.filter(z=>!(Math.abs(z.x)<5&&z.fz>-6)).map(z=>({x0:z.x-z.w/2,x1:z.x+z.w/2,zf:z.fz,d:z.face<0?1:-1,e:3.8,top:3.5,g:z.g}))],OURS=[ROOM[0]],SOI=(Shop.alleys||[]).map(a=>({x0:a.x0,x1:a.x1,zf:a.zA,d:a.dir||(a.zA>-11?1:-1),e:Math.abs(a.zB-a.zA),top:99}));
+ const at=(x,z,R)=>R.find(r=>x>r.x0&&x<r.x1&&(z-r.zf)*r.d>.1&&(z-r.zf)*r.d<r.e);
+ function collect(){L.length=0;const add=(o,r)=>{for(const q of o.children){const r1=r||ROOM.find(k=>k.g===q);if(!q.isInstancedMesh&&q.frustumCulled&&q.isMesh&&q.geometry&&q.geometry.attributes.position&&!q.userData.keep){const g=q.geometry;if(!g.boundingSphere)g.computeBoundingSphere();const m=q.material;L.push({o:q,r:r1,b:g.boundingSphere,p:g.type=='PlaneGeometry'&&g.attributes.position.count==4&&!Array.isArray(m)&&m.side===THREE.FrontSide&&g.attributes.normal})}if(q.children.length)add(q,r1)}};add(S)}
+ /* does the sight line from the camera to this ball pass the opening of room r? */
+ const through=(r,R)=>{const dz=c.z-cam.position.z,t=(r.zf-cam.position.z)/dz;if(!(t>0&&t<1))return true;const x=cam.position.x+(c.x-cam.position.x)*t,y=cam.position.y+(c.y-cam.position.y)*t,m=R*t*c.distanceTo(cam.position)/Math.abs(dz)+.3;return x>r.x0-m&&x<r.x1+m&&y-m<r.top};
+ function hidden(e,K,min,here){const m=e.o.matrixWorld.elements,s=Math.max(Math.hypot(m[0],m[1],m[2]),Math.hypot(m[4],m[5],m[6]),Math.hypot(m[8],m[9],m[10])),R=e.b.radius*s;c.copy(e.b.center).applyMatrix4(e.o.matrixWorld);const d=c.distanceTo(cam.position);if(d<1.5||R>40)return false;if(R*K/d<min)return true;
+  if(e.p){n.set(e.p.getX(0),e.p.getY(0),e.p.getZ(0)).transformDirection(e.o.matrixWorld);if((cam.position.x-c.x)*n.x+(cam.position.y-c.y)*n.y+(cam.position.z-c.z)*n.z<-.4)return true}
+  if(!Shop.pov||s<=0)return false;const r=e.r||(R<4&&c.y<4?at(c.x,c.z,e.o.isSkinnedMesh?ROOM:OURS):null);if(here&&r===here)return false;
+  if(r){const o=(cam.position.z-r.zf)*r.d;if(o>.1)return !(here&&here.d!=r.d);if(!through(r,R))return true}   /* its shop: another one on this side, or not in line with the front */
+  return !!(here&&(c.z-here.zf)*here.d<-.5&&!through(here,R))}   /* and, from inside, only what our own opening shows */
+ return{tick(){const t=performance.now();if(t-scan>1500){scan=t;collect();i=0}const p=cam.position,here=Shop.pov?at(p.x,p.z,ROOM)||at(p.x,p.z,SOI):null,jump=here!==was.r||p.distanceTo(last)>1.2;was.r=here;last.copy(p);const N=L.length,k=jump?N:Math.min(N,Math.ceil(N/5)),K=ren.domElement.height/2/Math.tan(cam.fov*Math.PI/360),min=MIN[Settings.st.q]||2.5;for(let j=0;j<k;j++){const e=L[i=(i+1)%N],h=hidden(e,K,min,here);if(h!==!e.o.layers.mask){e.o.layers.mask=h?0:1;off+=h?1:-1}}},
+ get off(){return L.filter(e=>!e.o.layers.mask).length},get all(){return L.length},reset(){L.forEach(e=>e.o.layers.mask=1)}}})();
+{const _f=Shop.frame;Shop.frame=function(){Perf.cull.tick();return _f.apply(this,arguments)}}
 Perf.warm()}
 /* realism.js finishes dressing the shop in its own load handler, so this has to run after it */
 document.readyState=='complete'?runPerf():addEventListener('load',runPerf);

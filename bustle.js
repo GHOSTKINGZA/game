@@ -54,9 +54,7 @@ function front(z){const out=z.face<0?-1:1,fz=z.fz+out*.55,face=out<0?Math.PI:0,T
  else if(!/ทอง/.test(T)){plant(L);plant(Rx)}}
 
 /* ---------- ศาลพระภูมิปากซอย ---------- */
-[AL[0],AL[4],AL[2]].filter(Boolean).forEach(a=>{const x=a.x1-.35,z=a.zA-a.dir*.45;bx(x,.6,z,.16,1.2,.16,0xf5f5f4);bx(x,1.22,z,.55,.06,.5,0xfacc15);bx(x,1.45,z,.36,.4,.32,0xf8fafc);
- const roof=new THREE.Mesh(new THREE.ConeGeometry(.32,.38,4),m(0xd97706));roof.position.set(x,1.84,z);roof.rotation.y=Math.PI/4;S.add(roof);
- [-1,1].forEach(s=>bx(x+s*.2,1.3,z-a.dir*.24,.06,.1,.06,0xef4444));for(let i=0;i<5;i++)bx(x-.2+i*.1,1.28,z-a.dir*.22,.05,.05,.05,PICK([0xfde047,0xf97316,0xffffff]));claim(x,z,.34)});
+[AL[0],AL[4],AL[2]].filter(Boolean).forEach((a,i)=>{const x=a.x1-.46,z=a.zA-a.dir*.45,o=Props.shrineModel(i);o.position.set(x,0,z);o.rotation.y=a.dir>0?Math.PI:0;S.add(o);Shop.DIST.push(o);claim(x,z,.38)});
 
 /* ---------- มอเตอร์ไซค์จอดริมทาง ---------- */
 const WHEEL=new THREE.CylinderGeometry(.27,.27,.1,14);WHEEL.rotateX(Math.PI/2);
