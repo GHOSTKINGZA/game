@@ -22,6 +22,7 @@ if(typeof sc!='undefined')sc.environment=bench;
 
 const S=typeof Shop!='undefined'&&Shop.scene,hemi=S&&S.children.find(o=>o.isHemisphereLight);
 let cur=null;
-function tick(){if(S&&hemi){const dayF=1-(window.Look&&Look.night||0),want=dayF>.62?day:dayF>.28?dusk:night;if(want!==cur){cur=want;S.environment=want}}}
+function tick(){if(S&&hemi){const dayF=1-(window.Look&&Look.night||0),want=dayF>.62?day:dayF>.28?dusk:night;if(want!==cur){cur=want;S.environment=want}
+  /* by day the sun adds a lot inside: the shop's own surfaces take it down so nothing glares */const M=typeof World!='undefined'&&World.mats;if(M)for(const k of ['shopWall','shopFloor','counter'])M[k].color.setScalar(1-.36*dayF)}}
 setInterval(tick,1000);tick();
 return{bench,day,dusk,night,tick}})();

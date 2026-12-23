@@ -17,22 +17,15 @@ const txt=(x,t,a,b,font,col,al='left',max)=>{x.font=font;x.fillStyle=col;x.textA
 const GPUC={NVIDIA:'#76b900',AMD:'#e4252c',Intel:'#1a8cff'};
 const MBC={ASUS:['#1f2229','#00c8ff'],MSI:['#241315','#ff3a46'],Gigabyte:['#13213a','#ff8a1f'],ASRock:['#163a31','#45e0c8']};
 const RAMC={Kingston:['#1b1d22','#e1251b','#fff'],Corsair:['#111214','#f2c200','#f2c200'],'G.Skill':['#c9ccd2','#c8102e','#1b1d22']};
-const gpuD=decal(grp.gpu,288,256,262,50,.528,1024,196);
-const cpuD=decal(grp.cpu,376,96,48,48,.248,256,256,{metalness:.7,roughness:.3,transparent:false});
-const psuD=decal(grp.psu,268,452,136,84,.603,340,210);
-const ssdD=decal(grp.nvme,332,207,84,14,.208,512,86);
-const chipD=decal(grp.mobo,450,310,45,35,.243,180,140,{metalness:.6,roughness:.35});
-const vrmD=decal(grp.mobo,330,100,28,60,.253,112,240,{metalness:.6,roughness:.35});
+const gpuD=decal(grp.gpu,291,262.5,255,35,1.0125,1024,136);
+const cpuD=decal(grp.cpu,380,100,40,40,.2632,256,256,{metalness:.7,roughness:.3,transparent:false});
+const psuD=decal(grp.psu,306,453,198,84,.834,500,212);
+const ssdD=decal(grp.nvme,350,208.5,64,11,.2712,512,86);
+const chipD=decal(grp.mobo,449,308,48,36,.2362,180,140,{metalness:.6,roughness:.35});
+const vrmD=decal(grp.mobo,303,162,28,34,.5232,112,136,{metalness:.6,roughness:.35});
 const ramC=canvas(64,384),ramT=new THREE.CanvasTexture(ramC),ramMat=new THREE.MeshStandardMaterial({map:ramT,roughness:.35,metalness:.55});
-[1,2,3,4].forEach(i=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.14,.86),ramMat);m.position.copy(V3(471,127,.473));grp['ram'+i].add(m)});
+[1,2,3,4].forEach(i=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.38,.90),ramMat);m.position.copy(V3(477.15,122.5,.45));m.rotation.y=Math.PI/2;grp['ram'+i].add(m)});
 const pcbC=canvas(520,620),pcbTex=new THREE.CanvasTexture(pcbC);pcbTex.anisotropy=4;
-/* ถาดเคส: รูระบายและช่องร้อยสาย */
-{const c=canvas(660,552),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,660,552);
- x.fillStyle='rgba(0,0,0,.22)';for(let r=0;r<10;r++)for(let i=0;i<5;i++){x.beginPath();x.arc(40+i*14+(r%2)*7,40+r*14,4,0,7);x.fill()}
- x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=3;[[455,190,40,60],[455,20,40,40],[455,240,40,50],[455,420,40,70]].forEach(([a,b,w,h])=>{rr(x,a,b,w,h,12);x.stroke()});
- x.fillStyle='rgba(0,0,0,.12)';for(let i=0;i<14;i++)x.fillRect(560+((i%2)*18),60+i*30,12,22);
- x.fillStyle='rgba(255,255,255,.5)';x.font='bold 18px "Sign Mitr",system-ui';x.fillText('CABLE MANAGEMENT',30,530);
- const t=new THREE.CanvasTexture(c);st0.children[0].material.map=t;st0.children[0].material.needsUpdate=true}
 cpuS.visible=false;psuS.visible=false;gpuS.visible=false;
 const nm=x=>Array.isArray(x.nm)?x.nm[1]:x.nm;
 function skin(){const p=spec(),c=K.get(p.cpu),m=K.get(p.mb),r=K.get(p.ram),g=p.gpu?K.get(p.gpu):null,ps=K.get(p.psu),sd=K.get(p.ssd);
@@ -42,12 +35,11 @@ function skin(){const p=spec(),c=K.get(p.cpu),m=K.get(p.mb),r=K.get(p.ram),g=p.g
   x.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<w;i+=26)x.fillRect(i,0,1,h);
   x.fillStyle=ac;x.globalAlpha=.85;x.fillRect(0,h-10,w,4);x.fillRect(w-10,0,4,h);x.globalAlpha=1;
   const lab=(t,a,b,s=13)=>txt(x,t,a,b,`bold ${s}px system-ui`,'rgba(255,255,255,.75)');
-  lab('DIMM_A1  A2  B1  B2',330,30);lab('M2_1  PCIe 4.0',60,372);lab('PCIE_X16',20,446);lab('CPU_FAN',8,140);lab('ATX_PWR',w-80,330);
-  [[170,40],[260,40],[170,230],[260,230],[140,90],[290,90]].forEach(([a,b])=>{for(let k=0;k<4;k++){x.fillStyle=k%2?'#8a8f99':'#2b2e35';x.beginPath();x.arc(a+k*11,b,4.5,0,7);x.fill()}});
-  txt(x,m.br.toUpperCase(),84,592,`900 40px ${FT}`,ac);mobS.visible=false;txt(x,nm(m),236,598,'bold 18px system-ui','rgba(255,255,255,.8)')});
+  lab('DIMM_A1  A2  B1  B2',330,26,12);lab('M2_1  PCIe 4.0',70,358,12);lab('PCIE_X16',20,436,12);lab('CPU_FAN',8,156,10);lab('ATX_PWR',w-150,330,11);lab('EPS_12V',84,54,10);x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=2;x.strokeRect(118,58,164,164);
+  txt(x,m.br.toUpperCase(),60,496,`900 38px ${FT}`,ac);mobS.visible=false;txt(x,nm(m),60,527,'bold 16px system-ui','rgba(255,255,255,.8)','left',220)});
  pcbM.material.map=pcbTex;pcbM.material.color.set(0xffffff);pcbM.material.needsUpdate=true;
  paint(chipD,(x,w,h)=>{const gr=x.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#5b616c');gr.addColorStop(1,'#1d2026');x.fillStyle=gr;x.fillRect(0,0,w,h);x.strokeStyle=ac;x.lineWidth=5;x.beginPath();x.moveTo(0,h*.75);x.lineTo(w*.4,h*.75);x.lineTo(w*.55,h*.25);x.lineTo(w,h*.25);x.stroke()});
- paint(vrmD,(x,w,h)=>{x.fillStyle='#2a2e36';x.fillRect(0,0,w,h);for(let i=0;i<12;i++){x.fillStyle=i%2?'#454b56':'#1e2128';x.fillRect(0,i*20,w,12)}x.fillStyle=ac;x.fillRect(w-14,0,6,h)});
+ paint(vrmD,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle=ac;x.fillRect(0,8,w,7);x.save();x.translate(w/2,h*.6);txt(x,m.br.slice(0,4).toUpperCase(),0,0,`900 34px ${FT}`,'#dfe5ee','center',w-8);x.restore()});
  /* ซีพียู */
  paint(cpuD,(x,w,h)=>{const gr=x.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#e9edf3');gr.addColorStop(.5,'#a9b0bb');gr.addColorStop(1,'#d7dce4');x.fillStyle=gr;x.fillRect(0,0,w,h);
   x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=3;rr(x,12,12,w-24,h-24,24);x.stroke();
@@ -62,14 +54,14 @@ function skin(){const p=spec(),c=K.get(p.cpu),m=K.get(p.mb),r=K.get(p.ram),g=p.g
   x.save();x.translate(w/2,h*.86);x.rotate(-Math.PI/2);txt(x,'DDR'+r.type[1]+' '+r.gb+'GB',0,0,'bold 17px system-ui',rt,'center');x.restore();ramT.needsUpdate=true}
  /* การ์ดจอ */
  if(g){const col=GPUC[g.br]||'#fff',series=nm(g).replace(/ \d+GB$/,'').replace(/^(GeForce|Radeon|Arc) /,''),fam=g.br=='NVIDIA'?'GEFORCE':g.br=='AMD'?'RADEON':'ARC';
-  paint(gpuD,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2e333d');gr.addColorStop(1,'#15181e');x.fillStyle=gr;x.fillRect(0,0,w,h);
-   x.fillStyle=col;[[0,.18],[.2,.08]].forEach(([o,k])=>{x.globalAlpha=.9;x.beginPath();x.moveTo(w*(.02+o),0);x.lineTo(w*(.02+o+k),0);x.lineTo(w*(o+k-.04),h);x.lineTo(w*(o-.06),h);x.fill()});x.globalAlpha=1;
+  paint(gpuD,(x,w,h)=>{const gr=x.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2e333d');gr.addColorStop(1,'#15181e');x.fillStyle=gr;x.fillRect(0,0,w,h);for(let i=0;i<9;i++){x.fillStyle='#07090c';x.beginPath();x.moveTo(w*.36+i*30,h*.24);x.lineTo(w*.36+16+i*30,h*.24);x.lineTo(w*.34+16+i*30,h*.74);x.lineTo(w*.34+i*30,h*.74);x.fill()}
+   x.fillStyle=col;[[0,.10],[.12,.04]].forEach(([o,k])=>{x.globalAlpha=.9;x.beginPath();x.moveTo(w*(.02+o),0);x.lineTo(w*(.02+o+k),0);x.lineTo(w*(o+k-.04),h);x.lineTo(w*(o-.06),h);x.fill()});x.globalAlpha=1;
    x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=2;for(let i=0;i<6;i++){x.beginPath();x.moveTo(w*.3+i*40,0);x.lineTo(w*.25+i*40,h);x.stroke()}
-   x.fillStyle=col;x.fillRect(0,h-8,w,8);txt(x,fam,w-18,h*.32,`900 34px ${FT}`,col,'right');txt(x,series,w-18,h*.68,'900 46px system-ui','#fff','right',w*.3)})}
+   x.fillStyle=col;x.fillRect(0,h-8,w,8);txt(x,fam,w-18,h*.28,`900 32px ${FT}`,col,'right');txt(x,series,w-18,h*.66,'900 52px system-ui','#fff','right',w*.32)})}
  /* PSU */
  const tier=/Gold/.test(nm(ps))?['GOLD','#e8b931']:/Bronze/.test(nm(ps))?['BRONZE','#c27a3a']:['STANDARD','#cfd5dd'];
  paint(psuD,(x,w,h)=>{x.fillStyle='#14161b';rr(x,4,4,w-8,h-8,14);x.fill();x.strokeStyle='#ffffff30';x.lineWidth=3;x.stroke();
-  txt(x,ps.br.toUpperCase(),20,40,`900 30px ${FT}`,'#fff','left',w-40);txt(x,ps.w+'W',20,108,'900 64px system-ui','#fff');
+  txt(x,ps.br.toUpperCase(),24,44,`900 34px ${FT}`,'#fff','left',w-180);txt(x,ps.w+'W',24,112,'900 72px system-ui','#fff');
   x.fillStyle=tier[1];x.beginPath();x.arc(w-62,130,48,0,7);x.fill();txt(x,'80',w-62,112,'900 30px system-ui','#111','center');txt(x,'PLUS',w-62,138,'bold 16px system-ui','#111','center');txt(x,tier[0],w-62,158,'bold 12px system-ui','#111','center');
   txt(x,'AC 220-240V · 50/60Hz',20,175,'14px system-ui','#9aa3b2')});
  /* SSD */
@@ -78,24 +70,17 @@ function skin(){const p=spec(),c=K.get(p.cpu),m=K.get(p.mb),r=K.get(p.ram),g=p.g
 
 /* ---------- ของตกแต่งห้องให้มีสีสัน ---------- */
 const deco=[];
-{const c=canvas(1024,200),x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.font=`900 120px ${FT}`;x.shadowColor='#fff';x.shadowBlur=26;x.strokeStyle='#fff';x.lineWidth=10;x.strokeText('PC BUILD LAB',512,104);x.shadowBlur=0;x.fillStyle='#ffffffcc';x.fillText('PC BUILD LAB',512,104);
- const m=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}),p=new THREE.Mesh(new THREE.PlaneGeometry(8,1.56),m);p.position.set(0,7.3,-11.85);p.scale.setScalar(.8);sc.add(p);deco.push({m,o:0,k:'neon'})}
-{const c=canvas(512,512),x=c.getContext('2d');['#4fd1c5','#f5b942','#e5484d','#7c5cff','#2a6fdb','#5ee08a','#ff7aa8'].forEach((col,i)=>{x.fillStyle=col;x.beginPath();x.arc(256,256,250-i*34,0,7);x.fill()});
+{const c=canvas(512,512),x=c.getContext('2d');['#37485a','#e9dfcc','#b9764c','#e9dfcc','#4d6378','#e9dfcc','#37485a'].forEach((col,i)=>{x.fillStyle=col;x.beginPath();x.arc(256,256,250-i*34,0,7);x.fill()});
  const rug=new THREE.Mesh(new THREE.CircleGeometry(7,48),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(c),roughness:1}));rug.rotation.x=-Math.PI/2;rug.position.set(0,-6.98,5.5);rug.receiveShadow=true;sc.add(rug)}
 const TOP=-2.78,toys={};
 const mesh=(geo,col,par,x,y,z,o={})=>{const m=new THREE.Mesh(geo,col.isMaterial?col:M(col,0,Object.assign({roughness:.5},o)));m.position.set(x,y,z);m.castShadow=true;par.add(m);return m};
-/* กล่องอะไหล่สีสด */
-{const g=new THREE.Group();g.position.set(6.6,TOP,-4);g.rotation.y=-.2;sc.add(g);
- [[0xe5484d,'CPU'],[0x2a6fdb,'RAM'],[0xf5b942,'SSD'],[0x5ee08a,'FAN']].forEach(([col,t],i)=>{const c=canvas(128,64),x=c.getContext('2d');x.fillStyle='#'+col.toString(16).padStart(6,'0');x.fillRect(0,0,128,64);txt(x,t,64,34,'900 34px system-ui','#fff','center');
-  const side=M(col),front=new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(c),roughness:.5});mesh(new THREE.BoxGeometry(1.1,.5,.8),[side,side,side,side,front,side],g,(i%2)*1.15,.25+Math.floor(i/2)*.52,0)})}
 /* โคมไฟ */
 {const g=toys.lamp=new THREE.Group();g.position.set(-5.4,TOP,-3.7);g.rotation.y=.45;sc.add(g);
- mesh(new THREE.CylinderGeometry(.5,.55,.14,24),0x4fd1c5,g,0,.07,0,{metalness:.4});
- const a1=mesh(new THREE.CylinderGeometry(.06,.06,2.4,10),0xd9dde4,g,0,1.25,0,{metalness:.7});a1.rotation.z=-.25;a1.position.x=.3;
- const a2=mesh(new THREE.CylinderGeometry(.05,.05,1.9,10),0xd9dde4,g,1.05,2.6,0,{metalness:.7});a2.rotation.z=-1.25;
- const head=new THREE.Group();head.position.set(1.95,2.85,0);head.rotation.z=-.9;g.add(head);
- mesh(new THREE.ConeGeometry(.5,.7,24,1,true),0x4fd1c5,head,0,0,0,{side:THREE.DoubleSide,metalness:.3});
- const bulb=mesh(new THREE.SphereGeometry(.2,14,10),new THREE.MeshBasicMaterial({color:0x555555}),head,0,-.2,0);
+ const lk='#2f6f5e',br='#c79a4b',b=Props.bag(),P=Props.put,rod=(x0,y0,x1,y1,r,k,z=0)=>P(b,new THREE.CylinderGeometry(r,r,Math.hypot(x1-x0,y1-y0),12),k,(x0+x1)/2,(y0+y1)/2,z,0,0,-Math.atan2(x1-x0,y1-y0)),jo=(x,y)=>{P(b,new THREE.CylinderGeometry(.12,.12,.20,18).rotateX(Math.PI/2),br,x,y,0);P(b,new THREE.CylinderGeometry(.05,.05,.26,10).rotateX(Math.PI/2),'#2a2e35',x,y,0)};
+ P(b,Props.lathe([[0,.14],[.42,.14],[.52,.10],[.56,.03],[.56,0],[0,0]],30),lk,0,0,0);rod(0,.12,0,.40,.06,br);jo(0,.42);[-.05,.05].forEach(z=>{rod(0,.42,.62,2.42,.032,'#cfd4db',z);rod(.62,2.42,1.92,3.02,.030,'#cfd4db',z)});for(let i=0;i<9;i++)P(b,new THREE.TorusGeometry(.055,.012,5,12),'#8b929d',.10+i*.018,.74+i*.058,0,Math.PI/2,.3,0);jo(.62,2.42);jo(1.92,3.02);g.add(Props.mesh(Props.geo(b),{material:Props.matIn}));
+ const head=new THREE.Group();head.position.set(1.98,2.82,0);head.rotation.z=-.5;g.add(head);
+ {const q=Props.bag();P(q,Props.lathe([[.0,.44],[.10,.44],[.15,.40],[.17,.24],[.30,.08],[.50,-.24],[.52,-.27],[.49,-.25],[.28,.06],[.14,.20],[0,.22]],30),lk,0,0,0);P(q,new THREE.TorusGeometry(.505,.018,8,36).rotateX(Math.PI/2),br,0,-.26,0);const m=Props.mesh(Props.geo(q),{material:Props.matIn.clone()});m.material.side=THREE.DoubleSide;head.add(m)}
+ const bulb=mesh(new THREE.SphereGeometry(.2,14,10),new THREE.MeshBasicMaterial({color:0x555555}),head,0,-.06,0);
  const sp=new THREE.SpotLight(0xffe2b0,0,22,.55,.6,1.2);sp.position.set(-2.6,1.9,-2.2);sc.add(sp);sp.target.position.set(.2,.2,.2);sc.add(sp.target);
  g.userData={bulb,sp,on:false}}
 /* แก้วกาแฟ */
@@ -106,13 +91,11 @@ const steam=[];
  mesh(new THREE.TorusGeometry(.17,.05,8,16),0xc0392b,g,.33,.34,0);mesh(new THREE.CircleGeometry(.27,20),0x3b2314,g,0,.58,0).rotation.x=-Math.PI/2;
  for(let i=0;i<4;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffffff,transparent:true,opacity:0,depthWrite:false}));sp.scale.set(.35,.35,1);g.add(sp);steam.push({sp,t:i*.6})}}
 /* เป็ดยาง (ช่วยดีบัก) */
-{const g=toys.duck=new THREE.Group();g.position.set(-5.7,TOP,2.15);g.rotation.y=.75;sc.add(g);const y=0xffd319;
- const b=mesh(new THREE.SphereGeometry(.42,18,14),y,g,0,.36,0);b.scale.set(1.25,.85,1);mesh(new THREE.SphereGeometry(.27,16,12),y,g,.32,.82,0);
- const bk=mesh(new THREE.ConeGeometry(.1,.26,10),0xff8a1f,g,.62,.78,0);bk.rotation.z=-Math.PI/2;
- [-.12,.12].forEach(z=>mesh(new THREE.SphereGeometry(.045,8,6),0x111111,g,.48,.9,z));mesh(new THREE.ConeGeometry(.16,.3,10),y,g,-.5,.55,0).rotation.z=.9}
-/* ถาดแม่เหล็กใส่สกรู */
-{const g=new THREE.Group();g.position.set(-5.5,TOP,-.7);sc.add(g);mesh(new THREE.CylinderGeometry(.55,.48,.12,6),0xe5484d,g,0,.06,0,{metalness:.5});
- for(let i=0;i<7;i++)mesh(new THREE.CylinderGeometry(.045,.045,.05,8),0xcfd3da,g,Math.cos(i)*.3,.14,Math.sin(i*1.7)*.28,{metalness:.9})}
+{const g=toys.duck=new THREE.Group();g.position.set(-5.7,TOP,2.15);g.rotation.y=.75;sc.add(g);const b=Props.bag(),P=Props.put,Sp=new THREE.SphereGeometry(1,20,14),el=(k,x,q,z,a,c,d,rz=0,ry=0)=>P(b,Sp,k,x,q,z,0,ry,rz,a,c,d),yl='#f6c829',yd='#e5b01c',og='#ee8431';
+ el(yl,0,.33,0,.54,.33,.42,.06);el(yl,-.42,.50,0,.20,.13,.20,-.75);el(yl,-.55,.63,0,.09,.09,.11,-.9);el(yl,.30,.60,0,.22,.26,.22);el(yl,.34,.90,0,.285,.27,.265);[-1,1].forEach(s=>{el(yd,-.06,.42,s*.385,.28,.16,.055,.16,s*.12);el(yl,-.10,.45,s*.405,.21,.10,.05,.2,s*.12);el('#17131b',.545,.955,s*.135,.034,.045,.026);el('#ffffff',.568,.972,s*.140,.011,.013,.010);el('#f3a13c',.50,.84,s*.20,.04,.026,.03)});el(og,.625,.845,0,.115,.038,.115,.10);el('#d9701f',.605,.812,0,.085,.024,.090,-.08);el(yl,.30,1.17,0,.05,.055,.03,.5);
+ g.add(Props.mesh(Props.geo(b),{material:Object.assign(Props.matIn.clone(),{roughness:.34})}))}
+/* ถาดแม่เหล็กใส่สกรู: a round steel dish with a rubber foot */
+{const g=new THREE.Group();g.position.set(-5.5,TOP,-.7);sc.add(g);const b=Props.bag(),P=Props.put;P(b,Props.lathe([[0,.05],[.42,.05],[.50,.14],[.54,.145],[.55,.12],[.46,.0],[0,0]],32),'#aeb5bf',0,0,0);P(b,new THREE.TorusGeometry(.545,.022,8,36).rotateX(Math.PI/2),'#c8453b',0,.138,0);for(let i=0;i<16;i++){const a=i*2.4,r=.34*Math.sqrt(i/16),x=Math.cos(a)*r,z=Math.sin(a)*r;P(b,new THREE.CylinderGeometry(.04,.04,.022,10),i%4?'#d5dae1':'#c9a54a',x,.075,z,.5*Math.sin(i),0,.5*Math.cos(i));P(b,new THREE.CylinderGeometry(.016,.012,.09,7),i%4?'#b4bac3':'#b8923d',x+.05,.075,z+.02,1.4,0,i)}g.add(Props.mesh(Props.geo(b),{material:Object.assign(Props.matIn.clone(),{metalness:.45,roughness:.38})}))}
 
 /* ---------- ลูกเล่น ---------- */
 const st={turn:false,air:false,lamp:false};
@@ -156,6 +139,7 @@ const fmt=t=>{t=Math.floor(t);return String(Math.floor(t/60)).padStart(2,'0')+':
 const keysNow=()=>{const o=new Set(Object.keys(s.inst));Object.keys(s.cab).forEach(k=>o.add('c:'+k));for(let i=1;i<=s.fn;i++)o.add('f'+i);if(s.led)o.add('led');return o};
 function where(k){if(k.startsWith('c:'))return C[k.slice(2)].b;if(k[0]=='f'&&k.length==2)return FS[+k[1]-1];if(k=='led')return[450,30];const z=P[k]&&P[k].z;return z?[z[0]+z[2]/2,z[1]+z[3]/2]:null}
 const PARTKEY={cpu:'cpu',mobo:'mb',gpu:'gpu',ram1:'ram',ram2:'ram',ram3:'ram',ram4:'ram',nvme:'ssd',psu:'psu',cooler:'cooler'};
+let hovP='',hovK=null;const hov=()=>{const q=s.pt.cx+','+s.pt.cy+','+cam.position.x.toFixed(2);if(q!=hovP){hovP=q;hovK=partAt(s.pt)}return hovK};   /* looked up only when the pointer or the view moves */
 function frame(dt,T){
  deco.forEach(d=>{const h=(T*.06+d.o)%1;d.m.color.setHSL(h,.9,d.k=='neon'?.62:.55)});
  /* ของเล่น */
@@ -179,7 +163,7 @@ function frame(dt,T){
  const te=$('timer'),show=!!s.job;te.style.display=show?'block':'none';if(show){const jl=s.job.mode=='shop'&&s.job.left!=null&&!s.booted?s.job.left:null;te.classList.toggle('urgent',jl!=null&&jl<60);const h=`${jl!=null?'⏳ '+L(['เหลือ ','left '])+fmt(Math.max(0,jl))+' · ':''}⏱ ${fmt(tm.t)}${best?` · 🏆 ${fmt(best)}`:''}${boost>0?` · ☕ ${Math.ceil(boost)}s`:''}`;if(te.textContent!=h)te.textContent=h}
  /* ชื่อชิ้นส่วนเมื่อชี้ */
  const tip=$('tip');let name='';
- if(over&&!s.drag&&!(s.hold&&s.hold.id)&&!s.panelOn&&!s.rear&&s.job&&!PC.isOpen&&!Menu.isOpen){const k=ORDK.find(k=>s.inst[k]&&inZ(P[k].z,s.pt,0));
+ if(over&&!s.drag&&!(s.hold&&s.hold.id)&&!s.panelOn&&!s.rear&&s.job&&!PC.isOpen&&!Menu.isOpen){const k=hov();
   if(k){const x=K.get(spec()[PARTKEY[k]]);if(x)name=`${P[k].e} ${x.name}${k.startsWith('ram')?' · DDR'+x.type[1]:''}${k.startsWith('ram')||k=='gpu'||k=='cpu'?'':''}`}}
  if(name){if(tip.textContent!=name)tip.textContent=name;tip.style.display='block';tip.style.left=mx+14+'px';tip.style.top=my+14+'px'}else tip.style.display='none'}
 function hide(){$('timer').style.display='none';$('tip').style.display='none';airP.visible=false}

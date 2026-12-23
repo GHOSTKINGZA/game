@@ -14,29 +14,34 @@ const say2=(th,en)=>{if(typeof say=='function')say([th,en])};
 
 /* ---------- ตุ๊กตามาสคอตกะดึก (ตัวละครออกแบบใหม่ของร้าน) ---------- */
 const mascots=[];
-function mascot(o){const g=grp(o.x,o.y,o.z,o.ry);g.scale.setScalar(o.s);const body=new THREE.Group();g.add(body);
- const fur=mat(o.col,{roughness:.95}),fur2=mat(o.col2,{roughness:.95}),dark=mat(0x1a1420,{roughness:.6});
- S(body,0,1.05,0,.62,fur,1,1.1,.9);S(body,0,1.0,.28,.4,fur2,1,1.15,.5);                         /* ลำตัว + พุง */
- [-1,1].forEach(sg=>{S(body,sg*.32,.32,.12,.22,fur,1,1.3,1);S(body,sg*.32,.1,.24,.17,fur2,1,.6,1.2)}); /* ขา */
- const arms=[-1,1].map(sg=>{const a=new THREE.Group();a.position.set(sg*.58,1.35,0);body.add(a);S(a,0,-.3,0,.17,fur,1,2,1);S(a,0,-.62,.02,.15,fur2);a.rotation.z=sg*.35;return a});
- const head=new THREE.Group();head.position.set(0,1.95,0);body.add(head);
- S(head,0,0,0,.55,fur,1.05,.95,1);S(head,0,-.12,.38,.27,fur2,1.2,.85,.8);S(head,0,-.02,.6,.07,dark);           /* หัว ปาก จมูก */
- const eyeM=new THREE.MeshStandardMaterial({color:0xffffff,emissive:o.eye,emissiveIntensity:.2}),pupil=mat(0x111111);
- const eyes=[-1,1].map(sg=>{const e=S(head,sg*.2,.12,.44,.12,eyeM);S(head,sg*.2,.12,.555,.055,pupil);return e});
- if(o.kind=='cat'){[-1,1].forEach(sg=>{const ear=add(new THREE.ConeGeometry(.18,.42,4),fur,head,sg*.32,.5,0);ear.rotation.z=-sg*.35});
-  [-1,1].forEach(sg=>[-.05,.05].forEach(dy=>{const w=B(head,sg*.42,-.1+dy,.45,.32,.012,.012,dark);w.rotation.z=sg*dy*3}));
-  const tail=new THREE.Group();tail.position.set(0,.6,-.5);body.add(tail);for(let i=0;i<6;i++)S(tail,0,i*.16,-i*.06,.1,i%2?fur2:fur);o.tail=tail;
-  const bolt=new THREE.Mesh(new THREE.PlaneGeometry(.36,.46),new THREE.MeshBasicMaterial({map:ctex(64,82,(c)=>{c.fillStyle='#fde047';c.beginPath();c.moveTo(38,2);c.lineTo(10,46);c.lineTo(30,46);c.lineTo(22,80);c.lineTo(56,30);c.lineTo(34,30);c.closePath();c.fill()}),transparent:true}));bolt.position.set(0,1.12,.48);body.add(bolt)}
- else if(o.kind=='coon'){[-1,1].forEach(sg=>{S(head,sg*.4,.42,0,.16,fur,1,1,.5)});B(head,0,.12,.43,.62,.17,.1,dark);
-  const tail=new THREE.Group();tail.position.set(0,.55,-.5);tail.rotation.x=-.6;body.add(tail);for(let i=0;i<7;i++)S(tail,0,i*.14,0,.16-i*.008,i%2?dark:fur2);o.tail=tail}
- else if(o.kind=='peng'){const bk=add(new THREE.ConeGeometry(.1,.3,10),0xff9f1c,head,0,-.08,.62);bk.rotation.x=Math.PI/2;
-  arms.forEach(a=>a.scale.set(.8,1.2,.4));const cap=C(head,0,.5,0,.3,.42,.22,0x2563eb);C(head,0,.63,0,.05,.05,.12,0xf472b6);S(head,0,.72,0,.08,0xf472b6)}
- if(o.tag){const t=new THREE.Mesh(new THREE.PlaneGeometry(.5,.18),new THREE.MeshBasicMaterial({map:ctex(128,46,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#111';c.font='bold 26px "Sign Mitr",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(o.tag,w/2,h/2+1)})}));t.position.set(0,1.5,.54);t.rotation.x=-.2;body.add(t)}
+/* soft toys, sitting: a pear-shaped body, stubby legs with stitched soles, a big head with glossy eyes, blush and a sewn mouth. One mesh per moving part */
+const plushM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:0});
+function mascot(o){const g=grp(o.x,o.y,o.z,o.ry);g.scale.setScalar(o.s);const body=new THREE.Group();g.add(body);const P=Props.put,Sp=new THREE.SphereGeometry(1,Settings.st.q=='low'?14:19,Settings.st.q=='low'?10:13),PI=Math.PI,hx=c=>'#'+new THREE.Color(c).getHexString(),A=hx(o.col),B_=hx(o.col2),dkr='#'+new THREE.Color(o.col).multiplyScalar(.78).getHexString(),ink='#1d1a22',pink='#f2a7ad';
+ const el=(b,k,x,y,z,a,c,d,rx=0,ry=0,rz=0)=>P(b,Sp,k,x,y,z,rx,ry,rz,a,c,d),mk=(b,par,x=0,y=0,z=0)=>{const m=new THREE.Mesh(Props.geo(b),plushM);m.castShadow=m.receiveShadow=true;m.position.set(x,y,z);par.add(m);return m},arc=(b,k,x,y,z,r,t,a0,a1)=>P(b,new THREE.TorusGeometry(r,t,6,14,a1-a0).rotateZ(a0),k,x,y,z),cat=o.kind=='cat',bear=o.kind=='coon',pen=o.kind=='peng';
+ {const b=Props.bag();P(b,Props.lathe([[0,0],[.34,.01],[.54,.09],[.64,.26],[.65,.46],[.57,.74],[.45,1.0],[.34,1.18],[0,1.26]],30),A,0,0,0);el(b,B_,0,.52,.24,.44,.46,.46);
+  [-1,1].forEach(s=>{if(pen){el(b,'#f2a03c',s*.27,.07,.62,.21,.08,.27,0,s*.25);[-.09,0,.09].forEach(q=>el(b,'#d9862a',s*.27+q+s*.05,.07,.85,.05,.05,.06))}else{el(b,A,s*.37,.21,.50,.23,.21,.36,0,s*.28);el(b,B_,s*.455,.22,.80,.165,.165,.07,0,s*.28);el(b,pink,s*.465,.18,.862,.066,.055,.02,0,s*.28);[-.085,0,.085].forEach(q=>el(b,pink,s*.46+q,.29+(q?0:.022),.850,.026,.028,.02,0,s*.28))}});
+  if(cat)[.62,.82].forEach(y=>el(b,dkr,0,y,-.50+.1*(y-.6),.30,.045,.10));
+  /* scarf with a loose end, and a stitched name badge */
+  const sc_={cat:'#2f8f86',coon:'#d8574a',peng:'#e8b53c'}[o.kind],sd='#'+new THREE.Color(sc_).multiplyScalar(.8).getHexString();P(b,new THREE.TorusGeometry(.37,.105,12,30).rotateX(PI/2),sc_,0,1.17,.02,.06,0,0,1,1.05,1);P(b,new THREE.TorusGeometry(.375,.03,8,30).rotateX(PI/2),sd,0,1.20,.02,.06,0,0,1.26,1,1.26);el(b,sc_,.24,.93,.43,.105,.26,.05,-.25,0,.12);[-.05,0,.05].forEach(q=>el(b,sd,.27+q,.68,.51,.017,.05,.017));mk(b,body);
+  const t=new THREE.Mesh(new THREE.PlaneGeometry(.40,.16),new THREE.MeshBasicMaterial({transparent:true,map:ctex(200,80,(c,w,h)=>{c.fillStyle='#fff8ec';c.beginPath();c.moveTo(22,4);c.arcTo(w-4,4,w-4,h-4,20);c.arcTo(w-4,h-4,4,h-4,20);c.arcTo(4,h-4,4,4,20);c.arcTo(4,4,w-4,4,20);c.fill();c.strokeStyle=sc_;c.lineWidth=5;c.setLineDash([9,6]);c.strokeRect(12,12,w-24,h-24);c.fillStyle='#4a3428';c.font='700 34px Kanit,"Sign Mitr",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(o.tag,w/2,h/2+3,w-44)})}));t.position.set(-.14,.66,.695);t.rotation.set(-.06,-.10,.05);body.add(t)}
+ const arms=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.47,1.03,.06);body.add(a);const b=Props.bag();if(pen){el(b,A,s*.06,-.32,.02,.085,.38,.20,0,0,s*.10);el(b,dkr,s*.10,-.32,.02,.05,.30,.15,0,0,s*.10)}else{el(b,A,s*.03,-.25,.08,.155,.33,.165,-.35,0,s*.12);el(b,B_,s*.06,-.50,.18,.145,.14,.145)}
+  if(bear&&s>0){P(b,THREE.HardBox?new THREE.HardBox(.10,.40,.035):new THREE.BoxGeometry(.10,.40,.035),'#2c6b4a',s*.06,-.44,.36,.1,0,.5);[0,1,2].forEach(i=>P(b,new THREE.HardBox(.075,.07,.05),'#20242c',s*.06+(.10-i*.10)*.48,-.44+(i-1)*.105,.365,.1,0,.5))}
+  mk(b,a);a.rotation.z=s*.30;return a});
+ const head=new THREE.Group();head.position.set(0,1.70,.04);body.add(head);const b=Props.bag();el(b,A,0,.02,0,.70,.60,.58);
+ if(cat){el(b,B_,-.115,-.17,.485,.165,.125,.12);el(b,B_,.115,-.17,.485,.165,.125,.12);el(b,B_,0,-.27,.43,.16,.10,.12);[-1,1].forEach(s=>{P(b,Props.lathe([[0,.25],[.045,.225],[.115,.08],[.175,-.10],[.19,-.22],[0,-.24]],18),A,s*.40,.56,-.02,0,0,-s*.38,1,1,.55);P(b,Props.lathe([[0,.15],[.06,.05],[.11,-.12],[0,-.14]],16),pink,s*.395,.535,.065,0,0,-s*.38,1,1,.35);[-.03,.05].forEach((q,i)=>P(b,new THREE.CylinderGeometry(.006,.004,.34,5),'#fff4e2',s*.42,-.18+q,.44,0,s*.5,PI/2+s*(.10-i*.22)))});[-.13,0,.13].forEach(x=>el(b,dkr,x,.50-Math.abs(x)*.25,.32+.02*(x?0:1),.032,.12,.045,-.75,0,x*1.2));
+  /* headphones */P(b,new THREE.TorusGeometry(.70,.045,10,34,PI),'#2b303a',0,.05,-.06);[-1,1].forEach(s=>{P(b,new THREE.CylinderGeometry(.20,.20,.13,24).rotateZ(PI/2),'#2b303a',s*.70,.02,-.02);P(b,new THREE.CylinderGeometry(.205,.205,.05,24).rotateZ(PI/2),'#2f8f86',s*.735,.02,-.02)})}
+ if(bear){[-1,1].forEach(s=>{el(b,A,s*.46,.47,-.03,.20,.20,.12);el(b,pink,s*.46,.465,.055,.125,.125,.06)});el(b,B_,0,-.17,.43,.255,.19,.19)}
+ if(pen){[-1,1].forEach(s=>el(b,B_,s*.19,.0,.275,.32,.38,.325));el(b,B_,0,-.22,.29,.34,.24,.30);P(b,Props.lathe([[0,.17],[.045,.13],[.095,.03],[.10,0],[0,-.01]],16),'#f2a03c',0,-.13,.575,PI/2,0,0,1.15,1,.75);
+  /* beanie */P(b,new THREE.SphereGeometry(.635,26,12,0,PI*2,0,PI*.40),'#2f6fc4',0,.06,-.03);P(b,new THREE.TorusGeometry(.60,.075,10,34).rotateX(PI/2),'#f4f1ea',0,.265,-.03);el(b,'#f4f1ea',0,.74,-.03,.13,.13,.13)}
+ else{el(b,cat?'#d9788a':ink,0,cat?-.085:-.09,cat?.60:.615,cat?.052:.075,cat?.036:.052,.035);[-1,1].forEach(s=>arc(b,ink,s*.05,-.165,cat?.604:.612,.05,.0085,PI,PI*2))}
+ [-1,1].forEach(s=>{el(b,pink,s*.43,-.15,cat||bear?.40:.47,.095,.055,.03,0,s*.75);if(!pen)P(b,new THREE.TorusGeometry(.055,.008,5,12,PI*.8),ink,s*.235,.205,.545,-.3,s*.4,.3)});mk(b,head);
+ const eyeM=new THREE.MeshStandardMaterial({color:0x17131b,emissive:o.eye,emissiveIntensity:.2,roughness:.12}),eyes=[-1,1].map(s=>{const e=new THREE.Group();e.position.set(s*.235,.035,pen?.555:.525);e.rotation.y=s*.30;head.add(e);const m=new THREE.Mesh(Sp,eyeM);m.scale.set(.082,.108,.045);e.add(m);const h=Props.bag();el(h,'#ffffff',.026,.042,.040,.028,.034,.012);el(h,'#ffffff',-.028,-.038,.040,.014,.016,.010);const q=new THREE.Mesh(Props.geo(h),new THREE.MeshBasicMaterial({vertexColors:true}));e.add(q);return e});
+ if(cat||bear){const tail=new THREE.Group();tail.position.set(0,.25,-.55);body.add(tail);const t=Props.bag();if(cat){for(let i=0;i<9;i++)el(t,i>6?B_:i%3==2?dkr:A,Math.sin(i*.28)*.10,i*.115,-.10-Math.sin(i*.35)*.14,.115-.003*i,.10,.115-.003*i)}else el(t,A,0,0,0,.17,.17,.17);mk(t,tail);o.tail=tail}
  const m={g,body,head,arms,eyes,eyeM,o,hop:0,look:0,base:o.ry,name:o.name,lines:o.lines};g.traverse(x=>x.userData.click=()=>poke(m));clickers.push(g);mascots.push(m);return m}
-mascot({x:-8.4,y:TOP,z:-4.2,ry:.35,s:.95,kind:'coon',col:0x8d8f99,col2:0xd9dbe2,eye:0x38bdf8,tag:'RAM-RAM',name:'แรมแรม',lines:[['แรมแรมขอเตือน: แรม 2 แท่งให้ใส่ช่อง 2 กับ 4 นะ','Ram-Ram says: two sticks go in slots 2 and 4'],['อย่าลืมเสียบสาย EPS 8 พินด้วยล่ะ','Don\'t forget the 8-pin EPS cable']]});
-mascot({x:-7.0,y:TOP,z:-4.6,ry:.2,s:.8,kind:'peng',col:0x1f2937,col2:0xf8fafc,eye:0xf472b6,tag:'PIXEL',name:'พิกเซล',lines:[['พิกเซลชอบไฟ RGB ที่สุดเลย!','Pixel loves RGB lights!'],['ซิลิโคนแค่เม็ดถั่วก็พอนะ','A pea of thermal paste is enough']]});
-const big=mascot({x:-12.6,y:F,z:-6.5,ry:.55,s:3.1,kind:'cat',col:0xf97316,col2:0xfde7c8,eye:0x4ade80,tag:'O.C.',name:'โอเวอร์คล็อก',lines:[['โอเวอร์คล็อกเฝ้าร้านตอนกลางคืนเอง','Overclock guards the shop at night'],['เมี้ยว… ประกอบเสร็จแล้วกดเปิดเครื่องสิ','Meow… done? Press power!']]});
-const BIG_SPOTS=[[-12.6,-6.5,.55],[-14.5,-1.5,.9],[-11.2,-9.5,.3]];let bigSpot=0;
+mascot({x:-8.5,y:TOP,z:-3.9,ry:.42,s:.98,kind:'coon',col:0xb99a7c,col2:0xf3e6d3,eye:0x38bdf8,tag:'RAM-RAM',name:'แรมแรม',lines:[['แรมแรมขอเตือน: แรม 2 แท่งให้ใส่ช่อง 2 กับ 4 นะ','Ram-Ram says: two sticks go in slots 2 and 4'],['อย่าลืมเสียบสาย EPS 8 พินด้วยล่ะ','Don\'t forget the 8-pin EPS cable']]});
+mascot({x:-6.95,y:TOP,z:-4.4,ry:.25,s:.84,kind:'peng',col:0x3a4a63,col2:0xf8fafc,eye:0xf472b6,tag:'PIXEL',name:'พิกเซล',lines:[['พิกเซลชอบไฟ RGB ที่สุดเลย!','Pixel loves RGB lights!'],['ซิลิโคนแค่เม็ดถั่วก็พอนะ','A pea of thermal paste is enough']]});
+const big=mascot({x:-15.2,y:F,z:-8.4,ry:.6,s:2.35,kind:'cat',col:0xe99146,col2:0xfcebd2,eye:0x4ade80,tag:'O.C.',name:'โอเวอร์คล็อก',lines:[['โอเวอร์คล็อกเฝ้าร้านตอนกลางคืนเอง','Overclock guards the shop at night'],['เมี้ยว… ประกอบเสร็จแล้วกดเปิดเครื่องสิ','Meow… done? Press power!']]});
+const BIG_SPOTS=[[-15.2,-8.4,.6],[-17,2,.9],[-13.6,-9.2,.4]];let bigSpot=0;
 function poke(m){m.hop=.7;const night=!!s.dim;
  if(night){m.flare=1.2;if(typeof FX!='undefined'&&FX.hiss){m.o.kind=='cat'?(FX.hiss(),setTimeout(FX.meow,520)):FX.hiss()}else[180,140,110].forEach((f,i)=>tone(f,.18,'sawtooth',.06,i*.08));say2('👀 '+m.name+' จ้องมองคุณในความมืด…','👀 '+(m.name)+' is staring at you in the dark…');
   if(Settings.st.fx){const f=$('flash');if(f){f.className='on';setTimeout(()=>f.className='',120)}}}
@@ -83,15 +88,13 @@ const leds=[];
 
 /* ---------- ป้ายนีออน + โปสเตอร์ + บอร์ดเครื่องมือ + ต้นไม้ ---------- */
 const neons=[];
-function neon(x,y,z,ry,w,h,txt,col){const m=new THREE.MeshBasicMaterial({map:ctex(512,Math.round(512*h/w),(c,W,H)=>{c.textAlign='center';c.textBaseline='middle';c.font=`900 ${Math.round(H*.55)}px "Sign Mitr",sans-serif`;c.shadowColor=col;c.shadowBlur=24;c.strokeStyle=col;c.lineWidth=8;c.strokeText(txt,W/2,H/2);c.fillStyle='#fff';c.fillText(txt,W/2,H/2)}),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
- const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);p.position.set(x,y,z);p.rotation.y=ry;sc.add(p);neons.push({m,p:Math.random()*9});return p}
+function neon(x,y,z,ry,w,h,txt,col){const p=Props.neonSign(txt,col,w,h);p.position.set(x,y,z);p.rotation.y=ry;sc.add(p);neons.push(p.material);return p}
 neon(14.5,5.2,-11.8,0,6,1.5,'LEVEL UP','#f472b6');neon(-21.85,6.3,4,Math.PI/2,6,1.4,'GAME ON','#22d3ee');neon(21.85,6.3,4,-Math.PI/2,6,1.4,'OPEN 24/7','#a3e635');
 [[-14.5,1.2,'#7c3aed','NIGHT SHIFT','มาสคอตเฝ้าร้าน'],[14.5,1.6,'#0ea5e9','BUILD · BOOT · PLAY','ประกอบเอง ภูมิใจเอง']].forEach(([x,y,col,a,b])=>{const g=grp(x,y,-11.88);B(g,0,0,0,3.4,4.4,.08,mat(0x111111));
  const p=new THREE.Mesh(new THREE.PlaneGeometry(3.1,4.1),new THREE.MeshStandardMaterial({map:ctex(310,410,(c,w,h)=>{const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,col);gr.addColorStop(1,'#0f172a');c.fillStyle=gr;c.fillRect(0,0,w,h);
   c.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<12;i++){c.beginPath();c.arc(Math.random()*w,Math.random()*h*.6,8+Math.random()*30,0,7);c.fill()}
   c.fillStyle='#fff';c.textAlign='center';c.font='900 34px "Sign Mitr",sans-serif';c.fillText(a,w/2,h-120,w-28);c.font='bold 22px "Sign Mitr",sans-serif';c.fillText(b,w/2,h-80);c.font='60px "Sign Mitr",sans-serif';c.fillText(x<0?'🌙':'🛠',w/2,140)}),roughness:.7}));p.position.z=.05;g.add(p)});
-{const g=grp(-6,F,-10.6);C(g,0,.8,0,1.1,.8,1.6,0xb45309);const lm=mat(0x15803d,{roughness:.9});for(let i=0;i<9;i++){const l=add(new THREE.ConeGeometry(.35,2.6,6),lm,g,Math.sin(i*2.4)*.4,2.6+Math.random()*.8,Math.cos(i*2.4)*.4);l.rotation.set(Math.cos(i*2.4)*.5,0,Math.sin(i*2.4)*.5)}}
-{const g=grp(6.2,F,-10.6);C(g,0,.6,0,.9,.7,1.2,0x334155);const lm=mat(0x65a30d,{roughness:.9});for(let i=0;i<14;i++){const l=S(g,Math.sin(i)*.6,1.6+i*.16,Math.cos(i*1.3)*.5,.45,lm,1,.6,1)}}
+[[-12.3,-9.7,'broad','clay',4.4],[11.9,-10.2,'cone','stone',3.6]].forEach(([x,z,k,q,sz])=>{const m=Props.mesh(Props.plantGeo(k,q),{material:Props.matIn});m.position.set(x,F,z);m.scale.setScalar(sz);sc.add(m)})
 
 /* ---------- ประตูกลับหน้าร้าน (ผนังหลังซ้าย) ---------- */
 {const g=items.door=grp(-18.8,F,-11.85);const fr=mat(0x3b2a1e,{roughness:.6});B(g,-2.6,6.6,0,.4,13.2,.4,fr);B(g,2.6,6.6,0,.4,13.2,.4,fr);B(g,0,13.3,0,5.6,.4,.4,fr);
@@ -151,7 +154,7 @@ function frame(dt,T){const night=!!s.dim;camKeys(dt);try{idleTick(dt)}catch(e){w
  const ck=items.clock.userData,hr=(s.clock||8)%12,mn=((s.clock||8)%1)*60;ck.h.rotation.z=-hr/12*Math.PI*2;ck.m.rotation.z=-mn/60*Math.PI*2;ck.sec.rotation.z=-(T%60)/60*Math.PI*2;
  /* ไฟเซิร์ฟเวอร์ + นีออน */
  leds.forEach(l=>{const on=Math.sin(T*l.sp+l.p)>.2;l.m.color.setHex(on?(l.p>8?0xf59e0b:0x22c55e):0x052e16)});
- neons.forEach(n=>{n.m.opacity=Math.sin(T*13+n.p)>-.93?(night?1:.75):.15})}
+ neons.forEach(m=>m.color.setScalar(night?1:.9))}
 
 /* =====================================================================
    เดินในห้องช่าง (POV): ตัวละครขนาดคนจริงเทียบกับโต๊ะ (โต๊ะสูง ~75 ซม.)
