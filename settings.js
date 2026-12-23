@@ -1,5 +1,8 @@
 /* settings.js — ตั้งค่าภาพ (ต่ำ/ปานกลาง/สูง, ความละเอียด, เงา) และเสียง
    โหลดก่อน game.js เพราะค่าภาพขอบเรียบต้องรู้ตั้งแต่สร้างตัววาดภาพ */
+/* stored data is trusted only where it has the same kind of value as the default, so a damaged or very old save can never put text where a number belongs */
+const keepTypes=(def,got)=>{const o=Object.assign({},def);if(got&&typeof got=='object'&&!Array.isArray(got))for(const k in got){const d=def[k];let v=got[k];if(typeof d=='number'&&typeof v=='string'&&v.trim()!==''&&isFinite(v))v=+v;
+ if(d==null||typeof v==typeof d&&(typeof v!='number'||isFinite(v))&&(typeof v!='object'||v!==null&&Array.isArray(v)==Array.isArray(d)))o[k]=v}return o};
 const Settings=(()=>{
 const KEY='pcsim2_settings';
 const PRE={
@@ -7,7 +10,7 @@ const PRE={
  medium:{res:'auto',shadows:1,aa:true,glow:true,fx:true},
  high:{res:'auto',shadows:2,aa:true,glow:true,fx:true}};
 const st=Object.assign({q:'medium',master:.8,sfx:.8,fps:false},PRE.medium);
-try{const sv=JSON.parse(localStorage.getItem(KEY));if(sv)Object.assign(st,sv);else if(matchMedia('(pointer:coarse)').matches)Object.assign(st,PRE.low,{q:'low'})}catch(e){}   /* first run on a touch device: start on Low */
+try{const sv=JSON.parse(localStorage.getItem(KEY));if(sv&&typeof sv=='object'){Object.assign(st,keepTypes(st,sv));if(+sv.res>0)st.res=+sv.res;if(!PRE[st.q]&&st.q!='custom')st.q='medium'}else if(matchMedia('(pointer:coarse)').matches)Object.assign(st,PRE.low,{q:'low'})}catch(e){}   /* first run on a touch device: start on Low */
 const bootAA=st.aa;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const RES=[['auto',['อัตโนมัติ (ตามคุณภาพ)','Auto (by quality)']],[.5,['50% — ลื่นสุด','50% — fastest']],[.75,['75%','75%']],[1,['100%','100%']],[1.25,['125%','125%']],[1.5,['150% — คมชัด','150% — sharp']],[2,['200% — คมชัดพิเศษ','200% — ultra sharp']]];

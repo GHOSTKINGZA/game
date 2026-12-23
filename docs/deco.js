@@ -171,9 +171,9 @@ addEventListener('keydown',e=>{if(!walk.on||s.view!='bench')return;if(/INPUT|TEX
  if(k=='v'){walk.third=!walk.third}else if(k==' '){if(walk.y<=.001)walk.vy=13;tone(330,.08,'triangle',.05)}else if(['w','a','s','d','q','e','shift','c','control','arrowup','arrowdown','arrowleft','arrowright'].includes(k))walk.keys[k]=1;else return;
  e.preventDefault();e.stopImmediatePropagation()},true);
 addEventListener('keyup',e=>{delete walk.keys[keyName(e)]},true);addEventListener('blur',()=>{for(const k in walk.keys)delete walk.keys[k]});
-cv.addEventListener('pointerdown',e=>{if(walk.on&&s.view=='bench')walk.drag={x:e.clientX,y:e.clientY}});
-addEventListener('pointermove',e=>{if(!walk.drag||!walk.on)return;if(!Aim.free(e))Aim.turn((e.clientX-walk.drag.x)*1.4,(e.clientY-walk.drag.y)*1.35);walk.drag={x:e.clientX,y:e.clientY}});
-addEventListener('pointerup',()=>{walk.drag=null});
+cv.addEventListener('pointerdown',e=>{if(walk.on&&s.view=='bench')walk.drag={id:e.pointerId,x:e.clientX,y:e.clientY}});
+addEventListener('pointermove',e=>{if(!walk.drag||!walk.on||e.pointerId!==walk.drag.id)return;if(!Aim.free(e))Aim.turn((e.clientX-walk.drag.x)*1.4,(e.clientY-walk.drag.y)*1.35);walk.drag={id:e.pointerId,x:e.clientX,y:e.clientY}});
+for(const k of ['pointerup','pointercancel'])addEventListener(k,e=>{if(walk.drag&&walk.drag.id===e.pointerId)walk.drag=null});
 const wv=new THREE.Vector3();
 const slideW=(P,mx,mz,ok)=>{const x=P.x,z=P.z;if(ok(x+mx,z))P.x+=mx;if(ok(P.x,z+mz))P.z+=mz;const want=Math.hypot(mx,mz),got=Math.hypot(P.x-x,P.z-z);if(got>want*.6)return;   /* blocked: glide round the obstacle instead of sticking to it */
   for(const a of [.6,-.6,1.1,-1.1,1.5,-1.5]){const c=Math.cos(a),s=Math.sin(a),dx=(mx*c-mz*s)*.8,dz=(mx*s+mz*c)*.8;if(ok(x+dx,z+dz)){P.x=x+dx;P.z=z+dz;return}}};

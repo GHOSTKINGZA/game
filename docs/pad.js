@@ -15,5 +15,5 @@ window.Pad=(()=>{const el=document.createElement('div');el.id='pad';el.innerHTML
  function keys(k){if(st.id==null&&!st.x&&!st.y){if(k.__pad){['w','a','s','d','shift'].forEach(q=>delete k[q]);k.__pad=0}return}
   k.__pad=1;k.w=st.y<-.3?1:0;k.s=st.y>.3?1:0;k.a=st.x<-.3?1:0;k.d=st.x>.3?1:0;k.shift=st.run?1:0;['w','a','s','d','shift'].forEach(q=>{if(!k[q])delete k[q]})}
  const touch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
- function show(on,jump){on=!!on&&touch&&document.getElementById('cz').className!='on';el.classList.toggle('on',on);st.jump=jump||null;if(on){const r=cv.getBoundingClientRect();el.style.bottom=Math.max(8,innerHeight-r.bottom+14)+'px'}}
+ function show(on,jump){on=!!on&&touch&&document.getElementById('cz').className!='on';el.classList.toggle('on',on);document.querySelector('.stage').classList.toggle('pad',on);st.jump=jump||null;if(on){const r=cv.getBoundingClientRect();el.style.bottom=Math.max(8,innerHeight-r.bottom+14)+'px'}}
  return{keys,show,st,get touch(){return touch}}})();

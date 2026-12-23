@@ -67,7 +67,7 @@ const _sj=window.startJob;window.startJob=function(job){if(on&&job){job.left=nul
 const _toast=window.toast;window.toast=function(t){if(on&&/🍗/.test(t))return;return _toast.apply(this,arguments)};
 setInterval(()=>{if(on&&window.Surv&&s.started){if(Surv.food<70)Surv.food=70;if(Surv.hp<70)Surv.hp=70}},2000);
 /* ครั้งแรกที่เล่น: หน้าแนะนำ */
-const _go=window.startGame;window.startGame=function(how){const r=_go.apply(this,arguments);if(on&&how=='new'){try{if(!localStorage.getItem('pcsim_kid_intro')){setTimeout(()=>intro(0),400);localStorage.setItem('pcsim_kid_intro','1')}}catch(e){setTimeout(()=>intro(0),400)}}return r};
+addEventListener('newshop',()=>{if(!on)return;try{if(!localStorage.getItem('pcsim_kid_intro')){setTimeout(()=>intro(0),400);localStorage.setItem('pcsim_kid_intro','1')}}catch(e){setTimeout(()=>intro(0),400)}});
 document.body.classList.toggle('kid',on);if(on&&window.Guide&&!Guide.easy)setTimeout(()=>{if(!Guide.easy)Guide.mode()},500);
 
 const css=document.createElement('style');css.textContent=`

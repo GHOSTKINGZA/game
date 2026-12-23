@@ -1,4 +1,4 @@
-/* survival.js — ระบบเอาชีวิตรอด: หลอดเลือด ❤ + หลอดอาหาร 🍗 (มุมขวาล่าง)
+/* survival.js — ระบบเอาชีวิตรอด: หลอดเลือด ❤ + หลอดอาหาร 🍗
    - อาหารลดตามเวลาในเกม (เฉพาะช่วงร้านเปิด หรือตอนออกไปเดินเล่นตอนกลางคืน) · วิ่งหิวเร็วขึ้น
    - หิวมาก (< 25) เดินช้าลง · อาหารหมด เลือดค่อยๆ ลด · อิ่ม (> 60) เลือดค่อยๆ ฟื้น
    - โดนรถชน เลือด -40 · ซื้ออาหารร้านข้างทาง (ก๋วยเตี๋ยว กาแฟ เบเกอรี่ มินิมาร์ท ไอศกรีม) อาหารเพิ่ม
@@ -6,7 +6,7 @@
    - นอนข้ามคืน (วันใหม่) เลือด +30 */
 const Surv=(()=>{
 if(typeof Shop=='undefined')return{hp:100,food:100};
-const KEY='pcsim_surv',st=Object.assign({hp:100,food:100},(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})());
+const KEY='pcsim_surv',st=(()=>{const d={hp:100,food:100,order:0,next:0};try{return keepTypes(d,JSON.parse(localStorage.getItem(KEY)))}catch(e){return d}})();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({hp:Math.round(st.hp),food:Math.round(st.food),tip:st.tip,order:st.order,next:st.next}))}catch(e){}};
 const clamp=v=>Math.max(0,Math.min(100,v));
 /* อาหารต่อเมนู (ลำดับตรงกับเมนูใน town.js) */
@@ -40,9 +40,10 @@ function wake(){const fee=Math.min(1000,Math.max(0,s.money));s.money-=fee;st.hp=
    for(let d=1.2;d<=3.2&&!ok(px,pz);d+=.2)for(const dx of [1.3,-1.3,0,2.2,-2.2]){if(ok(z.x+dx,z.fz+out*d)){px=z.x+dx;pz=z.fz+out*d;break}}
    Shop.pov.p.f.g.position.set(px,0,pz);Shop.pov.p.f.g.rotation.y=out<0?0:Math.PI;Shop.pov.yaw=out<0?Math.PI:0}}
  else if(Shop.pov&&Shop.respawn)Shop.respawn();
- s.clock=Math.min(s.clock+3,23.5);save();if(typeof window.save=='function')window.save();if(typeof ui=='function')ui();
- if(typeof modal=='function')modal(`<b style="font-size:24px;color:#f87171">😵 ${L(['เป็นลม!','You fainted!'])}</b><p>${L(['เลือดหมดจนหมดสติ มีคนพาส่งคลินิก ตื่นมาอีกที 3 ชั่วโมงผ่านไป<br>ค่ารักษา ฿'+fee.toLocaleString()+' · อย่าลืมกินข้าว และระวังรถนะ!','You passed out and were taken to the clinic. 3 hours went by.<br>Medical bill ฿'+fee.toLocaleString()+' · Remember to eat, and watch for cars!'])}</p><div class="center"><button class="go" onclick="unmodal()">OK</button></div>`);
+ s.clock=Math.min(s.clock+3,31.5);   /* past midnight the clock runs on to 32 = 8 in the morning */save();if(typeof window.save=='function')window.save();if(typeof ui=='function')ui();
+ whenFree(()=>modal(`<b style="font-size:24px;color:#f87171">😵 ${L(['เป็นลม!','You fainted!'])}</b><p>${L(['เลือดหมดจนหมดสติ มีคนพาส่งคลินิก ตื่นมาอีกที 3 ชั่วโมงผ่านไป<br>ค่ารักษา ฿'+fee.toLocaleString()+' · อย่าลืมกินข้าว และระวังรถนะ!','You passed out and were taken to the clinic. 3 hours went by.<br>Medical bill ฿'+fee.toLocaleString()+' · Remember to eat, and watch for cars!'])}</p><div class="center"><button class="go" onclick="unmodal()">OK</button></div>`));
  setTimeout(()=>fainting=false,1500)}
+addEventListener('newshop',()=>{Object.assign(st,{hp:100,food:100,order:0,next:0});lastHurt=0;warned=0;save();draw()});
 
 /* สั่งข้าวเดลิเวอรี: กินได้แม้นั่งประกอบคอมอยู่ (แพงกว่าเดินไปกินเอง) — ส่งถึงใน 1 ชม.ในเกม */
 el.children[2].onclick=()=>{if(st.next>s.clock||st.food>85)return;if(s.money<90){say('💸 เงินไม่พอ','💸 Not enough money');return}s.money-=90;st.next=s.clock+1;st.order=1;save();if(typeof ui=='function')ui();say('🛵 สั่งแล้ว! ข้าวจะมาส่งในอีก 1 ชั่วโมง','🛵 Ordered! Food arrives in 1 hour')};
@@ -78,7 +79,7 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.1,(now-prevT)/
  draw()}
 requestAnimationFrame(tick);
 /* ครั้งแรกที่เล่น: บอกว่าหลอดสองหลอดนี้คืออะไร */
-let tipT=setInterval(()=>{if(typeof s=='undefined'||!s.started)return;clearInterval(tipT);if(st.tip)return;st.tip=1;save();setTimeout(()=>say('❤ เลือด · 🍗 อาหาร (มุมขวาล่าง) — หิวแล้วไปกินร้านข้างทางหรือกด 🍱 สั่งข้าว · ระวังรถ!','❤ HP · 🍗 Food (bottom right) — eat at street shops or tap 🍱 Order food · watch for cars!'),2500)},1000);
+let tipT=setInterval(()=>{if(typeof s=='undefined'||!s.started)return;clearInterval(tipT);if(st.tip)return;st.tip=1;save();setTimeout(()=>say('❤ เลือด · 🍗 อาหาร — หิวแล้วไปกินร้านข้างทางหรือกด 🍱 สั่งข้าว · ระวังรถ!','❤ HP · 🍗 Food — eat at street shops or tap 🍱 Order food · watch for cars!'),2500)},1000);
 
 /* a bite or a punch: lose HP and carry a wound that only the pharmacy / clinic can treat */
 function wound(hp,th,en){st.hp=clamp(st.hp-hp);if(!s.hurt)s.hurt=1;lastHurt=s.hurt;save();draw();if(typeof window.save=='function')window.save();

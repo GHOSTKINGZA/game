@@ -24,7 +24,7 @@ satap:{n:['สายไฟ SATA (PSU → SSD ลูกค้า)','SATA power (P
 const hdd=()=>!!(s.job&&s.job.spec&&s.job.spec.hdd);   /* this job comes with the customer's 2.5" SATA SSD to wire up */
 
 /* ---------- สถานะ ---------- */
-const fresh=()=>({io:{},esd:false,route:null,inst:{},scr:{},cab:{},own:{},var:{},desk:{},led:false,spent:0,fn:0,sel:null,hold:null,drag:null,hint:null,hintT:-9,pw:false,fail:false,booted:false,panelOn:true,xray:false,rear:false,cam:'all',tab:'parts',res:null});
+const fresh=()=>({io:{},rl:{},esd:false,route:null,inst:{},scr:{},cab:{},own:{},var:{},desk:{},led:false,spent:0,fn:0,sel:null,hold:null,drag:null,hint:null,hintT:-9,pw:false,fail:false,booted:false,panelOn:true,xray:false,rear:false,cam:'all',tab:'parts',res:null});
 let s=Object.assign({lang:'th',mute:false,t:0,pt:{x:-99,y:-99},money:50000,goal:0,won:false,rep:0,jobs:0,job:null,view:'shop',started:false,
  rgb:{mode:'rainbow',color:'#00e5ff',speed:1,bright:1,preview:false},theme:'garage',dim:false,wall:'aurora'},fresh());
 const L=a=>a[s.lang=='th'?0:1],say=a=>{s.hint=a;s.hintT=s.t},baht=n=>'฿'+Math.round(n).toLocaleString();

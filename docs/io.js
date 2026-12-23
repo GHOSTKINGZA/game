@@ -40,7 +40,7 @@ function shape(id){const [x,y,w,h]=GEO[id],o=io();
  if(id=='sw')return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#111" stroke="#555"/><rect x="${x+3}" y="${o.sw?y+3:y+h/2}" width="${w-6}" height="${h/2-3}" rx="2" fill="${o.sw?'#ef4444':'#3a3f47'}"/><text x="${x+w/2}" y="${y+9.5}" font-size="8" fill="#fff" text-anchor="middle" font-weight="700">I</text><text x="${x+w/2}" y="${y+h-3.5}" font-size="8" fill="#fff" text-anchor="middle" font-weight="700">O</text>`;
  return ''}
 function svg(){const o=io(),q=O(),gpu=!!(q.gpu&&s.inst.gpu),psu=!!s.inst.psu,mb=!!s.inst.mobo,used={},ez=Guide.easy;for(const k in o)if(CAB[k])used[o[k]]=k;
- const port=id=>{const [x,y,w,h]=GEO[id],u=used[id],hint=ez&&sel&&!u&&best(sel).includes(id);
+ const port=id=>{const [x,y,w,h]=GEO[id],u=used[id],hint=ez&&(id=='sw'?!sel&&o.ac&&!o.sw:sel&&!u&&best(sel).includes(id));   /* all plugged but the PSU switch still off: point at it */
   return `<g class="iop${hint?' hint':''}" onclick="IO.port('${id}')"><title>${L(PN[id])}</title><rect x="${x-5}" y="${y-5}" width="${w+10}" height="${h+10}" rx="4" fill="${hint?'#facc1533':'#0000'}" ${hint?'stroke="#facc15" stroke-width="2"':''}/>${shape(id)}${u&&id!='ant'?`<rect x="${x-2}" y="${y-2}" width="${w+4}" height="${h+4}" rx="3" fill="${CAB[u].c}" stroke="#fff" stroke-width="1.5"/><text x="${x+w/2}" y="${y+h/2+4}" font-size="10" text-anchor="middle">${CAB[u].e}</text>`:''}</g>`};
  let g=`<rect x="0" y="0" width="250" height="480" rx="10" fill="#1e222a" stroke="#000" stroke-width="2"/>`;
  g+=`<circle cx="172" cy="112" r="58" fill="#14171c" stroke="#333a45" stroke-width="2"/>`+[14,28,42,56].map(r=>`<circle cx="172" cy="112" r="${r}" fill="none" stroke="#39404c" stroke-width="2"/>`).join('');
@@ -170,6 +170,6 @@ const css=document.createElement('style');css.textContent=`.iow{display:flex;gap
 .ioc.sel{outline:3px solid #facc15;background:#fef9c3}.ioc.dn{opacity:.8}.ioc.dn small{color:#15803d;opacity:1;font-weight:700}
 .iosv{flex:0 1 250px;width:250px;max-width:100%;height:auto;background:#0f1115;border-radius:12px;padding:4px}.iop{cursor:pointer}.iop:hover>rect:first-child{fill:#ffffff22}.iop.hint>rect:first-child{animation:ioh .8s infinite alternate}@keyframes ioh{to{fill:#facc1566}}
 .ios{font-size:13px;opacity:.85;text-align:center;margin:0 0 8px}.ionote{font-size:12px;opacity:.8;margin:4px 0 0}.iost{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;justify-content:center}.iost span{padding:3px 8px;border-radius:99px;font-size:12px;font-weight:700}.iost .ok{background:#dcfce7;color:#166534}.iost .no{background:#fee2e2;color:#991b1b}
-.iosv{position:sticky;top:0}@media(max-width:620px){.iol{display:grid;grid-template-columns:1fr 1fr;gap:5px}.ioc{padding:5px 6px;gap:5px}.ioc b{font-size:16px}.ioc span{font-size:12px}.ioc small{font-size:10px}.iosv{margin:auto;width:230px}}
+.iosv{position:sticky;top:0}@media(max-width:620px){.iol{display:grid;grid-template-columns:1fr 1fr;gap:5px}.ioc{padding:5px 6px;gap:5px}.ioc b{font-size:16px}.ioc span{font-size:12px}.ioc small{font-size:11.5px}.iosv{margin:auto;width:230px}}
 .iomsg{text-align:center;font-weight:700;margin:6px 0;padding:6px;border-radius:8px;background:#fff7d6;color:#5b4500}`;document.head.appendChild(css);
 return{open,pick,port,all,done,net,need,frame,unplug,has:k=>!!io()[k],get wifi(){return wifiOK()}}})();

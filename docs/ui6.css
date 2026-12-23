@@ -124,3 +124,18 @@ html #tray .it span{overflow-wrap:anywhere}#tray .it img{pointer-events:none}.gh
 @media(prefers-reduced-motion:reduce){html *{animation:none!important;transition:none!important}}
 
 html body .altk{display:inline-flex;align-items:center;gap:6px;font:600 13px var(--rd);opacity:.8;white-space:nowrap}.altk kbd{padding:2px 8px;border:2px solid var(--bd);border-bottom-width:3px;border-radius:8px;background:var(--p2);font:700 12px var(--rd)}
+
+/* walking stick on screen: prompts, meters and the bag keep out from under the thumbs */
+.stage.pad #hotbar{bottom:146px}
+@media(max-width:899px){.stage.pad #hotbar{bottom:auto}}
+@media(max-width:700px){html .stage.pad #acts,html body .stage.pad #hint{bottom:146px!important;top:auto}html .stage.pad #acts button{font-size:14px;padding:8px 14px}}
+@media(max-height:560px) and (min-width:561px) and (max-width:1100px){html body .stage.pad #surv{left:12px;right:auto;top:10px;bottom:auto;align-items:flex-start}.stage.pad #hotbar{left:178px;top:10px;bottom:auto}}
+/* phone bench: the hint gets its own line under the picture instead of lying on the step panel; its height is kept so nothing jumps */
+@media(max-width:899px){html body.vb #hint{position:static;transform:none;width:auto;max-width:none;margin:6px 8px 0;min-height:19px;text-align:center}html body.vb #hint:empty{display:block;visibility:hidden}}
+@media(pointer:coarse){html #hd .opn{min-height:32px}html body #surv .order{padding:9px 13px}#arc .arctabs button,#arc .arcx{font-size:10.5px;min-height:36px;min-width:36px}html #arc .arcpad button{min-height:46px}}
+/* phones and tablets at the bench: meters stand in the picture's top corner, off the step panel */
+@media(max-width:899px){html body.vb #surv{right:auto;left:8px;top:8px;bottom:auto;align-items:flex-start}}
+/* sideways phones: the step panel lies on the picture (nothing fits under it) and the picture fills the screen */
+@media(max-width:899px) and (max-height:560px) and (orientation:landscape){html body.vb.job #step{position:absolute;left:8px;right:auto;top:auto;bottom:8px;width:min(300px,44%);margin:0;z-index:4}html body.vb.job #hint{display:none}html body.vb #cv{max-height:calc(100vh - 92px)}}
+/* phones: the toy row wraps; on one line it was 780px wide and dragged the whole page sideways */
+@media(max-width:899px){html #cams{max-width:100%;min-width:0}html #cams .toys{flex:1 1 100%;flex-wrap:wrap;min-width:0}}

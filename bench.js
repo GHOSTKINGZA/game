@@ -166,7 +166,7 @@ function frame(dt,T){
  /* ประกายตอนติดตั้ง / พลุตอนเปิดติด */
  if(tm.inst!==s.inst){tm.inst=s.inst;tm.t=0;tm.run=false;tm.done=false;prevKeys=keysNow();prevBoot=s.booted}
  const now=keysNow();for(const k of now)if(!prevKeys.has(k)){const w=where(k);if(w)burst(w[0],w[1],16,k.startsWith('c:')?.33:.12)}prevKeys=now;
- if(s.booted&&!prevBoot){confetti();if(tm.run&&!tm.done){tm.done=true;if(!s.autoBuilt&&(!best||tm.t<best)){const had=best;best=tm.t;lsSet('pcsim2_best',String(best));if(typeof Online!='undefined')Online.score();if(had)toast('🏆 '+L(['สถิติใหม่! ประกอบเสร็จใน ','New record! Built in '])+fmt(best))}}}prevBoot=s.booted;
+ if(s.booted&&!prevBoot){confetti();if(tm.run&&!tm.done){tm.done=true;if(!s.autoBuilt&&!(s.job&&s.job.repair)&&(!best||tm.t<best)){const had=best;best=tm.t;lsSet('pcsim2_best',String(best));if(typeof Online!='undefined')Online.score();if(had)toast('🏆 '+L(['สถิติใหม่! ประกอบเสร็จใน ','New record! Built in '])+fmt(best))}}}prevBoot=s.booted;
  for(const p of sparks){if(p.l<=0)continue;p.l-=dt;p.v.y-=dt*5;p.sp.position.addScaledVector(p.v,dt);p.sp.scale.setScalar(.35*Math.max(0,p.l));if(p.l<=0)p.sp.visible=false}
  for(const c of conf){if(c.l<=0)continue;c.l-=dt;c.v.y-=dt*3.2;c.v.multiplyScalar(1-dt*.6);c.m.position.addScaledVector(c.v,dt);c.m.rotation.x+=c.w.x*dt;c.m.rotation.y+=c.w.y*dt;if(c.l<=0||c.m.position.y<-2.9)c.m.visible=false,c.l=0}
  /* ลม */
