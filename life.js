@@ -33,7 +33,7 @@ function scared(b){const pts=[];const pv=Shop.pov;if(pv&&pv.p&&pv.p.f)pts.push(p
  return pts.some(q=>Math.hypot(q.x-b.g.position.x,q.z-b.g.position.z)<(q===pts[0]&&pv?2.4:1.1))}
 let flapSfx=0;
 function birds(dt,T){flock.forEach(b=>{const g=b.g;
- if(b.st=='peck'){b.t-=dt;b.bob(Math.max(0,Math.sin(T*6+b.x*5))*Math.max(0,Math.sin(T*.8+b.x*3)));if(b.t<0){b.t=R(1,3);g.rotation.y+=R(-1,1);const s=R(0,.25);g.position.x+=Math.sin(g.rotation.y)*s;g.position.z+=Math.cos(g.rotation.y)*s}
+ if(b.st=='peck'){b.t-=dt;b.bob(Math.max(0,Math.sin(T*6+b.x*5))*Math.max(0,Math.sin(T*.8+b.x*3)));if(b.t<0){b.t=R(1,3);g.rotation.y+=R(-1,1);b.go=Math.random()<.7?R(.2,.8):0}if(b.go>0){b.go-=dt;const v=.34*dt,x=g.position.x+Math.sin(g.rotation.y)*v,z=g.position.z+Math.cos(g.rotation.y)*v;if(!Nav.solid(x,z)){g.position.x=x;g.position.z=z}else b.go=0;b.strut(T*15)}
   if(scared(b)){b.st='fly';const a=R(0,6.3);b.vx=Math.cos(a)*2.5;b.vz=Math.sin(a)*2.5-1.5;b.vy=3;g.rotation.y=Math.atan2(b.vx,b.vz);if(T-flapSfx>.8&&typeof Sfx!='undefined'&&Sfx.noise){flapSfx=T;Sfx.noise(.35,.05,1800,.8)}}}
  else if(b.st=='fly'){g.position.x+=b.vx*dt;g.position.y+=b.vy*dt;g.position.z+=b.vz*dt;b.vy=Math.max(.6,b.vy-dt*.8);b.bob(0);b.flap(Math.sin(T*28)*.9);
   if(g.position.y>9){b.st='away';b.away=R(12,25);g.visible=false}}
@@ -76,7 +76,7 @@ function newShopper(){const z=ZN[Math.floor(Math.random()*ZN.length)];if(!z)retu
  let tx=z.x,tz=z.fz+sg*1.6;for(let i=0;i<8;i++){const x=z.x+R(-z.w/2+.8,z.w/2-.8),q=z.fz+sg*R(1.2,2.6);if(!inObst(z,x,q)&&!(Shop.sob||[]).some(([ox,oz,r])=>Math.hypot(x-ox,q-oz)<r+.4)){tx=x;tz=q;break}}
  const f=Shop.figure(Shop.randomLook());f.g.position.set(A.x,0,A.z);S.add(f.g);{const k=new Set();f.g.traverse(o=>k.add(o));pruneShadows(f.g,k)}
  const sx0=A.x,ex=B.x;shoppers.push({f,t:0,speed:R(1.1,1.4),path:Nav.trip([A.x,A.z],[[sx0,walk],[z.x,walk],[z.x,z.fz-sg*.3],[z.x,z.fz+sg*.6],[tx,tz]]),after:[[z.x,z.fz+sg*.6],[z.x,z.fz-sg*.3],[z.x,walk],[ex,walk],[ex,B.z]],wait:R(5,11),face:sg>0?0:Math.PI,text:''})}
-function dropShopper(p){S.remove(p.f.g);if(Shop.unglow)Shop.unglow(p.f.g);p.f.g.traverse(o=>{if(o.geometry&&!o.geometry.userData.shared)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})});shoppers.splice(shoppers.indexOf(p),1)}
+function dropShopper(p){if(p.f.free)p.f.free();S.remove(p.f.g);if(Shop.unglow)Shop.unglow(p.f.g);p.f.g.traverse(o=>{if(o.geometry&&!o.geometry.userData.shared)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})});shoppers.splice(shoppers.indexOf(p),1)}
 function shopTick(dt){if((tShop-=dt)<=0){const hr=(typeof s!='undefined'?s.clock:12)%24,night=hr>=22||hr<6,eve=hr>=19||hr<7;tShop=R(5,9)*(night?3:eve?1.6:1);if(shoppers.length<(night?1:eve?2:4))newShopper()}
  shoppers.slice().forEach(p=>{p.t+=dt;const g=p.f.g;let moving=false;
   if(p.path.length){const [x,z]=p.path[0],dx=x-g.position.x,dz=z-g.position.z,d=Math.hypot(dx,dz);

@@ -34,21 +34,21 @@ const FAR=9999;   /* an item with no free spot is built out of sight and removed
 const COLS=[0xef4444,0x3b82f6,0xfacc15,0x22c55e,0xf472b6,0xa855f7,0xffffff,0xf97316];
 function front(z){const out=z.face<0?-1:1,fz=z.fz+out*.55,face=out<0?Math.PI:0,T=z.type,r=.75,pick=pref=>{const x=spot(pref,fz,r,z.x-z.w/2+r+.15-pref,z.x+z.w/2-r-.15-pref);if(x==null)return FAR;claim(x,fz,r);return x};
  const L=pick(z.x-(z.w/2-1.05)),Rx=pick(z.x+(z.w/2-1.05));
- const plant=x=>{bx(x,.22,fz,.36,.44,.36,0xb45309);bx(x,.62,fz,.42,.36,.42,0x2f7d32);obst(x,fz,.26)};
+ const plant=x=>{const o=Folk.solid([[new THREE.CylinderGeometry(.21,.15,.4,16),PICK([0xb5643c,0xd9d3c7,0x4f6d7a])],[new THREE.TorusGeometry(.205,.025,7,18).rotateX(Math.PI/2).translate(0,.2,0),0x8a4b2a],...[[0,.42,0,.24],[.13,.33,.06,.17],[-.13,.34,-.04,.18],[.02,.34,.13,.16],[.0,.58,0,.15]].map(([a,b,c,r])=>[new THREE.IcosahedronGeometry(r,2).scale(1,.9,1).translate(a,b,c),PICK([0x2f8f45,0x3b9a4d,0x2a7d3c])]),...[0,1,2,3].map(i=>[new THREE.SphereGeometry(.035,7,5).translate(Math.cos(i*1.6)*.2,.45+.06*(i%2),Math.sin(i*1.6)*.2),PICK([0xef5f8a,0xffd23f,0xffffff])])]);o.position.set(x,.2,fz);ST.add(o);obst(x,fz,.26)};
  if(/มินิมาร์ท/.test(T)){bx(L,.85,fz+out*.05,.72,1.7,.6,0xf8fafc);pl(L,1.0,fz+out*.36,.6,1.3,label('COLD','#0ea5e9','#fff','เครื่องดื่มเย็น'),face);obst(L,fz,.45);
   bx(Rx,.3,fz,.9,.6,.5,0x1d4ed8);bx(Rx,.62,fz,.92,.05,.52,0xdbeafe);obst(Rx,fz,.5)}
  else if(/กาแฟ|เบเกอรี่/.test(T)){const a=bx(L,.5,fz,.6,1,.05,0x1f2937,face+.0);a.rotation.x=.18;pl(L,.55,fz+out*.06,.5,.8,label(T.includes('กาแฟ')?'☕ MENU':'🥐 FRESH','#1f2937','#fef3c7',T.includes('กาแฟ')?'ลาเต้ 55.-':'ครัวซองต์ 35.-'),face);obst(L,fz,.32);
   bx(Rx,.73,fz,.6,.04,.6,0xf5f0e6);bx(Rx,.36,fz,.06,.72,.06,0x374151);[-1,1].forEach(s=>{bx(Rx+s*.5,.4,fz,.36,.04,.36,0x0f766e);bx(Rx+s*.5,.2,fz,.05,.4,.05,0x374151)});obst(Rx,fz,.7)}
  else if(/ก๋วยเตี๋ยว/.test(T)){[L,Rx].forEach((x,i)=>{bx(x,.7,fz-out*.05,.8,.04,.6,i?0xdc2626:0x2563eb);[[-.3,-.3],[.3,-.3],[-.3,.3],[.3,.3]].forEach(([a,b])=>bx(x+a,.35,fz-out*.05+b,.03,.7,.03,0x9ca3af));
-   [-1,1].forEach(s=>bx(x+s*.6,.22,fz-out*.05,.3,.44,.3,i?0x2563eb:0xdc2626));obst(x,fz,.75)})}
+   [-1,1].forEach(s=>{const c=i?0x2563eb:0xdc2626,o=Folk.solid([[new THREE.CylinderGeometry(.145,.19,.4,14),c],[new THREE.CylinderGeometry(.16,.16,.035,16).translate(0,.21,0),c,1.12],[new THREE.TorusGeometry(.185,.014,6,16).rotateX(Math.PI/2).translate(0,-.19,0),c,.85]]);o.position.set(x+s*.6,.2,fz-out*.05);ST.add(o)});obst(x,fz,.75)})}
  else if(/ดอกไม้/.test(T)){[L,Rx].forEach(x=>{[0,1,2].forEach(k=>{bx(x,.18+k*.22,fz+out*(-.2+k*.15)*-1,1.1,.06,.3,0x92400e);for(let i=0;i<5;i++){const fx=x-.44+i*.22,fzz=fz+out*(-.2+k*.15)*-1;const o=Shop.product('flower',(i*3+k*2)%7,.2,.34,.2);o.position.set(fx,.38+k*.22,fzz);ST.add(o)}});obst(x,fz,.65)})}
  else if(/ไอศกรีม/.test(T)){bx(L,.42,fz,1,.84,.6,0xf8fafc);bx(L,.86,fz,1.02,.05,.62,0xbae6fd);pl(L,.45,fz+out*.31,.9,.5,label('ICE CREAM','#ec4899','#fff','ไอติม 25.-'),face);obst(L,fz,.6);
   const um=new THREE.Mesh(new THREE.ConeGeometry(1.1,.5,10),m(0xf472b6));um.position.set(L,2.3,fz);S.add(um);bx(L,1.15,fz,.05,2.3,.05,0xe5e7eb);plant(Rx)}
  else if(/ยา|คลินิก/.test(T)){bx(L,.3,fz,1.1,.06,.4,0x9ca3af);[-1,1].forEach(s=>bx(L+s*.45,.15,fz,.06,.3,.35,0x374151));obst(L,fz,.55);plant(Rx)}
  else if(/ธนาคาร/.test(T)){const ax=z.x+z.w/2-.42,az=z.fz+out*.3;bx(ax,.7,az,.56,1.4,.42,0x1e3a8a);pl(ax,1.08,az+out*.22,.44,.32,label('ATM','#0f172a','#22d3ee','24 ชม.'),face);bx(ax,.8,az+out*.24,.4,.06,.1,0x94a3b8);claim(ax,az,.36);if(L!=FAR)plant(L)}   /* slim ATM flush with the end pillar: must not hide the window, the neon or the name */
  else if(/หนังสือ/.test(T)){bx(L,.6,fz,.9,1.2,.3,0x7c2d12);for(let r=0;r<3;r++)for(let i=0;i<4;i++){const o=Shop.product('book',(i+r*3)%8,.18,.28,.04);o.position.set(L-.33+i*.22,.3+r*.36,fz+out*.175);o.rotation.y=face;ST.add(o)};obst(L,fz,.45);plant(Rx)}
- else if(/เสื้อผ้า/.test(T)){bx(L,1.4,fz,1.1,.04,.04,0x9ca3af);[-1,1].forEach(s=>bx(L+s*.55,.7,fz,.04,1.4,.04,0x9ca3af));for(let i=0;i<5;i++)bx(L-.4+i*.2,1.05,fz,.05,.62,.42,m(PICK(COLS)),.15);obst(L,fz,.6);
-  bx(Rx,.9,fz,.34,.7,.2,0xf9a8d4);bx(Rx,.45,fz,.3,.2,.2,0x111827);bx(Rx,1.38,fz,.16,.2,.16,0xe5e7eb);bx(Rx,.18,fz,.05,.36,.05,0x9ca3af);obst(Rx,fz,.25)}
+ else if(/เสื้อผ้า/.test(T)){bx(L,1.4,fz,1.1,.04,.04,0x9ca3af);[-1,1].forEach(s=>bx(L+s*.55,.7,fz,.04,1.4,.04,0x9ca3af));{const o=Folk.solid([0,1,2,3,4].flatMap(i=>Folk.garment(PICK(COLS),i%2,-.4+i*.2,1.35,0,Math.PI/2+.25)));o.position.set(L,0,fz);ST.add(o)}obst(L,fz,.6);
+  {const o=Folk.dummy(0xf9a8d4,0x334155,1);o.scale.setScalar(.88);o.position.set(Rx,0,fz);o.rotation.y=face;ST.add(o)}obst(Rx,fz,.25)}
  else if(/ไอที|มือถือ|เกม|ถ่าย/.test(T)){const txt=/ไอที/.test(T)?['IT SALE','เมาส์ คีย์บอร์ด -20%']:/มือถือ/.test(T)?['รับซ่อมมือถือ','เปลี่ยนจอ แบต']:/เกม/.test(T)?['GAME ZONE','เติมเกม ทัวร์นาเมนต์']:['ถ่ายเอกสาร','แผ่นละ 0.50.-'];
   bx(L,.95,fz,.05,1.9,.05,0x111827);pl(L,1.15,fz+out*.04,.7,1.3,new THREE.MeshStandardMaterial({map:cv(160,300,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,/เกม/.test(T)?'#7c3aed':'#1d4ed8');g.addColorStop(1,'#0f172a');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='#fff';c.textAlign='center';c.font=`bold 26px ${FT}`;c.fillText(txt[0],w/2,90);c.font=`bold 15px ${FT}`;c.fillText(txt[1],w/2,130);c.fillStyle='#facc15';c.beginPath();c.arc(w/2,210,40,0,7);c.fill()}),roughness:.8}),face);obst(L,fz,.35);plant(Rx)}
  else if(!/ทอง/.test(T)){plant(L);plant(Rx)}}
@@ -60,9 +60,7 @@ function front(z){const out=z.face<0?-1:1,fz=z.fz+out*.55,face=out<0?Math.PI:0,T
 
 /* ---------- มอเตอร์ไซค์จอดริมทาง ---------- */
 const WHEEL=new THREE.CylinderGeometry(.27,.27,.1,14);WHEEL.rotateX(Math.PI/2);
-function bike(par,col,y=0){const g=new THREE.Group();par.add(g);const tire=m(0x111111);g.wheels=[];
- [-.48,.48].forEach(o=>{const w=new THREE.Mesh(WHEEL,tire);w.position.set(o,.27,0);g.add(w);g.wheels.push(w)});   /* front wheel is at -x (handlebar side) */
- [[0,.52,0,.95,.24,.28,col],[.3,.74,0,.5,.1,.3,0x1f2937],[-.42,.82,0,.08,.6,.08,0x374151],[-.42,1.1,0,.08,.08,.62,0x374151],[-.5,.62,0,.22,.16,.26,col]].forEach(([a,b,c,w,h,d,cl])=>bx(a,b,c,w,h,d,cl,0,g));return g}
+const bike=(par,col)=>{const g=Folk.scooter(col);par.add(g);return g};   /* model: folk.js; front wheel is at -x (handlebar side) */
 const PARKED=[[-34,-7.55],[-26.5,-7.55],[33.6,-7.55],   /* x 25.2 removed: blocked the pavement by the bookshop */
  [-29.5,-15.4],[14,-15.4],[36,-15.4]];
 function parkBikes(){PARKED.forEach(([x0,z])=>{const x=spot(x0,z,.55,-3,3);if(x==null)return;claim(x,z,.55);const g=bike(ST,PICK([0xb91c1c,0x1d4ed8,0x111827,0xf5f5f5,0x15803d]));g.position.set(x,0,z);g.rotation.y=R(-.3,.3)+(Math.random()<.5?0:Math.PI);
@@ -122,10 +120,10 @@ function rider(col){const g=new THREE.Group();const b=bike(g,col);
  /* คนขี่: ตัวคนจริงในท่านั่ง หันไปทางแฮนด์ (-x) มือจับแฮนด์ ใส่หมวกกันน็อก */
  const f=Shop.figure(Object.assign(Shop.randomLook(),{noModel:1,acc:0,acc2:0,hat:0}))   /* nothing on the head under the helmet */;f.g.rotation.y=-Math.PI/2;f.g.position.set(.12,-.06,0);g.add(f.g);
  f.legs.forEach(l=>l.rotation.x=-1.45);(f.knees||[]).forEach(k=>k.rotation.x=1.5);
- f.arms.forEach((a,i)=>{a.rotation.x=-1.15;a.rotation.z=(i?-1:1)*.18;const fo=a.userData.fore;if(fo)fo.rotation.x=-.35});
- if(f.body)f.body.rotation.x=.12;const hm=new THREE.Mesh(new THREE.SphereGeometry(.245,16,10,0,Math.PI*2,0,Math.PI*.58),m(PICK([0xffffff,0x111827,0xfacc15,0xef4444,0x2563eb])));hm.position.set(0,.025,-.012);hm.rotation.x=-.22;f.head.add(hm);   /* head is r .19, hair cap r .2: the helmet sits over both */
- const vz=new THREE.Mesh(new THREE.SphereGeometry(.25,12,6,-Math.PI*.32,Math.PI*.64,Math.PI*.36,Math.PI*.12),new THREE.MeshStandardMaterial({color:0x1f2937,side:THREE.DoubleSide}));vz.position.copy(hm.position);f.head.add(vz);
- g.wheels=b.wheels;return g}
+ f.arms.forEach((a,i)=>{a.rotation.x=-1.15;a.rotation.z=(i?1:-1)*.1;const fo=a.userData.fore;if(fo)fo.rotation.x=-.35});
+ if(f.body)f.body.rotation.x=.12;const hm=new THREE.Mesh(new THREE.SphereGeometry(.215,20,12,0,Math.PI*2,0,Math.PI*.6),m(PICK([0xffffff,0x111827,0xfacc15,0xef4444,0x2563eb])));hm.position.set(0,.025,-.012);hm.rotation.x=-.22;f.head.add(hm);   /* head is r .19, hair cap r .2: the helmet sits over both */
+ const vz=new THREE.Mesh(new THREE.SphereGeometry(.22,14,6,-Math.PI*.32,Math.PI*.64,Math.PI*.36,Math.PI*.12),new THREE.MeshStandardMaterial({color:0x1f2937,side:THREE.DoubleSide}));vz.position.copy(hm.position);f.head.add(vz);
+ g.wheels=b.wheels;g.rf=f;return g}
 [[-30,-8.45,1,5.6],[36,-14.55,-1,6]].forEach(([x,z,d,v])=>{const g=rider(PICK([0xb91c1c,0x1d4ed8,0x111827,0xf5f5f5]));g.position.set(x,0,z);g.rotation.y=d>0?Math.PI:0;S.add(g);riders.push({g,d,v,sp:v})});
 function rideTick(dt){const sig=Shop.sig,XW=Shop.XW,pv=Shop.pov&&Shop.pov.p&&Shop.pov.p.f.g.position;
  for(const r of riders){if(Shop.tunnelWait(r,riders,r.d,dt))continue;const g=r.g,front=g.position.x+r.d*.8;let want=r.v;
@@ -133,7 +131,10 @@ function rideTick(dt){const sig=Shop.sig,XW=Shop.XW,pv=Shop.pov&&Shop.pov.p&&Sho
   if(pv&&Math.abs(pv.z-g.position.z)<.9){const gap=(pv.x-g.position.x)*r.d;if(gap>0&&gap<4)want=Math.min(want,Math.max(0,(gap-1.3)*2))}   /* stop for a person in the lane */
   for(const o of riders){if(o===r||o.d!==r.d)continue;const gap=(o.g.position.x-g.position.x)*r.d;if(gap>0&&gap<6)want=Math.min(want,Math.max(0,(gap-1.9)*1.5))}   /* keep a gap to the bike ahead */
   r.sp+=(want-r.sp)*Math.min(1,dt*(want<r.sp?4:1.5));g.position.x+=r.d*r.sp*dt;if(Math.abs(g.position.x)>56){g.position.x=-r.d*56;r.wait=Shop.restTime()}
-  g.wheels.forEach(w=>w.rotation.z+=r.sp*dt/.27);g.position.y=0}}
+  g.wheels.forEach(w=>w.rotation.z+=r.sp*dt/.27);
+  /* the rider lives: road bumps, leaning, looking about, bracing when braking, a foot down at the lights */
+  const T=r.T=(r.T||Math.random()*9)+dt,f=g.rf,brk=Math.max(0,Math.min(1,(r.sp-want)*.6)),stop=r.stp=(r.stp||0)+((r.sp<.25?1:0)-(r.stp||0))*Math.min(1,dt*4),mv=Math.min(1,r.sp/4);g.position.y=Math.abs(Math.sin(T*9))*.008*mv;g.rotation.x=Math.sin(T*1.3)*.035*mv+stop*.05;
+  f.body.rotation.x=.12+.05*mv-brk*.16+Math.sin(T*9)*.008*mv;f.head.rotation.set(-.08+brk*.1,Math.sin(T*.6)*.3+stop*Math.sin(T*1.1)*.4,Math.sin(T*1.3)*-.04);const l=f.legs[1];l.rotation.x=-1.45+stop*.85;l.rotation.z=stop*.34;f.knees[1].rotation.x=1.5-stop*1.15;f.feet[1].rotation.x=-stop*-.3}}
 
 /* ---------- รวมของนิ่งเป็นก้อนเดียว + ลูป ---------- */
 Shop.bake(ST);
