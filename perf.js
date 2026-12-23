@@ -49,6 +49,7 @@ function flatten(root,keep){root.updateMatrixWorld(true);const inv=new THREE.Mat
  src.forEach(o=>{const q={matrix:new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),updateMatrix(){},material:o.material,geometry:o.geometry},k=o.material.uuid;by.has(k)?by.get(k).push(q):by.set(k,[q]);o.parent.remove(o)});
  by.forEach(list=>{const m=list[0].material,M=new THREE.Mesh(geoOf(list,!!(m.map||m.normalMap||m.emissiveMap),m.vertexColors?'geo':false),m);M.castShadow=true;M.matrixAutoUpdate=false;root.add(M)})}
 if(typeof Bustle!='undefined')(Bustle.riders||[]).forEach(r=>{try{flatten(r.g,keepLeaf)}catch(e){console.warn('perf rider',e)}});
-Object.assign(Perf,{before,after:count(),count});Shop.renav();Shop.warm()}   /* warm: compile the merged materials behind the menu */
+Object.assign(Perf,{before,after:count(),count});Shop.renav();
+Shop.warm(()=>Ahead.ask([sc],sc,cam,()=>{if(!Menu.isOpen)return;ren.setScissor(0,0,1,1);ren.setScissorTest(true);ren.render(sc,cam);ren.setScissorTest(false)}))}   /* the workbench next: programs, then its textures through one hidden pixel */
 /* realism.js finishes dressing the shop in its own load handler, so this has to run after it */
 document.readyState=='complete'?runPerf():addEventListener('load',runPerf);

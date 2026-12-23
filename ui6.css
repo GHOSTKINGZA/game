@@ -139,3 +139,6 @@ html body .altk{display:inline-flex;align-items:center;gap:6px;font:600 13px var
 @media(max-width:899px) and (max-height:560px) and (orientation:landscape){html body.vb.job #step{position:absolute;left:8px;right:auto;top:auto;bottom:8px;width:min(300px,44%);margin:0;z-index:4}html body.vb.job #hint{display:none}html body.vb #cv{max-height:calc(100vh - 92px)}}
 /* phones: the toy row wraps; on one line it was 780px wide and dragged the whole page sideways */
 @media(max-width:899px){html #cams{max-width:100%;min-width:0}html #cams .toys{flex:1 1 100%;flex-wrap:wrap;min-width:0}}
+/* tablets and small windows: bars wrap to a second line instead of cutting off "Power on", "More" or the menu button */
+@media(min-width:900px) and (max-width:1180px){html .vb #tray .tabs{flex-wrap:wrap;row-gap:6px;overflow:visible}html #tray .tabs .tools small{display:none}html body.vb #tray .tabs .ext{margin-left:auto}html .vs #cams{flex-wrap:wrap}}
+@media(min-width:900px) and (max-width:1000px){html #hd{flex-wrap:wrap}}
