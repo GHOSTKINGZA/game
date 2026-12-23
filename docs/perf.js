@@ -9,7 +9,8 @@ const S=Shop.scene,skip=new Set(),keepLeaf=new Set();
 Shop.everyone.forEach(p=>p.f&&skip.add(p.f.g));
 S.traverse(o=>{if(o.userData.live)keepLeaf.add(o)});
 if(typeof Critters!='undefined'&&Critters.all)Critters.all.forEach(o=>skip.add(o.g));
-[...(Shop.pigeons||[]).map(b=>b.o),...((typeof Life!='undefined'&&Life.flock)||[])].forEach(b=>{b.h&&b.h.isMesh&&keepLeaf.add(b.h);(b.legs||[]).forEach(l=>keepLeaf.add(l))});
+(Shop.animals||[]).forEach(a=>skip.add(a.o.g));
+[...(Shop.pigeons||[]).map(b=>b.o),...((typeof Life!='undefined'&&Life.flock)||[])].forEach(b=>skip.add(b.g));
 if(typeof Bustle!='undefined'){(Bustle.people||[]).forEach(p=>skip.add(p.f.g));(Bustle.riders||[]).forEach(r=>{(r.g.wheels||[]).forEach(w=>keepLeaf.add(w));r.g.traverse(o=>{if(o!==r.g&&o.isGroup&&o.parent===r.g&&o.children.some(c=>c.isGroup))skip.add(o)})})}
 Shop.trees.forEach(t=>t.leaves.forEach(l=>keepLeaf.add(l.m)));
 S.children.forEach(o=>{if(o.isMesh&&o.geometry.type=='SphereGeometry'&&o.material.isMeshStandardMaterial)keepLeaf.add(o)});   /* balloons bob on their own */

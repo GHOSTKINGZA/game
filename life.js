@@ -25,38 +25,21 @@ function dynRes(now){const dt=now-last;last=now;if(dt>250)return;acc+=dt;frames+
  if(scale!==old){ren.setPixelRatio(base*scale);try{W=0}catch(e){}}}
 
 /* ---------- นกพิราบ ---------- */
-const gray=new THREE.MeshStandardMaterial({color:0x8b93a1,roughness:.9}),dark=new THREE.MeshStandardMaterial({color:0x5b6270,roughness:.9}),light=new THREE.MeshStandardMaterial({color:0xb4bac4,roughness:.9}),neck=new THREE.MeshStandardMaterial({color:0x4f7a6e,roughness:.5,metalness:.25}),beak=new THREE.MeshStandardMaterial({color:0xf2b14a}),eyeM=new THREE.MeshBasicMaterial({color:0x111111}),legM=new THREE.MeshStandardMaterial({color:0xd9776f});
-/* pigeon: egg body, iridescent neck, head, beak, eyes, fanned tail, pink legs, tapered wings that fold along the body (used to be two flat rectangles) */
-const bodyG=new THREE.SphereGeometry(.09,14,10),chestG=new THREE.SphereGeometry(.07,12,8),neckG=new THREE.SphereGeometry(.05,10,8),headG=new THREE.SphereGeometry(.042,12,9),beakG=new THREE.ConeGeometry(.012,.035,6),eyeG=new THREE.SphereGeometry(.008,6,4),legG=new THREE.CylinderGeometry(.006,.006,.07,4);
-const wingShape=new THREE.Shape();wingShape.moveTo(0,.045);wingShape.quadraticCurveTo(.11,.05,.2,-.02);wingShape.lineTo(.17,-.06);wingShape.quadraticCurveTo(.08,-.09,0,-.06);wingShape.lineTo(0,.045);
-const wingG=new THREE.ShapeGeometry(wingShape,6);wingG.rotateX(-Math.PI/2);
-const tailShape=new THREE.Shape();tailShape.moveTo(-.025,0);tailShape.lineTo(-.05,-.11);tailShape.quadraticCurveTo(0,-.13,.05,-.11);tailShape.lineTo(.025,0);tailShape.lineTo(-.025,0);
-const tailG=new THREE.ShapeGeometry(tailShape,4);tailG.rotateX(-Math.PI/2);
-function bird(){const g=new THREE.Group(),add=(geo,m,x,y,z,par=g)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);par.add(o);return o};
- add(bodyG,gray,0,0,0).scale.set(.85,.78,1.4);add(chestG,light,0,-.01,.05).scale.set(.9,.85,1);
- const tl=add(tailG,dark,0,.005,-.11);tl.rotation.x=-.18;tl.material=dark;
- const nk=add(neckG,neck,0,.06,.075);nk.scale.set(.9,1.1,.95);
- const h=new THREE.Group();h.position.set(0,.1,.1);g.add(h);add(headG,gray,0,0,0,h);
- const k=add(beakG,beak,0,-.005,.05,h);k.rotation.x=Math.PI/2;[-1,1].forEach(sd=>add(eyeG,eyeM,sd*.03,.012,.02,h));
- const legs=[-1,1].map(sd=>add(legG,legM,sd*.025,-.085,.01));
- const w=[-1,1].map(sd=>{const p=new THREE.Group();p.position.set(sd*.055,.035,.02);g.add(p);const m=new THREE.Mesh(wingG,gray);m.material.side=THREE.DoubleSide;if(sd<0)m.scale.x=-1;p.add(m);
-  const tip=new THREE.Mesh(wingG,dark);tip.scale.set(sd<0?-.45:.45,1,.45);tip.position.set(sd*.11,.001,-.02);p.add(tip);p.userData.sd=sd;return p});
- fold({w});return{g,h,w,legs}}
-function fold(b){b.w.forEach(p=>{const sd=p.userData.sd;p.rotation.set(0,sd*.35,-sd*1.45)})}   /* wings tucked down the sides, tips pointing back */
-function spread(b,T,amp){b.w.forEach(p=>{const sd=p.userData.sd;p.rotation.set(0,0,sd*Math.sin(T)*amp-sd*.1)})}
+/* model: beasts.js (stands with its centre .09 above the ground) */
+const GY=.087;
 const HOME=[];for(let i=0;i<7;i++)HOME.push([R(2.6,6),R(-7.3,-6.2)]);
-const flock=HOME.map(([x,z])=>{const b=bird();b.g.position.set(x,.07,z);b.g.rotation.y=R(0,6.3);S.add(b.g);return Object.assign(b,{x,z,st:'peck',t:R(0,3),vy:0,vx:0,vz:0,away:0})});
+const flock=HOME.map(([x,z])=>{const b=Beasts.bird('pigeon',1,[0x8d97a8,0x6d7686,0xa9b1bd][(Math.random()*3)|0]);b.g.position.set(x,GY,z);b.g.rotation.y=R(0,6.3);S.add(b.g);return Object.assign(b,{x,z,st:'peck',t:R(0,3),vy:0,vx:0,vz:0,away:0})});
 function scared(b){const pts=[];const pv=Shop.pov;if(pv&&pv.p&&pv.p.f)pts.push(pv.p.f.g.position);Shop.people.forEach(p=>p.f&&p.f.g&&pts.push(p.f.g.position));
  return pts.some(q=>Math.hypot(q.x-b.g.position.x,q.z-b.g.position.z)<(q===pts[0]&&pv?2.4:1.1))}
 let flapSfx=0;
 function birds(dt,T){flock.forEach(b=>{const g=b.g;
- if(b.st=='peck'){b.t-=dt;b.h.position.y=.08-Math.max(0,Math.sin(T*9+b.x*5))*.05;if(b.t<0){b.t=R(1,3);g.rotation.y+=R(-1,1);const s=R(0,.25);g.position.x+=Math.sin(g.rotation.y)*s;g.position.z+=Math.cos(g.rotation.y)*s}
+ if(b.st=='peck'){b.t-=dt;b.bob(Math.max(0,Math.sin(T*6+b.x*5))*Math.max(0,Math.sin(T*.8+b.x*3)));if(b.t<0){b.t=R(1,3);g.rotation.y+=R(-1,1);const s=R(0,.25);g.position.x+=Math.sin(g.rotation.y)*s;g.position.z+=Math.cos(g.rotation.y)*s}
   if(scared(b)){b.st='fly';const a=R(0,6.3);b.vx=Math.cos(a)*2.5;b.vz=Math.sin(a)*2.5-1.5;b.vy=3;g.rotation.y=Math.atan2(b.vx,b.vz);if(T-flapSfx>.8&&typeof Sfx!='undefined'&&Sfx.noise){flapSfx=T;Sfx.noise(.35,.05,1800,.8)}}}
- else if(b.st=='fly'){g.position.x+=b.vx*dt;g.position.y+=b.vy*dt;g.position.z+=b.vz*dt;b.vy=Math.max(.6,b.vy-dt*.8);spread(b,T*28,.9);b.legs.forEach(l=>l.visible=false);
+ else if(b.st=='fly'){g.position.x+=b.vx*dt;g.position.y+=b.vy*dt;g.position.z+=b.vz*dt;b.vy=Math.max(.6,b.vy-dt*.8);b.bob(0);b.flap(Math.sin(T*28)*.9);
   if(g.position.y>9){b.st='away';b.away=R(12,25);g.visible=false}}
  else if(b.st=='away'){b.away-=dt;if(b.away<0){b.st='land';g.visible=true;g.position.set(b.x+R(-3,3),7,b.z-2)}}
- else if(b.st=='land'){const tx=b.x,tz=b.z,d=Math.hypot(tx-g.position.x,tz-g.position.z);g.position.x+=(tx-g.position.x)*Math.min(1,dt*1.5);g.position.z+=(tz-g.position.z)*Math.min(1,dt*1.5);g.position.y=Math.max(.07,g.position.y-dt*3.5);
-  spread(b,T*22,.7);if(g.position.y<=.071&&d<.15){b.st='peck';fold(b);b.legs.forEach(l=>l.visible=true)}}})}
+ else if(b.st=='land'){const tx=b.x,tz=b.z,d=Math.hypot(tx-g.position.x,tz-g.position.z);g.position.x+=(tx-g.position.x)*Math.min(1,dt*1.5);g.position.z+=(tz-g.position.z)*Math.min(1,dt*1.5);g.position.y=Math.max(GY,g.position.y-dt*3.5);
+  b.flap(Math.sin(T*22)*.7);if(g.position.y<=GY+.001&&d<.15){b.st='peck';b.flap(null)}}})}
 
 /* ---------- ไอร้อนจากร้านอาหาร ---------- */
 const puffT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
