@@ -9,7 +9,7 @@ function load(){try{const raw=JSON.parse(store.get(SAVE));if(!raw||typeof raw!='
  for(const k in D0)s[k]=d[k];Object.assign(s.rgb,keepTypes(s.rgb,raw.rgb),{preview:false});Object.assign(Music.st,keepTypes(Music.st,raw.music))}catch(e){}}
 /* ---------- ตัวช่วย ---------- */
 let toastT;function toast(t){const e=$('toast');e.textContent=t;e.className='on';clearTimeout(toastT);toastT=setTimeout(()=>e.className='',3500)}
-const modal=(html,wide)=>{$('cz').innerHTML=`<div class="mn ${wide?'wide':''}">${html}</div>`;$('cz').className='on'};
+const modal=(html,wide)=>{try{$('cz').innerHTML=`<div class="mn ${wide?'wide':''}">${html}</div>`}catch(e){if(e.name!='NotFoundError')throw e}$('cz').className='on'};   /* NotFoundError: the field being edited was saved as it went away and has drawn this window again already, newer than ours */
 /* news that arrives by itself (a customer collecting, waking up at the clinic) waits until the window you are in is closed */
 const whenFree=fn=>{if($('cz').className!='on'){fn();return}const t=setInterval(()=>{if($('cz').className!='on'){clearInterval(t);fn()}},250)};
 const unmodal=()=>{$('cz').className='';$('cz').innerHTML='';B_=null};
@@ -24,7 +24,7 @@ function restartBench(){ask(L(['รื้อทั้งหมดแล้วเ
 const mmssJ=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function tickJob(dt){tickJob.t=(tickJob.t||0)+dt;if(tickJob.t>.25){tickJob.t=0;const q=Shop.queue();document.querySelectorAll('.pq').forEach(e=>{const p=q[+e.dataset.k],t=p&&p.ready&&p.pat!=null?p.pat:null;e.textContent=t!=null?' ⏳ '+mmssJ(t):'';e.className='pq'+(t!=null&&t<25?' urg':'')})}
  const j=s.job;if(!j||j.mode!='shop'||j.left==null)return;const e=$('dl');
- if(s.booted||Menu.isOpen||$('cz').className=='on'||Shop.isNight()){if(e)e.textContent=s.booted?'✓ '+L(['ประกอบทัน','built in time']):(Shop.isNight()?'⏸ ':'')+mmssJ(j.left);return}
+ if(s.booted||Menu.isOpen||$('cz').className=='on'||window.Street3&&Street3.on||Shop.isNight()){if(e)e.textContent=s.booted?'✓ '+L(['ประกอบทัน','built in time']):(Shop.isNight()?'⏸ ':'')+mmssJ(j.left);return}
  const b=j.left;j.left-=dt;if(e){e.textContent=mmssJ(j.left);e.className=j.left<60?'urg':''}
  if(b>60&&j.left<=60){toast('⏳ '+L(['เหลือเวลาส่งงานอีก 1 นาที!','1 minute left to deliver!']));tone(440,.15,'square',.05)}
  if(b>30&&j.left<=30){toast('⏳ '+L(['เหลือ 30 วินาที! รีบหน่อย','30 seconds left! Hurry']));tone(440,.15,'square',.05);tone(440,.15,'square',.05,.2)}

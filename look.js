@@ -69,4 +69,33 @@ else if(fest){const c=T.ShaderChunk;c.normal_fragment_maps+=`
   } }
 #endif
 `}
+/* 5) surface detail: everything in the street and the park that has no picture of its own gets fine plaster, wood grain or brushed metal.
+   One small shared picture, read once per pixel and laid on from the side the surface faces, in the object's own space so it never swims.
+   Its average is exactly neutral, so colours stay as chosen and it fades out by itself with distance. NODETAIL leaves a material plain (skin). */
+if(!LOW){const N=256,hash=(x,y,s)=>{const v=Math.sin(x*127.1+y*311.7+s*74.7)*43758.5453;return v-Math.floor(v)},noise=(x,y,px,py,s)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g),h=(a,b)=>hash(((a%px)+px)%px,((b%py)+py)%py,s);return(h(i,j)*(1-u)+h(i+1,j)*u)*(1-v)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*v};
+ const F=[(u,v)=>.30*noise(u*8,v*8,8,8,1)+.30*noise(u*24,v*24,24,24,2)+.25*noise(u*64,v*64,64,64,3)+.30*Math.pow(hash(u*N|0,v*N|0,4),3)-.25*Math.pow(noise(u*40,v*40,40,40,5),7),
+  (u,v)=>{const w=u*14+1.6*noise(u*3,v*2,3,2,6)+.35*noise(u*30,v*4,30,4,7),r=w-Math.floor(w);return .55*r*r+.30*noise(u*90,v*5,90,5,8)+.20*noise(u*5,v*2,5,2,9)-.25*Math.pow(noise(u*128,v*8,128,8,10),5)},
+  (u,v)=>.5+.25*Math.sin(u*6.2832*48)*Math.cos(v*6.2832*48)+.25*noise(u*20,v*20,20,20,11),
+  (u,v)=>.55*noise(u*3,v*120,3,120,12)+.30*noise(u*6,v*60,6,60,13)+.18*noise(u*5,v*5,5,5,14)];
+ const px=new Uint8Array(N*N*4);F.forEach((f,c)=>{const a=new Float32Array(N*N);let m=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++)m+=a[y*N+x]=f(x/N,y/N);m/=N*N;let d=0;for(const v of a)d+=(v-m)*(v-m);d=Math.sqrt(d/(N*N))||1;for(let i=0;i<a.length;i++)px[i*4+c]=Math.max(0,Math.min(255,127.5+(a[i]-m)/d*46))});
+ const D=new T.DataTexture(px,N,N,T.RGBAFormat);D.wrapS=D.wrapT=T.RepeatWrapping;D.magFilter=T.LinearFilter;D.minFilter=T.LinearMipmapLinearFilter;D.generateMipmaps=true;D.anisotropy=LOW?1:4;D.needsUpdate=true;D.clone=()=>D;   /* one picture for every material */
+ const DT='#if defined( USE_FOG ) && ! defined( USE_MAP ) && ! defined( NODETAIL ) && __VERSION__ >= 300\n#define DETAIL\nvarying vec3 vDt;\n#endif\n';
+ for(const k of ['standard','physical']){const L=T.ShaderLib[k];L.uniforms.tDt={value:D};
+  L.vertexShader=L.vertexShader.replace('void main() {',DT+'void main() {').replace('#include <begin_vertex>',`#include <begin_vertex>
+#ifdef DETAIL
+{ mat4 dm = modelMatrix;
+ #ifdef USE_INSTANCING
+ dm = dm * instanceMatrix;
+ #endif
+ vDt = position * vec3( length( dm[0].xyz ), length( dm[1].xyz ), length( dm[2].xyz ) ); }
+#endif`);
+  L.fragmentShader=L.fragmentShader.replace('void main() {',DT+'uniform sampler2D tDt;\nvoid main() {').replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+#ifdef DETAIL
+if ( opacity > .95 ) { vec3 dn = abs( cross( dFdx( vDt ), dFdy( vDt ) ) ), dc = diffuseColor.rgb;
+ vec4 dt = texture2D( tDt, ( dn.y > dn.x && dn.y > dn.z ? vDt.zx : dn.x > dn.z ? vDt.zy : vDt.xy ) * 1.15 );
+ bool wood = dc.r > dc.g && dc.g > dc.b && dc.r - dc.b > .15 && dc.r < .82 && dc.g > dc.r * .45;
+ float dv = ( metalnessFactor > .3 ? dt.a : wood ? dt.g : roughnessFactor > .93 ? dt.b : dt.r ) - .5;
+ diffuseColor.rgb *= 1. + dv * ( wood ? .42 : metalnessFactor > .3 ? .30 : .26 );
+ roughnessFactor = clamp( roughnessFactor * ( 1. - dv * .5 ), .05, 1. ); }
+#endif`)}}
 })();
