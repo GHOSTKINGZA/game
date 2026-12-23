@@ -393,33 +393,13 @@ const balloons=[];[[-2.55,-5.95],[2.55,-5.95]].forEach(([x,z])=>{const bag=new T
  [0xff4d6d,0xffd166,0x4fd1c5].forEach((col,i)=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.17,14,10),mt(col,{roughness:.3,metalness:.1}));b.scale.y=1.18;const y=1.55+i*.18,bx=x+(i-1)*.22;b.position.set(bx,y,z);scene.add(b);
   const a=new THREE.Vector3(x,.2,z),e=new THREE.Vector3(bx,y-.2,z),d=e.clone().sub(a),st=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,d.length(),4),mt(0xffffff));st.position.copy(a).addScaledVector(d,.5);st.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());scene.add(st);balloons.push({b,y,ph:Math.random()*6})})});
 /* --- สัตว์: หมา แมว นกพิราบ ฝูงนก --- */
-function legMesh(w,h,m){const p=new THREE.Group(),l=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),m);l.position.y=-h/2;l.castShadow=true;p.add(l);return p}
-function dog(col,col2){const g=new THREE.Group(),m=mt(col,{roughness:.9}),m2=mt(col2,{roughness:.9});
- const body=new THREE.Mesh(new THREE.BoxGeometry(.24,.24,.58),m);body.position.y=.42;body.castShadow=true;g.add(body);
- const belly=new THREE.Mesh(new THREE.BoxGeometry(.2,.08,.42),m2);belly.position.set(0,.31,0);g.add(belly);
- const head=new THREE.Group();head.position.set(0,.6,.33);g.add(head);const hm=new THREE.Mesh(new THREE.BoxGeometry(.22,.2,.22),m);hm.castShadow=true;head.add(hm);
- const sn=new THREE.Mesh(new THREE.BoxGeometry(.12,.1,.14),m2);sn.position.set(0,-.04,.15);head.add(sn);const nose=new THREE.Mesh(new THREE.BoxGeometry(.05,.04,.03),mt(0x111111));nose.position.set(0,-.01,.23);head.add(nose);
- [-1,1].forEach(sg=>{const e=new THREE.Mesh(new THREE.BoxGeometry(.06,.12,.04),m);e.position.set(sg*.09,.12,-.02);e.rotation.z=sg*.3;head.add(e);const ey=new THREE.Mesh(new THREE.SphereGeometry(.018,6,4),mt(0x111111));ey.position.set(sg*.055,.03,.112);head.add(ey)});
- const tail=new THREE.Group();tail.position.set(0,.5,-.29);g.add(tail);const tm=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,.24),m);tm.position.z=-.1;tm.rotation.x=.6;tail.add(tm);
- const legs=[[-.08,.2],[.08,.2],[-.08,-.2],[.08,-.2]].map(([x,z])=>{const l=legMesh(.07,.32,m);l.position.set(x,.32,z);g.add(l);return l});
- return{g,head,tail,legs,body}}
-function cat(col){const g=new THREE.Group(),m=mt(col,{roughness:.95});
- const body=new THREE.Mesh(new THREE.BoxGeometry(.15,.15,.36),m);body.position.y=.24;body.castShadow=true;g.add(body);
- const head=new THREE.Group();head.position.set(0,.34,.2);g.add(head);head.add(new THREE.Mesh(new THREE.BoxGeometry(.15,.13,.13),m));
- [-1,1].forEach(sg=>{const e=new THREE.Mesh(new THREE.ConeGeometry(.035,.07,4),m);e.position.set(sg*.045,.09,0);head.add(e);const ey=new THREE.Mesh(new THREE.SphereGeometry(.014,6,4),mt(0x9acd32,{emissive:0x334400}));ey.position.set(sg*.035,.015,.066);head.add(ey)});
- const tail=new THREE.Group();tail.position.set(0,.28,-.18);g.add(tail);const tm=new THREE.Mesh(new THREE.CylinderGeometry(.018,.022,.3,6),m);tm.position.y=.15;tail.add(tm);tail.rotation.x=-.5;
- const legs=[[-.05,.12],[.05,.12],[-.05,-.12],[.05,-.12]].map(([x,z])=>{const l=legMesh(.045,.17,m);l.position.set(x,.17,z);g.add(l);return l});
- return{g,head,tail,legs,body}}
-function bird(col,sz=1){const g=new THREE.Group(),m=mt(col,{roughness:.8});const b=new THREE.Mesh(new THREE.SphereGeometry(.07*sz,8,6),m);b.scale.set(1,.9,1.5);g.add(b);
- const h=new THREE.Mesh(new THREE.SphereGeometry(.045*sz,8,6),m);h.position.set(0,.06*sz,.09*sz);g.add(h);const bk=new THREE.Mesh(new THREE.ConeGeometry(.012*sz,.04*sz,4),mt(0xe0a030));bk.rotation.x=Math.PI/2;bk.position.set(0,.055*sz,.14*sz);g.add(bk);
- const wings=[-1,1].map(sg=>{const w=new THREE.Group();w.position.set(sg*.05*sz,.02,0);const p=new THREE.Mesh(new THREE.PlaneGeometry(.18*sz,.1*sz),mt(col,{side:THREE.DoubleSide}));p.position.x=sg*.09*sz;p.rotation.x=-Math.PI/2;w.add(p);g.add(w);return w});
- return{g,h,wings}}
+/* models: beasts.js */
 const animals=[];
 function walker(o,kind,y0,z,speed){o.g.position.set(RR(-14,14),0,z);scene.add(o.g);animals.push({o,kind,z,dir:Math.random()<.5?1:-1,speed,t:Math.random()*5,state:'walk',timer:RR(4,9),ph:0});}
-walker(dog(0xc68642,0xf2e0c4),'dog',0,-7.05,1.1);walker(dog(0x2b2b2b,0xe8e8e8),'dog',0,-6.85,.9);
-walker(cat(0xe08a3a),'cat',0,-6.05,.45);
-const pigeons=[...Array(5)].map((_,i)=>{const o=bird(PICK([0x7d8592,0x8e96a3,0x6b7280]));o.g.position.set(RR(3,8),.06,RR(-7.4,-6.4));o.g.rotation.y=Math.random()*6;scene.add(o.g);return{o,state:'peck',t:Math.random()*3,home:o.g.position.clone(),v:new THREE.Vector3()}});
-const flock=[...Array(7)].map((_,i)=>{const o=bird(0x2d3436,1.6);scene.add(o.g);return{o,off:new THREE.Vector3(-Math.abs(i-3)*1.2,RR(-.3,.3),(i-3)*1.1),ph:Math.random()*6}});
+walker(Beasts.dog(0xc07f3c,0xf6e3c4),'dog',0,-7.05,1.1);walker(Beasts.dog(0x2c2826,0xe9dfd2,{flop:1}),'dog',0,-6.85,.9);
+walker(Beasts.cat(0xe08a3a),'cat',0,-6.05,.45);
+const pigeons=[...Array(5)].map((_,i)=>{const o=Beasts.bird('pigeon',.95,PICK([0x7d8592,0x99a2b0,0x6b7280]));o.g.position.set(RR(3,8),.082,RR(-7.4,-6.4));o.g.rotation.y=Math.random()*6;scene.add(o.g);return{o,state:'peck',t:Math.random()*3,home:o.g.position.clone(),v:new THREE.Vector3()}});
+const flock=[...Array(7)].map((_,i)=>{const o=Beasts.bird('crow',1.7);o.flap(0);scene.add(o.g);return{o,off:new THREE.Vector3(-Math.abs(i-3)*1.2,RR(-.3,.3),(i-3)*1.1),ph:Math.random()*6}});
 let flockX=-70,flockWait=4;
 function envTick(dt,T){
  for(const c of clouds){c.position.x+=c.userData.v*dt;if(c.position.x>90)c.position.x=-90}
@@ -441,19 +421,17 @@ function envTick(dt,T){
    else if(a.tz!=null&&!Nav.solid(ax,a.z)&&Nav.clear([g.position.x,z],[g.position.x,a.z]))a.tz=null;
    const nz=z+clamp((a.tz==null?a.z:a.tz)-z,-.7*dt,.7*dt),nx=g.position.x+a.dir*sp*dt;if(inside||!Nav.solid(g.position.x,nz))g.position.z=nz;if(inside||!Nav.solid(nx,g.position.z))g.position.x=nx}
   const ry=a.dir>0?Math.PI/2:-Math.PI/2;let d=ry-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*Math.min(1,dt*5);
-  a.ph+=dt*sp*(a.kind=='cat'?14:11);const sw=walking?Math.sin(a.ph)*.6:0;const L=a.o.legs;
-  L[0].rotation.x=sw;L[3].rotation.x=sw;L[1].rotation.x=-sw;L[2].rotation.x=-sw;
-  const sit=a.state=='sit';a.o.body.rotation.x+=((sit?-.35:0)-a.o.body.rotation.x)*Math.min(1,dt*5);if(sit){L[2].rotation.x=L[3].rotation.x=-1.2}
-  a.o.head.rotation.x=a.state=='sniff'?.5+Math.sin(T*9)*.08:Math.sin(T*1.5+a.t)*.05;a.o.head.rotation.y=walking?0:Math.sin(T*.7+a.t)*.5;
+  a.ph+=dt*sp*(a.kind=='cat'?18:9);a.sit=(a.sit||0)+((a.state=='sit'?1:0)-(a.sit||0))*Math.min(1,dt*4);const tip=a.o.pose(a.sit,a.ph,walking);
+  a.o.head.rotation.x=tip+(a.state=='sniff'?.5+Math.sin(T*9)*.08:Math.sin(T*1.5+a.t)*.05);a.o.head.rotation.y=walking?0:Math.sin(T*.7+a.t)*.5;
   a.o.tail.rotation.y=Math.sin(T*(a.kind=='dog'?14:2))*(a.kind=='dog'?.6:.3);g.position.y=walking?Math.abs(Math.sin(a.ph))*.02:0}
  for(const pg of pigeons){const g=pg.o.g;pg.t-=dt;
   const near=people.some(p=>!p.gone&&Math.hypot(p.f.g.position.x-g.position.x,p.f.g.position.z-g.position.z)<1.3)||animals.some(a=>a.kind=='dog'&&Math.hypot(a.o.g.position.x-g.position.x,a.o.g.position.z-g.position.z)<1.2);
-  if(pg.state=='peck'){pg.o.h.position.y=.06+Math.max(0,Math.sin(T*7+pg.t*3))*-.05;pg.o.wings.forEach(w=>w.rotation.z=0);if(pg.t<0){g.rotation.y+=RR(-1,1);pg.t=RR(1,3);const x=g.position.x+Math.sin(g.rotation.y)*.15,z=g.position.z+Math.cos(g.rotation.y)*.15;if(!Nav.solid(x,z)){g.position.x=x;g.position.z=z}}
+  if(pg.state=='peck'){pg.o.bob(Math.max(0,Math.sin(T*5+g.id))*Math.max(0,Math.sin(T*.9+g.id)));pg.o.flap(null);if(pg.t<0){g.rotation.y+=RR(-1,1);pg.t=RR(1,3);const x=g.position.x+Math.sin(g.rotation.y)*.15,z=g.position.z+Math.cos(g.rotation.y)*.15;if(!Nav.solid(x,z)){g.position.x=x;g.position.z=z}}
    if(near){pg.state='fly';pg.t=RR(2.5,4);pg.v.set(RR(-2,2),RR(2.5,3.5),RR(-2,-.6))}}
-  else{g.position.addScaledVector(pg.v,dt);pg.v.y-=dt*1.4;if(g.position.z>-6.2){g.position.z=-6.2;pg.v.z=-Math.abs(pg.v.z)-.5}g.position.x=Math.max(-20,Math.min(20,g.position.x));pg.o.wings.forEach((w,i)=>w.rotation.z=(i?-1:1)*Math.sin(T*30)*.9);g.rotation.y=Math.atan2(pg.v.x,pg.v.z);
-   if(pg.t<0&&g.position.y<.1){g.position.y=.06;g.position.x=Math.max(-20,Math.min(20,g.position.x));g.position.z=Math.max(-7.6,Math.min(-6.2,g.position.z));pg.state='peck';pg.t=RR(1,3)}
-   if(g.position.y<.06){g.position.y=.06;pg.v.y=Math.max(pg.v.y,0);pg.v.multiplyScalar(.9)}}}
- if((flockWait-=dt)<=0){flockX+=dt*7;const y=17+Math.sin(T*.3)*1.5;flock.forEach(f=>{f.o.g.position.set(flockX+f.off.x,y+f.off.y,26+f.off.z);f.o.g.rotation.y=Math.PI/2;f.o.wings.forEach((w,i)=>w.rotation.z=(i?-1:1)*Math.sin(T*9+f.ph)*.8);f.o.g.visible=true});
+  else{g.position.addScaledVector(pg.v,dt);pg.v.y-=dt*1.4;if(g.position.z>-6.2){g.position.z=-6.2;pg.v.z=-Math.abs(pg.v.z)-.5}g.position.x=Math.max(-20,Math.min(20,g.position.x));pg.o.bob(0);pg.o.flap(Math.sin(T*30)*.9);g.rotation.y=Math.atan2(pg.v.x,pg.v.z);
+   if(pg.t<0&&g.position.y<.12){g.position.y=.082;g.position.x=Math.max(-20,Math.min(20,g.position.x));g.position.z=Math.max(-7.6,Math.min(-6.2,g.position.z));pg.state='peck';pg.t=RR(1,3)}
+   if(g.position.y<.082){g.position.y=.082;pg.v.y=Math.max(pg.v.y,0);pg.v.multiplyScalar(.9)}}}
+ if((flockWait-=dt)<=0){flockX+=dt*7;const y=17+Math.sin(T*.3)*1.5;flock.forEach(f=>{f.o.g.position.set(flockX+f.off.x,y+f.off.y,26+f.off.z);f.o.g.rotation.y=Math.PI/2;f.o.flap(Math.sin(T*9+f.ph)*.7+.1);f.o.g.visible=true});
   if(flockX>75){flockX=-75;flockWait=RR(12,25);flock.forEach(f=>f.o.g.visible=false)}}}
 
 /* ตึก ต้นไม้ ป้าย ที่บังระหว่างกล้องกับร้าน จะค่อย ๆ จางลง */

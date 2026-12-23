@@ -56,11 +56,8 @@ function drink(){fridgeOpen=2.2;if(drinkCD>0){say2(`🥤 ดื่มไปแ�
 /* ---------- แมวนอนบนโต๊ะ (ลูบได้) ---------- */
 let pet=0;const hearts=[];
 {const g=items.cat=grp(8.6,TOP,2.6,-.6);const cush=C(g,0,.08,0,.75,.8,.16,0x7c3aed);cush.castShadow=false;
- const fur=mat(0x9ca3af,{roughness:1}),wh=mat(0xf3f4f6,{roughness:1});const b=S(g,0,.38,0,.42,fur,1.3,.75,1);S(g,.42,.42,.2,.24,fur);S(g,.5,.38,.34,.12,wh,1,.8,1);
- [-1,1].forEach(sg=>{const e=add(new THREE.ConeGeometry(.08,.17,4),fur,g,.42+sg*.11,.65,.18);e.rotation.z=-sg*.3});
- [-1,1].forEach(sg=>B(g,.42+sg*.08,.46,.43,.07,.012,.01,mat(0x111111)));
- const tail=new THREE.Group();tail.position.set(-.5,.3,0);g.add(tail);for(let i=0;i<5;i++)S(tail,-i*.1,0,i*.08,.07,fur);
- items.cat.userData={tail,b};g.traverse(x=>x.userData.click=petCat);clickers.push(g);
+ const C2=Beasts.loafCat(0x979ca6,0xf6f3ee);C2.g.scale.setScalar(3.5);C2.g.position.y=.14;C2.g.rotation.y=Math.PI/2-.35;g.add(C2.g);
+ items.cat.userData={tail:C2.tail,b:C2.b};g.traverse(x=>x.userData.click=petCat);clickers.push(g);
  for(let i=0;i<6;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:ctex(64,64,(c)=>{c.font='48px "Sign Mitr",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('💗',32,36)}),transparent:true,opacity:0,depthWrite:false}));sp.scale.set(.4,.4,1);g.add(sp);hearts.push({sp,t:-1})}}
 function petCat(){pet=2.5;hearts.forEach((h,i)=>h.t=i*.18);if(typeof FX!='undefined'&&FX.purr){FX.meow();setTimeout(FX.purr,450)}else{tone(110,.5,'sine',.06)}say2('🐱 ครืดดด… แมวชอบให้ลูบ (โชคดีขึ้นนิดนึง)','🐱 Purrr… the cat enjoys that')}
 
@@ -146,7 +143,7 @@ function frame(dt,T){const night=!!s.dim;camKeys(dt);try{idleTick(dt)}catch(e){w
  if(drinkCD>0)drinkCD-=dt;if(drinkT>0){drinkT-=dt;if(drinkT<=0&&window.screwBoost===1.8){window.screwBoost=1;say2('🥤 หมดฤทธิ์เครื่องดื่มแล้ว','🥤 The drink wore off')}}
  {const du=items.door.userData,op=(walk.on&&du.near)||performance.now()<(du.until||0);du.hinge.rotation.y+=((op?-1.3:0)-du.hinge.rotation.y)*Math.min(1,dt*5);if(!walk.on)du.near=false}
  /* แมว */
- const cu=items.cat.userData;cu.tail.rotation.y=Math.sin(T*(pet>0?6:1.2))*.5;cu.b.scale.y=.75+Math.sin(T*(pet>0?3:1.5))*.03;if(pet>0)pet-=dt;
+ const cu=items.cat.userData;cu.tail.rotation.y=Math.sin(T*(pet>0?6:1.2))*.16;cu.b.scale.y=1+Math.sin(T*(pet>0?3:1.5))*.03;if(pet>0)pet-=dt;
  hearts.forEach((h,i)=>{if(h.t<0)return;h.t+=dt;const k=h.t;h.sp.position.set(Math.sin(k*4+i)*.3,.8+k*.9,0);h.sp.material.opacity=k<1.6?Math.sin(k/1.6*Math.PI):0;if(k>1.6)h.t=-1});
  /* พัดลม */
  const fd=items.fan.userData;fanSpin+=((fanOn?1:0)-fanSpin)*Math.min(1,dt*2);fd.rotor.rotation.z-=dt*22*fanSpin;fd.head.rotation.y=Math.sin(T*.4)*.6*fanSpin;
