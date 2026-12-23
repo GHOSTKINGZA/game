@@ -28,7 +28,8 @@ bx(W-.1,.9,.1,M(0x0b2b2a),0,2.72,-.12);const neon=pl(W-.2,.82,sign,0,2.72,-.182)
 {const at=cv(256,64,(c)=>{for(let i=0;i<8;i++){c.fillStyle=i%2?'#0f766e':'#fff1d6';c.fillRect(i*32,0,32,64)}}),aw=new T3.Mesh(new T3.BoxGeometry(W-.06,.04,.8),new T3.MeshStandardMaterial({map:at,roughness:.7}));aw.position.set(0,2.2,-.42);aw.rotation.x=-.24;g.add(aw)}
 pl(1.5,.8,cv(512,272,(c,w,h)=>{c.fillStyle='#143d3a';c.fillRect(0,0,w,h);c.strokeStyle='#ffb347';c.lineWidth=8;c.strokeRect(6,6,w-12,h-12);c.textBaseline='middle';[['ไก่ทอดชิ้นใหญ่','45'],['ถังสุขใจ','159'],['ข้าวหมกไก่','70'],['ชาเย็นถุงใหญ่','30']].forEach(([a,b],i)=>{c.font='bold 38px "Sign Mitr",sans-serif';c.fillStyle='#fff3d6';c.textAlign='left';c.fillText(a,34,50+i*58);c.fillStyle='#ffd166';c.textAlign='right';c.fillText(b+'.-',w-34,50+i*58)})}),.1,1.72,1.36);
 const lampM=new T3.MeshBasicMaterial({color:0xffc070});[-.8,0,.8].forEach(x=>{const l=new T3.Mesh(new T3.SphereGeometry(.07,14,10),lampM);l.position.set(x,2.02,-.72);g.add(l)});
-const glow=new T3.PointLight(0xffb060,.9,6,1.8);glow.position.set(0,1.95,-.9);glow.userData.deco=1;g.add(glow);
+/* light: borrowed from a street lamp far away. A light that comes and goes changes the light count, and then every material in town needs a new shader */
+const borrow=(l,at,col,power,dist,decay)=>{let own=null;return k=>{if(k>0){own=own||[l.position.clone(),l.color.getHex(),l.decay];l.position.copy(at);l.color.setHex(col);l.distance=dist;l.decay=decay;l.intensity=power*k}else if(own){l.position.copy(own[0]);l.color.setHex(own[1]);l.decay=own[2];own=null}}};let glow=null;
 
 /* the owner: a cheerful man in a white robe, with a trimmed beard and a red-checked headscarf */
 const look=Object.assign(Shop.randomLook(false),{female:false,skin:0xc08a5a,shirt:0xfbfaf6,style:6,long:true,pants:0xf1eee6,coat:0xfbfaf6,jacket:0,hair:0x17110d,beard:1,stache:1,hat:null,hs:0,apron:0x0f766e,tie:0,cane:0,shades:0,crown:0,camo:0,ears:0,bow:0,num:0,band:0,skirt:false,tails:false,animal:null,wings:null,horns:0,halo:0,noPack:1,bag:null,acc:.6,acc2:.3,shoe:0x5a3a22,h:1.02});
@@ -51,7 +52,7 @@ Town.menu.MFC={ic:'🍗',hi:['อาบัง: มาๆ น้อง! ไก่
 const btn=document.createElement('button');btn.className='go';btn.style.display='none';btn.textContent='🍗 MFC (F)';const FOUND='pcsim_mfc';let near=false,found=false;try{found=!!localStorage.getItem(FOUND)}catch(e){}
 const open=()=>{if(!found){found=true;try{localStorage.setItem(FOUND,'1')}catch(e){}s.money+=200;setTimeout(()=>toast('🤫 '+L(['เจอร้านลับ MFC แล้ว! อาบังแถมให้ ฿200','You found the secret MFC! The owner gives you ฿200'])),500)}Town.open({type:'MFC'})};btn.onclick=open;
 addEventListener('keydown',e=>{if(e.code=='KeyF'&&!e.repeat&&near&&s.view=='shop'&&document.getElementById('cz').className!='on'){e.preventDefault();e.stopImmediatePropagation();open()}},true);
-window.MFC={P:[-1.35,-.6,-.55,1.0],get audio(){return{mode,vol,g:gain&&gain.gain.value,t:el&&el.currentTime}},x:cx,z:zc-.75,get found(){return found},open};
+window.MFC={P:[-1.35,-.6,-.55,1.0],get audio(){return{mode,vol,g:gain&&gain.gain.value,t:el&&el.currentTime}},x:cx,z:zc-.75,get found(){return found},open,borrow};
 
 /* ---------- the song ---------- */
 let ac=null,gain=null,lp=null,el=null,mode='',seq=0,nx=0,tm=null,vol=0;
@@ -71,7 +72,8 @@ setInterval(()=>{if(!s.started)return;const acts=document.getElementById('acts')
   if(mode=='file'){if(want<.002&&!el.paused&&gain.gain.value<.003)el.pause();else if(want>.003&&el.paused)el.play().catch(()=>{})}}},150);
 
 /* ---------- movement: beckoning "come here" ---------- */
-let last=performance.now();const _f=Shop.frame;Shop.frame=function(){const n=performance.now(),dt=Math.max(0,Math.min(.06,(n-last)/1000));last=n;const c=Shop.camera.position,vis=Math.hypot(c.x-cx,c.z-zc)<34;g.visible=f.g.visible=vis;
+let last=performance.now();const _f=Shop.frame;Shop.frame=function(){const n=performance.now(),dt=Math.max(0,Math.min(.06,(n-last)/1000));last=n;const c=Shop.camera.position,far=Math.hypot(c.x-cx,c.z-zc),vis=far<34;g.visible=f.g.visible=vis;
+ glow=glow||borrow(Shop.lamps[3].l,g.localToWorld(new T3.Vector3(0,1.95,-.9)),0xffb060,.9,6,1.8);glow(Math.min(1,Math.max(0,(15-far)/3)));
  if(vis){man.t+=dt;Shop.anim(man,dt,false,{});const t=n/1000,a=f.arms[0],k=a&&a.userData.fore,a2=f.arms[1],k2=a2&&a2.userData.fore,cyc=(t%6)<4.4;
   if(a&&k&&window.MFC.pose!==0){const w=cyc?1:.0,q=.5+.5*Math.sin(t*7);man.w=(man.w||0)+(w-(man.w||0))*Math.min(1,dt*6);const P=MFC.P;a.rotation.x+=(P[0]-a.rotation.x)*man.w;a.rotation.z+=(P[1]-a.rotation.z)*man.w;k.rotation.x+=((P[2]-q*P[3])-k.rotation.x)*man.w;a2.rotation.x+=(-.12-a2.rotation.x)*man.w;a2.rotation.z+=(.1-a2.rotation.z)*man.w;k2.rotation.x+=(-.25-k2.rotation.x)*man.w}
   say.position.y=2.13+Math.sin(t*2.4)*.025;say.visible=cyc&&Math.hypot(c.x-cx,c.z-zc)<13;lampM.color.setHSL(.09,1,.66+.05*Math.sin(t*5));neon.material.color.setScalar(.93+.07*Math.sin(t*9)*Math.sin(t*2.3))}

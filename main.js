@@ -176,6 +176,27 @@ let W=0,H=0;
 const oops={},fault=(k,e)=>{const m=k+e;if(!oops[m]){oops[m]=1;setTimeout(()=>{throw e})}},safe=(k,fn)=>{try{return fn()}catch(e){fault(k,e)}};
 function layer(o,k){const lay=(fn,below)=>function(){try{return fn.apply(this,arguments)}catch(e){fault(k,e);return below&&below.apply(this,arguments)}};let cur=lay(o[k]);Object.defineProperty(o,k,{configurable:true,enumerable:true,get:()=>cur,set(fn){cur=lay(fn,cur)}})}
 layer(Shop,'frame');layer(Shop,'update');
+/* ---------- shaders ahead of time ----------
+   On a first visit the graphics driver needs 0.1-0.3 s for every shader program, and three.js waits for each one in turn: the game froze for
+   2-5 s at every new place. ask() hands over all programs some objects need at once and does not wait: the driver builds them side by side on
+   its own threads. Until a batch is ready its objects are simply not drawn yet; only a whole scene the player has just opened is waited for.
+   shortcut: relies on how three r128 keeps its programs (getUniforms, info.programs); check this block when lib/three.min.js is updated. */
+const Ahead=(()=>{const gl=ren.getContext(),G=Object.getPrototypeOf(gl),ext=gl.getExtension('KHR_parallel_shader_compile'),open=new Set(),jobs=[],draw=ren.render;
+const finish=b=>{if(open.delete(b)){b.list.forEach(p=>{const u=p.getUniforms(),r=new u.constructor(gl,p.program);u.seq=r.seq;u.map=r.map});if(b.after)jobs.push(b.after)}};
+const done=b=>{if(open.has(b)&&b.list.every(p=>!p.program||G.getProgramParameter.call(gl,p.program,ext.COMPLETION_STATUS_KHR)))finish(b);return !open.has(b)};
+/* roots: what will be drawn · after: runs just before the next picture once everything is ready */
+function ask(roots,scene,camera,after){const b={list:[],roots,scene,after};open.add(b);if(!ext){finish(b);return b}
+ const had=new Set(ren.info.programs),mine=new Set();
+ gl.linkProgram=p=>{mine.add(p);G.linkProgram.call(gl,p)};gl.getProgramParameter=(p,k)=>mine.has(p)?k==gl.LINK_STATUS||0:G.getProgramParameter.call(gl,p,k);gl.getProgramInfoLog=gl.getShaderInfoLog=()=>'';
+ try{ren.compile({isScene:true,fog:scene.fog,environment:scene.environment,traverseVisible:f=>scene.traverseVisible(f),traverse:f=>roots.forEach(r=>r.traverse(f))},camera)}
+ finally{for(const k of ['linkProgram','getProgramParameter','getProgramInfoLog','getShaderInfoLog'])delete gl[k];b.list=ren.info.programs.filter(p=>!had.has(p))}
+ return b}
+ren.render=function(scene,camera){const menu=Menu.isOpen,main=scene===Shop.scene||scene===sc;
+ if(main&&menu&&(typeof Perf=='undefined'||!Perf.after))return;   /* still being put together */
+ const hid=[];for(const b of open)if(!done(b)&&b.scene===scene){if(!b.roots.includes(scene))b.roots.forEach(r=>{if(r.visible){r.visible=false;hid.push(r)}});else if(menu)return;else finish(b)}
+ while(main&&jobs.length)safe('ahead',jobs.shift());
+ draw.apply(ren,arguments);hid.forEach(r=>r.visible=true)};
+return{ask,done}})();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-(loop.l||now))/1000);loop.l=now;const T=s.t=now/1000;
  const w=cv.clientWidth,h=cv.clientHeight;if(w&&(w!=W||h!=H)){W=w;H=h;ren.setSize(w,h,false);cam.aspect=Shop.camera.aspect=w/h;cam.updateProjectionMatrix();Shop.camera.updateProjectionMatrix()}
  Shop.update(dt,T);safe('pc',()=>PC.frame(dt,T));Settings.tick(dt);safe('guide',()=>{Guide.frame(dt,T);Shelf.frame()});safe('job',()=>tickJob(dt));if(s.view!='bench')Bench.hide();
@@ -186,5 +207,5 @@ load();if(s.job&&s.job.mode=='rig')s.job.mode='free';   /* old saves: a half-bui
 World.applyTheme();World.setWall(store.get(SAVE+'_room'));PC.setPicture(store.get(SAVE+'_pic'));
 Music.onchange=()=>{if(dock=='music')renderDock();PC.refresh()};Music.load();
 applyOrder();Settings.apply();ui();Menu.show();requestAnimationFrame(loop);
-addEventListener('load',()=>{Shop.warm();if(typeof Hero!='undefined')Hero.onReady(()=>setTimeout(Shop.warm,0))});
+addEventListener('load',()=>{if(typeof Hero!='undefined')Hero.onReady(()=>setTimeout(Shop.warm,0))});   /* the first warm-up is in perf.js, once everything is merged */
 addEventListener('beforeunload',save);

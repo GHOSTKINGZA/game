@@ -58,7 +58,7 @@ function cone(){const g=new T.Group(),B=DEF.map(([n,p,x,y])=>{const b=new T.Bone
  /* the sign he swings */
  const sg=new T.Group();sg.position.set(0,-.03,.02);B[9].add(sg);add(sg,new T.CylinderGeometry(.02,.022,1.15,12).rotateX(PI/2),M(0xd8dde2,.35),0,0,.38);const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#d3222a';x.fillRect(0,0,256,256);x.strokeStyle='#fff';x.lineWidth=12;x.beginPath();for(let i=0;i<8;i++){const a=(i+.5)*PI/4;x[i?'lineTo':'moveTo'](128+Math.cos(a)*112,128+Math.sin(a)*112)}x.closePath();x.stroke();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 92px "Sign Mitr",sans-serif';x.fillText('หยุด',128,136);const tx=new T.CanvasTexture(c);tx.anisotropy=4;const fm=new T.MeshStandardMaterial({map:tx,roughness:.45,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.12});
  const disc=new T.Group();disc.position.set(0,0,1.18);disc.rotation.x=PI/2;sg.add(disc);const oct=add(disc,new T.CylinderGeometry(.33,.33,.028,8).rotateY(PI/8).rotateX(PI/2),M(0xf2f4f6,.4));[1,-1].forEach(k=>{const f=add(disc,new T.CircleGeometry(.325,8,PI/8),fm,0,0,k*.016);if(k<0)f.rotation.y=PI});
- g.traverse(e=>e.userData.live=1);S.add(g);return{g,B:Object.fromEntries(DEF.map((d,i)=>[d[0],B[i]])),t:0}}
+ g.traverse(e=>e.userData.live=1);S.add(g);Ahead.ask([g],S,Shop.camera);return{g,B:Object.fromEntries(DEF.map((d,i)=>[d[0],B[i]])),t:0}}
 let C=null,st='walk',t=0,dirz=-1,yaw=0,kn=null,ph=0,step=0,said=0;const bub=document.createElement('div');
 const dist=()=>{const c=Shop.camera.position;return C?Math.hypot(c.x-C.g.position.x,c.z-C.g.position.z):99},vol=()=>s.mute?0:Math.max(0,1-dist()/16);
 /* his own sounds, made here: a two-note whistle, a gravelly "hmph", a swoosh and a plastic bonk */

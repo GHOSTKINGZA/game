@@ -162,7 +162,7 @@ function wCan(x,z){const R=1.3;if(x<-21+R||x>21-R||z<-11.85+R||z>19-R)return fal
  if(Math.abs(big.g.position.x-x)<2.2&&Math.abs(big.g.position.z-z)<2.2)return false;
  return !WN.solid(x,z)}
 function walkStart(look){if(walk.on)return;if(walk.f){sc.remove(walk.f.g);walk.f=null}WN.build(sc,new Set([big.g,items.door,idleT&&idleT.f.g]),[]);const lk=Object.assign({female:false,skin:0xe0ac84,shirt:0xb3121f,pants:0x222222,hair:0x14100e,acc:1,acc2:1,h:1},look||{},{noModel:1});
- walk.p=null;if(walk.f)sc.remove(walk.f.g);walk.f=(typeof Hero!='undefined'&&Hero.ready&&Hero.make())||Shop.figure(lk);walk.f.g.scale.multiplyScalar(W_SC);walk.f.g.position.set(-18.8,F,-7.2);walk.f.g.traverse(o=>{o.castShadow=true});sc.add(walk.f.g);
+ walk.p=null;if(walk.f)sc.remove(walk.f.g);walk.f=(typeof Hero!='undefined'&&Hero.ready&&Hero.make())||Shop.figure(lk);walk.f.g.scale.multiplyScalar(W_SC);walk.f.g.position.set(-18.8,F,-7.2);walk.f.g.traverse(o=>{o.castShadow=true});sc.add(walk.f.g);Ahead.ask([walk.f.g],sc,cam);
  walk.on=true;walk.yaw=Math.PI*.2;walk.pitch=-.12;walk.y=0;walk.vy=0;walk.third=true;walk.fov0=cam.fov;cam.fov=68;cam.updateProjectionMatrix();
  say2('🚶 เดินในห้องช่างได้แล้ว · WASD เดิน · ขยับเมาส์เพื่อหัน · Space กระโดด · V สลับมุมมอง · เดินเข้าประตูเพื่อกลับหน้าร้าน · Esc ไปที่โต๊ะ','🚶 Walk the workshop · WASD · move the mouse to look · Space jump · V switch view · door → shop · Esc → desk');if(typeof ui=='function')ui()}
 function walkStop(){if(!walk.on)return;walk.on=false;if(walk.f){sc.remove(walk.f.g);walk.f=null}cam.fov=walk.fov0||40;cam.updateProjectionMatrix();for(const k in walk.keys)delete walk.keys[k];if(typeof ui=='function')ui()}
@@ -198,6 +198,6 @@ function walkTick(dt){const f=walk.f,g=f.g,K=walk.keys;if(window.Pad){Pad.show(t
 let idleT=null;
 function idleTick(dt){if(walk.on||s.view!='bench'){if(idleT)idleT.f.g.visible=false;return}
  if(idleT&&!idleT.f.hero&&typeof Hero!='undefined'&&Hero.ready){sc.remove(idleT.f.g);idleT=null}
- if(!idleT){const f=(typeof Hero!='undefined'&&Hero.ready&&Hero.make())||Shop.figure({female:false,skin:0xe0ac84,shirt:0xb3121f,pants:0x222222,hair:0x14100e,acc:1,acc2:1,h:1,noModel:1});f.g.scale.multiplyScalar(W_SC);f.g.position.set(-11.2,F,-2.2);f.g.rotation.y=Math.PI/2-.25;sc.add(f.g);idleT={f,t:0,speed:1,seed:1,v:1.2}}
+ if(!idleT){const f=(typeof Hero!='undefined'&&Hero.ready&&Hero.make())||Shop.figure({female:false,skin:0xe0ac84,shirt:0xb3121f,pants:0x222222,hair:0x14100e,acc:1,acc2:1,h:1,noModel:1});f.g.scale.multiplyScalar(W_SC);f.g.position.set(-11.2,F,-2.2);f.g.rotation.y=Math.PI/2-.25;sc.add(f.g);Ahead.ask([f.g],sc,cam);idleT={f,t:0,speed:1,seed:1,v:1.2}}
  idleT.f.g.visible=true;idleT.t+=dt;Shop.anim(idleT,dt,false,{wave:idleT.t%14>11.5})}
 return{get drink15(){return drinkT},_w:walk,nav:WN,can:wCan,frame,mascots,drink,petCat,walkStart,walkStop,get walking(){return walk.on}}})();
