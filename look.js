@@ -85,6 +85,16 @@ else if(fest){const c=T.ShaderChunk;c.normal_fragment_maps+=`
   } }
 #endif
 `}
+/* INDOOR: surfaces inside the neighbours' shops. No roof casts a shadow there, so the sun is turned down instead */
+{const k='getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );',c=T.ShaderChunk;c.lights_fragment_begin=c.lights_fragment_begin.replace(k,k+'\n\t\t#ifdef INDOOR\n\t\tdirectLight.color *= .3;\n\t\t#endif')}
+/* 4b) grounding: whatever stands on the floor of the town gets a little darker towards its foot, as it would in real light. Two dot products per pixel, no extra pass */
+T.ShaderChunk.normal_fragment_maps+=`
+#if defined( STANDARD ) && defined( USE_FOG )
+{ float gy = cameraPosition.y - dot( vViewPosition, viewMatrix[1].xyz );
+  if ( gy < 1. && gy > -.1 ) { float gz = cameraPosition.z - dot( vViewPosition, viewMatrix[2].xyz ), ny = dot( normal, viewMatrix[1].xyz );
+    diffuseColor.rgb *= 1. - .36 * exp( -max( gy, 0. ) * 4.6 ) * ( 1. - smoothstep( .3, .8, ny ) ) * step( -24.3, gz ); } }
+#endif
+`;
 /* 5) surface detail: everything in the street and the park that has no picture of its own gets fine plaster, wood grain or brushed metal.
    One small shared picture, read once per pixel and laid on from the side the surface faces, in the object's own space so it never swims.
    Its average is exactly neutral, so colours stay as chosen and it fades out by itself with distance. NODETAIL leaves a material plain (skin). */
@@ -111,7 +121,8 @@ if ( opacity > .95 ) { vec3 dn = abs( cross( dFdx( vDt ), dFdy( vDt ) ) ), dc = 
  vec4 dt = texture2D( tDt, ( dn.y > dn.x && dn.y > dn.z ? vDt.zx : dn.x > dn.z ? vDt.zy : vDt.xy ) * 1.15 );
  bool wood = dc.r > dc.g && dc.g > dc.b && dc.r - dc.b > .15 && dc.r < .82 && dc.g > dc.r * .45;
  float dv = ( metalnessFactor > .3 ? dt.a : wood ? dt.g : roughnessFactor > .93 ? dt.b : dt.r ) - .5;
- diffuseColor.rgb *= 1. + dv * ( wood ? .42 : metalnessFactor > .3 ? .30 : .26 );
+ dv *= 1. - .78 * smoothstep( .58, .88, min( dc.r, min( dc.g, dc.b ) ) );   /* white plastic and paint must not look like marble */
+ diffuseColor.rgb *= 1. + dv * ( wood ? .42 : metalnessFactor > .3 ? .30 : .18 );
  roughnessFactor = clamp( roughnessFactor * ( 1. - dv * .5 ), .05, 1. ); }
 #endif`)}}
 })();

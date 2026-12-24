@@ -16,7 +16,7 @@ Shop.trees.forEach(t=>t.leaves.forEach(l=>keepLeaf.add(l.m)));
 S.children.forEach(o=>{if(o.isMesh&&o.geometry.type=='SphereGeometry'&&o.material.isMeshStandardMaterial)keepLeaf.add(o)});   /* balloons bob on their own */
 const DIST=new Set(Shop.DIST),ints=new Set(Shop.intMats),boxes=new Set(Shop.infoBoxes());
 const vc=(e,int,ds,metal)=>{const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:metal?.35:.8,metalness:metal?.6:.05,side:ds?THREE.DoubleSide:THREE.FrontSide});
- m.emissive.setScalar(1);m.emissiveIntensity=int?1:e;m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive * vColor;')};if(int)Shop.intMats.push(m);return m};
+ m.emissive.setScalar(1);m.emissiveIntensity=int?1:e;m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive * vColor;')};if(int){m.defines={STANDARD:'',INDOOR:''};Shop.intMats.push(m)}return m};
 const geoOf=(list,withUV,withCol)=>{const n=list.map(o=>o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count).reduce((a,b)=>a+b,0),P=new Float32Array(n*3),N=new Float32Array(n*3),U=withUV?new Float32Array(n*2):null,C=withCol?new Float32Array(n*3):null;let k=0;
  const v=new THREE.Vector3(),nm=new THREE.Matrix3();
  for(const o of list){o.updateMatrix();nm.getNormalMatrix(o.matrix);const g=o.geometry,p=g.attributes.position,q=g.attributes.normal,u=g.attributes.uv,cc=g.attributes.color,ix=g.index,cnt=ix?ix.count:p.count,flip=o.matrix.determinant()<0,mc=o.material.color;
@@ -127,6 +127,22 @@ Perf.cull=(()=>{const S=Shop.scene,cam=Shop.camera,V3=()=>new THREE.Vector3(),c=
  return{tick(){const t=performance.now();if(t-scan>1500){scan=t;collect();i=0}const p=cam.position,here=Shop.pov?at(p.x,p.z,ROOM)||at(p.x,p.z,SOI):null,jump=here!==was.r||p.distanceTo(last)>1.2;was.r=here;last.copy(p);const N=L.length,k=jump?N:Math.min(N,Math.ceil(N/5)),K=(Settings.st.q=='low'?Math.min(360,ren.domElement.height):ren.domElement.height)/2/Math.tan(cam.fov*Math.PI/360),min=MIN[Settings.st.q]||2.5;for(let j=0;j<k;j++){const e=L[i=(i+1)%N],h=hidden(e,K,min,here);if(h!==!e.o.layers.mask){e.o.layers.mask=h?0:1;off+=h?1:-1}}},
  get off(){return L.filter(e=>!e.o.layers.mask).length},get all(){return L.length},reset(){L.forEach(e=>e.o.layers.mask=1)}}})();
 {const _f=Shop.frame;Shop.frame=function(){Perf.cull.tick();return _f.apply(this,arguments)}}
+/* ---------- soft shadow where things touch the ground ----------
+   Two draws for the whole town: one mesh for what stands still, one instanced quad for everybody who walks or drives. It is all the shadow there is on Low */
+{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),q=x.createRadialGradient(32,32,0,32,32,32);[[0,1],[.35,.8],[.6,.42],[.82,.12],[1,0]].forEach(([a,k])=>q.addColorStop(a,`rgba(0,0,0,${k})`));x.fillStyle=q;x.fillRect(0,0,64,64);
+ const T=THREE,m=new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,side:T.DoubleSide,opacity:.5,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),P=[],U=[],
+ /* nine pieces: soft corners and edges, a dark middle; e = width of the soft edge */
+ pad=(X,Z,hx,hz,e)=>{const a=[X-hx-e,X-hx,X+hx,X+hx+e],b=[Z-hz-e,Z-hz,Z+hz,Z+hz+e],u=[0,.5,.5,1];for(let i=0;i<3;i++)for(let j=0;j<3;j++){if(a[i+1]-a[i]<.001||b[j+1]-b[j]<.001)continue;[[i,j],[i,j+1],[i+1,j+1],[i,j],[i+1,j+1],[i+1,j]].forEach(([s_,t_])=>{P.push(a[s_],.021,b[t_]);U.push(u[s_],u[t_])})}};
+ Shop.ownObst.forEach(([X,Z,hx,hz])=>hx>.35?pad(X,Z,hx-.05,hz-.05,.24):pad(X,Z,0,0,.44));Shop.alleys.forEach(A=>A.obst.forEach(([X,Z,hx,hz])=>pad(X,Z,hx*.6,hz*.6,.26)));Shop.sob.forEach(([X,Z,r])=>{if(Z>-24)pad(X,Z,r*.3,r*.3,r*.7+.16)});
+ /* and the corners of our own room, where wall meets wall, floor and ceiling: dark along a-b, gone at c-d */
+ {const F=(a,b,c,d)=>[[a,.5],[b,.5],[c,0],[a,.5],[c,0],[d,0]].forEach(([p,v])=>{P.push(...p);U.push(.5,v)}),X=5.984,A=-4.86,B=4.484,H=3.79,w=.62;
+  [-1,1].forEach(e=>{const x=e*X,i=e*(X-w);F([x,0,B],[x,H,B],[x,H,B-w],[x,0,B-w]);F([x,0,B],[x,H,B],[i,H,B],[i,0,B]);F([x,0,A],[x,H,A],[x,H,A+w],[x,0,A+w]);F([x,H,A],[x,H,B],[x,H-w,B],[x,H-w,A]);F([x,.02,A],[x,.02,B],[e*(X-.5),.02,B],[e*(X-.5),.02,A])});F([-X,H,B],[X,H,B],[X,H-w,B],[-X,H-w,B]);F([-X,.02,B],[X,.02,B],[X,.02,B-.5],[-X,.02,B-.5])}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));const st=new T.Mesh(g,m),N=110,mv=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),m,N),A=mv.instanceMatrix.array;mv.instanceMatrix.setUsage(T.DynamicDrawUsage);
+ [st,mv].forEach(o=>{o.renderOrder=1;o.raycast=()=>{};o.userData.keep=o.userData.live=1;S.add(o)});mv.frustumCulled=false;Perf.feet=mv;
+ const put=()=>{let n=0;const e=Shop.camera.position,me=Shop.pov&&Shop.pov.p,one=(o,w,d,air)=>{if(!o||!o.visible||n>=N)return;const p=o.position;if((p.x-e.x)**2+(p.z-e.z)**2>900)return;const i=n++*16,k=Math.cos(o.rotation.y),s_=Math.sin(o.rotation.y);A[i]=k*w;A[i+2]=-s_*w;A[i+5]=1;A[i+8]=s_*d;A[i+10]=k*d;A[i+12]=p.x;A[i+13]=(air?window.Park?Park.height(p.x,p.z):0:p.y)+.026;A[i+14]=p.z;A[i+15]=1};
+  for(const p of Shop.everyone)one(p.f&&p.f.g,.74,.62,p===me);if(typeof Bustle!='undefined'){for(const p of Bustle.people)one(p.f&&p.f.g,.74,.62);for(const r of Bustle.riders)one(r.g,2,.75)}for(const c of Shop.cars)one(c.g,3.7,2);for(const a of Shop.animals)one(a.o.g,.5,.62);if(window.Cone)one(Cone.g,1.15,1.15);
+  mv.count=n;mv.instanceMatrix.needsUpdate=true;m.opacity=.5-.16*(window.Look&&Look.night||0)};
+ const _f=Shop.frame;Shop.frame=function(){put();return _f.apply(this,arguments)}}
 if(window.boot)boot(.96);Shop.warm(()=>{if(window.boot)boot();Perf.warm()})}
 /* realism.js finishes dressing the shop in its own load handler, so this has to run after it */
 document.readyState=='complete'?runPerf():addEventListener('load',runPerf);
