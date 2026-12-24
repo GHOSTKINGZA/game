@@ -49,7 +49,8 @@ function anim(p,dt,moving,o){const h=p.f.hero;let n='idle',ts=1;
  if(n=='jump')ts=2.2;   /* คลิปกระโดด 1.9 วิ -> เร่งให้พอดีเวลาลอยจริง */
  if(n=='walk')ts=Math.max(.6,Math.min(1.6,(p.v||1.4)/1.5));
  h.play(n,n=='jump'?.12:.22,ts);h.mixer.update(dt);
- if(n=='idle'||!h.acts[n])pose(p.f.g,h,dt,POSES[n]?n:'idle');   /* no clip for this action (type, wave, crouch...): pose the bones ourselves instead of leaving the rig's T-pose */
+ if(n=='idle'||!h.acts[n])pose(p.f.g,h,dt,h.kind=POSES[n]?n:'idle');else{const w=h.acts.idle.getEffectiveWeight();if(w>.01&&h.kind)pose(p.f.g,h,dt,h.kind,w)}
+ /* no clip for this action (type, wave, crouch...): pose the bones ourselves instead of leaving the rig's T-pose. Setting off: the standing pose fades out with its clip, so the hands do not jump */
  swing(p.f.g,h,dt)}
 /* shortcut: one spring per character, not per strand; back hair trails the movement. Real strand physics needs hair bones in the model */
 const now=new THREE.Vector3(),goal=new THREE.Vector3(),fwd=new THREE.Vector3();
@@ -62,20 +63,23 @@ function hairMat(src,sway){const m=src.clone();mats.push(m);m.onBeforeCompile=sh
  sh.vertexShader='attribute vec3 aHair;uniform vec3 uSway;varying vec3 vHair;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvHair=aHair;mvPosition.xyz+=(viewMatrix*vec4(uSway*aHair.x,0.)).xyz;gl_Position=projectionMatrix*mvPosition;');
  sh.fragmentShader='varying vec3 vHair;\n'+sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\nfloat strand=sin(vHair.z*620.+sin(vHair.z*137.)*2.)*.5+sin(vHair.z*291.)*.5;gl_FragColor.rgb*=1.+strand*.13*vHair.y;float band=clamp(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))-.8)*4.,0.,1.);gl_FragColor.rgb+=vec3(1.,.72,.84)*band*band*(.16+.1*strand)*vHair.y;')};
  return m}
-/* ท่ายืนเท่: มือขวาเท้าเอว แขนซ้ายปล่อยสบาย เอียงคอ หายใจเบาๆ — หันกระดูกไปตามทิศที่ต้องการ (พิกัดตัวละคร หน้า=+z) จึงไม่ขึ้นกับแกนของโมเดล */
-const POSE=[['RightArm','RightForeArm',-.62,-.78,-.04],['RightForeArm','RightHand',.78,-.6,.12],['LeftArm','LeftForeArm',.2,-.98,0],['LeftForeArm','LeftHand',.08,-.98,.16],['neck','Head',.05,1,0],['Head','head_end',.11,1,.04]];
+/* ท่ายืนตรง: หัวตั้ง แขนปล่อยข้างตัวเท่ากันสองข้าง เท้าอยู่ใต้สะโพก หายใจเบาๆ — หันกระดูกไปตามทิศที่ต้องการ (พิกัดตัวละคร หน้า=+z) จึงไม่ขึ้นกับแกนของโมเดล */
+const both=(a,b,x,y,z)=>[['Left'+a,'Left'+b,x,y,z],['Right'+a,'Right'+b,-x,y,z]];
+const LEGS=[...both('UpLeg','Leg',.02,-1,.04),...both('Leg','Foot',.01,-1,-.03),...both('Foot','ToeBase',.09,-.85,.52)];
+const POSE=[...both('Arm','ForeArm',.2,-.98,0),...both('ForeArm','Hand',.08,-.98,.16),['neck','Head',0,1,0],['Head','head_end',0,1,.04],...LEGS];
 /* พิมพ์คีย์บอร์ด: แขนท่อนบนลง ท่อนล่างยื่นไปข้างหน้า ก้มหน้ามองจอ · โบกมือ: แขนขวายกขึ้นแล้วแกว่ง */
 const POSES={idle:POSE,
- type:[['RightArm','RightForeArm',-.22,-.86,.46],['RightForeArm','RightHand',-.1,-.22,1],['LeftArm','LeftForeArm',.22,-.86,.46],['LeftForeArm','LeftHand',.1,-.22,1],['neck','Head',0,1,.12],['Head','head_end',0,.9,.42]],
- wave:[['RightArm','RightForeArm',-.85,.5,.12],['RightForeArm','RightHand',-.08,1,.1],['LeftArm','LeftForeArm',.2,-.98,0],['LeftForeArm','LeftHand',.08,-.98,.16],['neck','Head',.05,1,0],['Head','head_end',.11,1,.04]],
+ type:[['RightArm','RightForeArm',-.22,-.86,.46],['RightForeArm','RightHand',-.1,-.22,1],['LeftArm','LeftForeArm',.22,-.86,.46],['LeftForeArm','LeftHand',.1,-.22,1],['neck','Head',0,1,.12],['Head','head_end',0,.9,.42],...LEGS],
+ wave:[['RightArm','RightForeArm',-.85,.5,.12],['RightForeArm','RightHand',-.08,1,.1],['LeftArm','LeftForeArm',.2,-.98,0],['LeftForeArm','LeftHand',.08,-.98,.16],['neck','Head',.05,1,0],['Head','head_end',.11,1,.04],...LEGS],
  crouch:POSE,crouchwalk:POSE};
 const va=new THREE.Vector3(),vb=new THREE.Vector3(),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),q3=new THREE.Quaternion();
-function pose(g,h,dt,kind='idle'){h.b=h.b||{};h.t=(h.t||0)+dt;h.w=Math.min(1,h.cur&&h.cur.getEffectiveWeight()||0);
+function pose(g,h,dt,kind='idle',w=h.cur&&h.cur.getEffectiveWeight()||0){h.b=h.b||{};h.t=(h.t||0)+dt;h.w=Math.min(1,w);
  for(const [a,c,x0,y0,z] of POSES[kind]){let x=x0,y=y0;
   if(kind=='type'&&a.endsWith('ForeArm'))y+=.07*Math.sin(h.t*12+(a[0]=='R'?0:1.9));   /* fingers tapping */
   if(kind=='wave'&&a=='RightForeArm')x+=.55*Math.sin(h.t*7);const bone=h.b[a]||(h.b[a]=g.getObjectByName(a)),tip=h.b[c]||(h.b[c]=g.getObjectByName(c));if(!bone||!tip)continue;
   bone.updateWorldMatrix(true,true);bone.getWorldPosition(va);tip.getWorldPosition(vb).sub(va).normalize();
-  va.set(x,y+(kind=='idle'&&a[0]=='R'?.015*Math.sin(h.t*1.8):0),z).normalize().applyQuaternion(g.getWorldQuaternion(q1));
+  if(kind=='idle'&&a.endsWith('Arm'))x+=Math.sign(x)*.014*Math.sin(h.t*1.8);
+  va.set(x,y,z).normalize().applyQuaternion(g.getWorldQuaternion(q1));
   q2.setFromUnitVectors(vb,va);bone.getWorldQuaternion(q3).premultiply(q2);bone.parent.getWorldQuaternion(q1).invert();
   bone.quaternion.slerp(q3.premultiply(q1),h.w)}}
 function onReady(f){ready?f():waiters.push(f)}

@@ -833,7 +833,7 @@ const NPCM=new Set();let glowK=-1;
 function npcGlow(k){k=Math.round(Math.min(1,Math.max(0,k))*20)/20;if(k===glowK)return;glowK=k;NPCM.forEach(m=>applyGlow(m,k))}
 function applyGlow(m,k){const a=.34*k;if(m.map){m.emissiveMap=m.map;m.emissive.setRGB(a,a,a)}else m.emissive.copy(m.color).multiplyScalar(a);m.needsUpdate=m.userData.glowMap!==!!m.map;m.userData.glowMap=!!m.map}
 function figure(k){if(k&&typeof k.skin=='number'&&!k.hero){const c=new THREE.Color(k.skin).lerp(new THREE.Color(0xfff0e6),.42);k=Object.assign({},k,{skin:c.getHex()})}   /* lighter, fairer skin tones for every NPC (face texture uses the same value) */
-k=Object.assign({style:0,print:0,shoe:0xffffff,acc:1,acc2:1,bag:0x334155},k);
+k=Object.assign({style:0,print:0,shoe:0xffffff,acc:1,acc2:1,bag:0x334155},k);if(k.coat&&k.acc2>.7)k.acc2=.5;   /* a backpack's straps cut through a coat */
  const HQ=!(window.Settings&&Settings.st&&Settings.st.q=='low');   /* smoother bodies unless the player picked Low quality */
  {let hm=null;try{hm=!k.noModel&&typeof Hum!='undefined'&&Hum.make(k)}catch(e){console.warn('human make',e)}if(hm)return hm}
  if(k.hs==null)k.hs=k.female?pick([2,3,4,0]):pick([0,1,5,0,1]);if(k.skirt==null)k.skirt=k.female&&Math.random()<.4;if(window.Look&&Look.fest&&!k.hat&&!k.hero&&!k.animal&&!k.ears&&!k.horns&&!k.halo&&!k.crown&&!k.jersey&&Math.random()<.32){k.hat='santa';k.hatC=0xc62632}if(k.hat&&k.hs==1)k.hs=0;
@@ -1091,6 +1091,8 @@ const slide=(P,mx,mz,ok)=>{const x=P.x,z=P.z;if(ok(x+mx,z))P.x+=mx;if(ok(P.x,z+m
   for(const a of [.6,-.6,1.1,-1.1,1.5,-1.5]){const c=Math.cos(a),s=Math.sin(a),dx=(mx*c-mz*s)*.8,dz=(mx*s+mz*c)*.8;if(ok(x+dx,z+dz)){P.x=x+dx;P.z=z+dz;return}}};
 /* rules = walls, doors and edges of the world; Nav = every real object in between */
 function canStand(x,z){return rules(x,z)&&!Nav.solid(x,z)}
+/* the player can also jump onto low things (benches, sofas, stone seats): up = how high the feet are above the ground */
+const canGo=(x,z,up,close)=>rules(x,z,up,close)&&Nav.open(x,z,up,close),ledge=(x,z)=>z<-24.4&&window.Park&&Park.nav.ready?Park.nav.climb(x,z):Nav.climb(x,z);
 let navDirty=false;
 function renav(){navDirty=true}   /* call after adding or removing furniture */
 function navTick(){if(!navDirty||typeof Life=='undefined')return;navDirty=false;const C=typeof Critters!='undefined'&&Critters.all||[],B=typeof Bustle!='undefined'&&Bustle.riders||[];
@@ -1105,7 +1107,7 @@ function strayed(p,g,sx,sz,T){if(!Nav.solid(g.position.x+sx,g.position.z+sz)||Na
 function giveWay(g,dt,all,p){if((p.sq=(p.sq||0)-dt)>0)return;   /* boxed in for .8 s: slip past for a moment instead of standing there */
  const ox=g.position.x,oz=g.position.z;for(const o of all){if(o===g)continue;let dx=g.position.x-o.position.x,dz=g.position.z-o.position.z;const d=Math.hypot(dx,dz);if(d>.56||d<1e-4)continue;const k=Math.min(.56-d,dt*1.3)/d,x=g.position.x+(dx-dz*.7)*k,z=g.position.z+(dz+dx*.7)*k;if(!Nav.solid(x,z)&&rules(x,z)){g.position.x=x;g.position.z=z}}
  const h=p.hold0||(p.hold0=[ox,oz,0]);if(Math.hypot(h[0]-ox,h[1]-oz)>.35){h[0]=ox;h[1]=oz;h[2]=0}else if((h[2]+=dt)>.8){h[2]=0;p.sq=1.2}}
-function rules(x,z){const R=.24;if(window.MFC&&MFC.room&&MFC.room(x,z))return true;if(z<-22.9&&window.Park&&Park.room(x,z))return true;
+function rules(x,z,up,close){const R=.24;if(window.MFC&&MFC.room&&MFC.room(x,z))return true;if(z<-22.9&&window.Park&&Park.room(x,z,up,close))return true;
  if(x<-5.3&&x>-6.6&&Math.abs(z-BDOOR.z)<.42&&z>-4)return true;
  for(const Z of [SHOPZ,...ZONES]){if(Math.abs(x-Z.x)>Z.w/2)continue;const dz=(z-Z.fz)*-Z.face;if(dz<=-(.15+R))continue;
   if(dz<.15+R)return Math.abs(x-Z.x)<Z.door-R*.4;                       /* ช่องประตู */
@@ -1119,14 +1121,14 @@ function enterPOV(p){if(!p||p.gone)return;if(pov)exitPOV();if(p!==sellerP)seller
  p.path=[];p.done=null;p.ctl=true;ceil.visible=true;inLights.forEach(o=>o.b.visible=true);upper.visible=true;
  toast('🎮 '+L(['กำลังบังคับตัวละคร · WASD เดิน · Shift วิ่ง · ขยับเมาส์เพื่อหัน (มือถือ: ลากนิ้ว) · V สลับมุมมอง · Esc ออก','Controlling a character · WASD walk · Shift run · move the mouse to look (touch: drag) · V switch view · Esc exit']));if(typeof ui=='function')ui()}
 function bridge(p,pts){if(!pts.length)return pts;const inP=p.f.g.position.z>-5,inT=pts[0][1]>-5;return inP==inT?pts:inP?[DOOR_IN,DOOR_OUT,...pts]:[[clamp(p.f.g.position.x,-1,1)*.5,-6],DOOR_OUT,DOOR_IN,...pts]}
-function exitPOV(){if(!pov)return;const {p,saved}=pov;pov=null;p.ctl=false;p.f.g.visible=true;ceil.visible=false;inLights.forEach(o=>o.b.visible=false);upper.visible=view=='outside';
+function exitPOV(){if(!pov)return;const {p,saved}=pov;p.f.g.position.y-=(pov.y||0)+(pov.on||0);pov=null;p.ctl=false;p.f.g.visible=true;ceil.visible=false;inLights.forEach(o=>o.b.visible=false);upper.visible=view=='outside';
  if(!p.gone){if(p===sellerP){sellerP.path=Nav.trip([p.f.g.position.x,p.f.g.position.z],bridge(p,[[4.45,.9],[4.45,2.65],SELL_HOME]))}
   else if(saved.path.length)go(p,bridge(p,saved.path),saved.done);
   else if(p.kind=='cust'&&saved.ready){const i=queue().indexOf(p),sl=SLOTS[Math.max(0,i)];p.ready=false;go(p,bridge(p,[sl]),()=>{p.ready=true;p.face=0;if(typeof ui=='function')ui()})}
   else if(p.kind=='walk'){const opp=p.f.g.position.z<-11,to=port(opp,p.f.g.position.x,4,40);go(p,bridge(p,[[to.x,opp?-17.1:-6.4],[to.x,to.z]]),()=>remove(p))}}
  if(typeof ui=='function')ui()}
 function st_flash(){const f=document.getElementById('flash');if(f){f.className='on';setTimeout(()=>f.className='',200)}}
-function respawn(exit){if(!pov)return;const p=pov.p,g=p.f.g,f=p.f;pov.dead=null;pov.y=0;pov.vy=0;g.position.set(.5,0,-6.3);g.rotation.set(0,Math.PI,0);[...f.legs,...(f.knees||[]),...f.arms,...f.arms.map(a=>a.userData.fore),f.head,f.body].forEach(o=>{if(o){o.rotation.set(0,0,0)}});f.arms.forEach((a,i)=>a.rotation.z=i?.09:-.09);pov.yaw=Math.PI;pov.third=false;pov.dist=2.6;if(exit)exitPOV()}
+function respawn(exit){if(!pov)return;const p=pov.p,g=p.f.g,f=p.f;pov.dead=null;pov.y=0;pov.on=0;pov.vy=0;g.position.set(.5,0,-6.3);g.rotation.set(0,Math.PI,0);[...f.legs,...(f.knees||[]),...f.arms,...f.arms.map(a=>a.userData.fore),f.head,f.body].forEach(o=>{if(o){o.rotation.set(0,0,0)}});f.arms.forEach((a,i)=>a.rotation.z=i?.09:-.09);pov.yaw=Math.PI;pov.third=false;pov.dist=2.6;if(exit)exitPOV()}
 function togglePOV(){if(pov)exitPOV();else enterPOV(sellerP)}
 const nearDoor=g=>Math.abs(g.position.x)<1.7&&g.position.z>-6.4&&g.position.z<-3.6;
 function povTick(dt){if(!pov)return false;const p=pov.p,g=p.f.g;if(p.gone){exitPOV();return false}
@@ -1150,7 +1152,8 @@ function povTick(dt){if(!pov)return false;const p=pov.p,g=p.f.g;if(p.gone){exitP
   if(d.shown&&d.t<-.5&&document.getElementById('cz').className!='on'){respawn();return false}   /* GAME OVER closed without a choice: respawn instead of staying stuck */
   if(d.t<=0&&!d.shown){d.shown=1;if(typeof modal=='function')modal(`<b style="font-size:26px;color:#f87171">💥 GAME OVER</b><p>${L(['โดนรถชน! บาดเจ็บ เดินช้าลงนิดหน่อย กระโดดไม่ได้ ถ้าปล่อยไว้นานจะวิ่งไม่ได้ ไปรักษาที่ร้านยาข้างร้านเรา ค่ารักษา ฿'+HEAL+' 💊<br>ข้ามถนนต้องกดปุ่มที่เสาไฟแล้วรอไฟเขียวนะ 🚦','Hit by a car! You are hurt: a bit slower and no jumping; leave it too long and you cannot run. Get treated at the pharmacy next door for ฿'+HEAL+' 💊<br>Press the crossing button and wait for the walk signal 🚦'])}</p><div class="center"><button class="go" onclick="unmodal();Shop.respawn()">🔄 ${L(['เกิดใหม่หน้าร้าน','Respawn at the shop'])}</button> <button onclick="unmodal();Shop.respawn(1)">${L(['ออกจาก POV','Exit POV'])}</button></div>`)}
   return false}
- pov.vy=(pov.vy||0)-14*dt;pov.y=Math.max(0,(pov.y||0)+pov.vy*dt);if(pov.y==0)pov.vy=0;{const h=window.Park?Park.height(g.position.x,g.position.z):0;pov.gy=lerp(pov.gy||0,h,Math.min(1,dt*12));g.position.y=pov.y+pov.gy}
+ {let t=window.Ride&&Ride.on?0:ledge(g.position.x,g.position.z);const up=(pov.y||0)+(pov.on||0);if(t>up+.12)t=0;pov.y=Math.max(0,up-t);pov.on=t}   /* on = the low thing underfoot; walking off it leaves the feet where they were, then they fall */
+ pov.vy=(pov.vy||0)-14*dt;pov.y=Math.max(0,pov.y+pov.vy*dt);if(pov.y==0)pov.vy=0;{const h=window.Park?Park.height(g.position.x,g.position.z):0;pov.gy=lerp(pov.gy||0,h,Math.min(1,dt*12));g.position.y=pov.y+pov.on+pov.gy}
  for(const c of cars){if(Math.abs(g.position.x-c.g.position.x)<1.55&&Math.abs(g.position.z-c.g.position.z)<.8&&pov.y<1.05&&c.sp>.4){const dir=Math.sign(c.v);
   const f=p.f,R=(a,b)=>a+Math.random()*(b-a),J=[];
   const jt=(o,ax,lo,hi,rest)=>{if(o)J.push({o,ax,a:o.rotation[ax],v:R(-14,14),lo,hi,rest,ph:R(0,6)})};
@@ -1162,11 +1165,13 @@ function povTick(dt){if(!pov)return false;const p=pov.p,g=p.f.g;if(p.gone){exitP
  const f=(held.w||held.arrowup?1:0)-(held.s||held.arrowdown?1:0),r=(held.d||held.arrowright?1:0)-(held.a||held.arrowleft?1:0);
  if(held.q)pov.yaw+=dt*1.8;if(s.hurt>1.1&&(f||r))pov.yaw+=Math.sin(performance.now()/650)*(s.hurt-1)*.6*dt;   /* stagger */if(held.e)pov.yaw-=dt*1.8;
  const crouch=!!(held.c||held.control),run=!!held.shift&&!crouch&&!(s.hurt>1.5);   /* light injury can still jog */
- if(!(pov.y>.05)&&!canStand(g.position.x,g.position.z)){pov.stuckT=(pov.stuckT||0)+dt;if(pov.stuckT>.35){pov.stuckT=0;unstick(g.position)}}else pov.stuckT=0;   /* never trapped: inside a wall/prop after a teleport, faint, crash or a pushing NPC -> step to the nearest open spot */
+ const up=pov.y+pov.on;if(!(pov.y>.05)&&!canGo(g.position.x,g.position.z,up,1)){pov.stuckT=(pov.stuckT||0)+dt;if(pov.stuckT>.35){pov.stuckT=0;unstick(g.position)}}else pov.stuckT=0;   /* never trapped: inside a wall/prop after a teleport, faint, crash or a pushing NPC -> step to the nearest open spot */
  let moving=false;if(f||r){const sp=(crouch?1:run?4.5:2.2)*(s.hurt?.85-.25*(s.hurt-1):1)*(typeof Surv!='undefined'?Surv.slow:1)*dt,fx=Math.sin(pov.yaw),fz=Math.cos(pov.yaw),len=Math.hypot(f,r);
   const mx=(fx*f-fz*r)/len*sp,mz=(fz*f+fx*r)/len*sp,x=g.position.x,z=g.position.z;
   {const near=[...bodies().filter(o=>o!==g).map(o=>[o,.42]),...animals.map(a=>[a.o.g,.3])];   /* the player cannot walk through people or pets, but can always step away */
-   slide(g.position,mx,mz,(x,z)=>canStand(x,z)&&!near.some(([o,r])=>{const n=Math.hypot(o.position.x-x,o.position.z-z);return n<r&&n<Math.hypot(o.position.x-g.position.x,o.position.z-g.position.z)}))}moving=Math.hypot(g.position.x-x,g.position.z-z)>sp*.2;
+   const cd=(c,x,z)=>Math.max(Math.abs(x-c.g.position.x)-1.62,Math.abs(z-c.g.position.z)-.98);   /* nor through a car */
+   const close=!canGo(x,z,up);   /* just stepped down beside something: let it shuffle clear */
+   slide(g.position,mx,mz,(x,z)=>canGo(x,z,up,close)&&!cars.some(c=>{const n=cd(c,x,z);return n<0&&n<cd(c,g.position.x,g.position.z)})&&!near.some(([o,r])=>{const n=Math.hypot(o.position.x-x,o.position.z-z);return n<r&&n<Math.hypot(o.position.x-g.position.x,o.position.z-g.position.z)}))}moving=Math.hypot(g.position.x-x,g.position.z-z)>sp*.2;
   if(pov.third){const a=Math.atan2(mx,mz);turn(g,a,dt*2.2);Aim.follow(pov,a,dt)}}
  if(!pov.third)g.rotation.y=pov.yaw;   /* 3rd person: the body only turns while walking, so the camera can orbit round to see the face */
  if(g.position.x<-5.78&&g.position.x>-6.8&&Math.abs(g.position.z-BDOOR.z)<.5&&!going)goWorkshop();   /* only at our back door, not any spot that far left (e.g. a soi) */
@@ -1225,7 +1230,7 @@ function update(dt,T){
  for(const c of cars){if(tunnelWait(c,cars,Math.sign(c.v),dt))continue;const dir=Math.sign(c.v),front=c.g.position.x+dir*1.45,stopX=XW.stop[dir>0?0:1],dist=(stopX-front)*dir;if(c.sp==null)c.sp=Math.abs(c.v);
   let want=Math.abs(c.v);if(SIG.st!='car'&&dist>-.2&&dist<12&&!(SIG.st=='yellow'&&dist<1.2))want=Math.max(0,Math.min(want,(dist-.1)*1.3));
   for(const o of cars){if(o===c||Math.sign(o.v)!==dir)continue;const gap=(o.g.position.x-c.g.position.x)*dir;if(gap>0&&gap<9)want=Math.min(want,Math.max(0,(gap-3.6)*1.1))}   /* keep a gap to the car ahead */
-  if(window.Ride&&Ride.on&&pov){const q=pov.p.f.g.position,gap=(q.x-c.g.position.x)*dir;if(Math.abs(q.z-c.g.position.z)<1.4&&gap>0&&gap<11)want=Math.min(want,Math.max(0,(gap-4.2)*1.1))}   /* and to a bicycle */
+  if(pov&&!pov.dead){const q=pov.p.f.g.position,gap=(q.x-c.g.position.x)*dir;if(Math.abs(q.z-c.g.position.z)<1.4&&gap>-1.6&&gap<11)want=Math.min(want,Math.max(0,(gap-4.2)*1.1))}   /* and to the player in the lane, on foot or on a bicycle. Only stepping out right under the bumper still ends in a crash */
   c.sp+=(want-c.sp)*Math.min(1,dt*(want<c.sp?3.5:1.2));c.g.position.x+=dir*c.sp*dt;const W=c.g.children[0].userData.wheels;if(W)for(const w of W)w.rotation.z-=c.sp*dt/.3;if(Math.abs(c.g.position.x)>56){c.g.position.x=-dir*56;c.wait=restTime()}}   /* wraps inside the dark end tunnels */
 
  if((cullT-=dt)<=0){cullT=.3;const c=camera.position;ZONES.forEach(z=>{z.g.visible=Math.hypot(c.x-z.x,c.z-z.fz)<27});KEEPERS.forEach(k=>{k.f.g.visible=k.ctl||!(k.day&&isNight())&&k.f.g.position.distanceTo(c)<22});DIST.forEach(o=>{o.visible=Math.hypot(c.x-o.position.x,c.z-o.position.z)<36});people.forEach(p=>{if(p.kind=='walk'&&!p.ctl)p.f.g.visible=Math.hypot(c.x-p.f.g.position.x,c.z-p.f.g.position.z)<45})}   /* far shops: skip their insides and staff (fog hides them anyway) */

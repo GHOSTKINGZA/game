@@ -72,7 +72,7 @@ function fl(u,v){let h=land(u,v);if(u>7&&u<22&&v>39&&v<54){h=Math.max(h,mound(u,
 /* ---------- ground: lawns, paths, courts, oval ---------- */
 function ground(){
  disc(8,9.5,6.4,.026,'#d9d2c3',56);[[5.9,5.6,'#b3a48c'],[4.6,4.35,'#c96f4a'],[3.1,2.9,'#b3a48c']].forEach(([a,b,k],i)=>ringB(FLAT,8,9.5,b,a,i==1?.038:.033,k));for(let i=0;i<12;i++){const a=i*PI/6;band(FLAT,[[8+Math.cos(a-.05)*3.1,9.5+Math.sin(a-.05)*3.1],[8+Math.cos(a-.018)*5.6,9.5+Math.sin(a-.018)*5.6]],[[8+Math.cos(a+.05)*3.1,9.5+Math.sin(a+.05)*3.1],[8+Math.cos(a+.018)*5.6,9.5+Math.sin(a+.018)*5.6]],.033,'#b3a48c')}KEEP.push([8,9.5,6.8]);
- poly(FLAT,[[5.3,-1],[9.4,-1],[10.2,5],[4.6,5]],.022,'#d9d2c3');KEEP.push([7.35,1,2.6],[7.35,3.6,2.8]);
+ poly(FLAT,[[5.3,-1],[9.4,-1],[10.2,5],[4.6,5]],.022,'#d9d2c3');KEEP.push([7.35,1,2.6],[7.35,3.6,2.8],[...MAPB.slice(0,2),2.3]);
  path(LOOP,2.2,.018,'#5d636b',true,'#eef1f4');path(RED,1.6,.012,'#c2543a',true,'#f2d9c9');
  [[[17.5,38.9],[15.4,39.6],[14.5,40.4]],[[24.5,41.8],[26,45],[28,49],[28.6,53.6],[29.5,57]],[[34.6,45.9],[35.2,48.5]],[[46,45.2],[47.5,46.4]],[[14.9,20.6],[14.7,17.6]],[[26.5,16],[26.8,18.2]],[[38.5,15.8],[38.4,17.2]],[[49.3,16],[49.5,17.8]],[[56.9,22.6],[58,22.4],[59.4,22.2]],[[61.9,21.9],[63,22],[64.4,22]],[[57.3,31.5],[64.3,31.5]],[[41.8,54],[42.2,57.4]],[[18.4,12.4],[13.7,11.9]]].forEach(p=>path(p,1.4,.009,'#cbbfa6',false));
  /* oval: three blue lanes, white lines, striped infield */
@@ -206,7 +206,7 @@ function entrance(){/* fountain bowl */
   [-1,1].forEach(s=>{k(new B(.13,2.3,.13),wd,s*1.3,1.15,0);k(new B(.26,.16,.26),'#b9b4a8',s*1.3,.08,0);[-1,1].forEach(e=>k(new B(.07,.07,.42),dk,s*1.3,2.22,e*.12,e*.62))});k(new B(2.5,1.44,.07),wd,0,1.38,0);
   [[0,2.075,2.56,.09],[0,.685,2.56,.09]].forEach(([a,y,w,h])=>k(new B(w,h,.13),dk,a,y,0));[-1,1].forEach(s=>k(new B(.07,1.36,.13),dk,s*1.2,1.38,0));
   [-1,1].forEach(e=>{k(new B(3.0,.05,.44),rf,0,2.40,e*.18,e*.62);for(let i=0;i<13;i++)k(new B(.035,.03,.44),'#8d3524',-1.44+i*.24,2.432,e*.195,e*.62)});k(new B(3.04,.07,.09),'#8d3524',0,2.535,0)}}
-const MAPB=[11.4,4.75,.5];
+const MAPB=[13.0,4.55,-.85];   /* u, v, turn: right of the way in, facing whoever comes through the gate, clear of the stone seat */
 /* a small thing too near a path is moved to d metres beside it */
 const aside=(u,v,d)=>{let e=d,m=null;for(const w of WALK){const q=Math.hypot(u-w[0],v-w[1])-w[2];if(q<e){e=q;m=w}}if(!m)return[u,v];const l=Math.hypot(u-m[0],v-m[1])||1,k=(m[2]+d)/l;return[m[0]+(u-m[0])*k,m[1]+(v-m[1])*k]},inShell=(u,v,m=0)=>SHELLS.some(([a,b,p,q])=>((u-a)/(p+m))**2+((v-b)/(q+m))**2<1);
 function furnish(){/* benches face the paths; the first number after the place is the way they look */
@@ -276,7 +276,7 @@ function plants(){const far=(u,v,r)=>KEEP.every(k=>Math.hypot(u-k[0],v-k[1])>k[2
  bed(POOL.u,POOL.v,2.95,3.6,-.6,.75,(r,a)=>FC[(a*5+9|0)%6]);bed(POOL.u,POOL.v,2.95,3.6,2.5,4.3,(r,a)=>FC[(a*5|0)%6]);
  [[21.4,22.2,1],[23.4,37.2,.9],[9.2,43.6,.9],[34.6,43.4,.8]].forEach(([u,v,r],i)=>{if(far(u,v,r*.6)){bed(u,v,.0,r,0,2*PI,(q)=>q<r*.45?FC[(i+1)%6]:q<r*.75?'#ffffff':FC[i%6]);KEEP.push([u,v,r+.2])}});
  {const L_=curve(RED,true,1);for(let i=6;i<L_.length-6;i+=9){const side=i%2?1:-1,K=FC[(i/9|0)%6];for(let q=0;q<4;q++){const A=off(L_,side*1.15,true)[i+q],B=off(L_,side*1.75,true)[i+q],C=off(L_,side*1.75,true)[i+q+1],D=off(L_,side*1.15,true)[i+q+1];if([A,B,C,D].some(p=>!KEEP.every(k=>k[2]<1.2&&k[2]>1.05||k[2]===1.1||Math.hypot(p[0]-k[0],p[1]-k[1])>k[2]-.02)||inWater(p[0],p[1],.4)))continue;for(let j=0,n=LOW?5:13;j<n;j++){const a=rnd(),b=rnd(),u=A[0]+(D[0]-A[0])*a+(B[0]-A[0])*b,v=A[1]+(D[1]-A[1])*a+(B[1]-A[1])*b,[x,z]=W(u,v);fl_.push({x,y:rr(.12,.22),z,s:rr(.05,.085),c:b<.35?'#ffffff':K})}KEEP.push([(A[0]+C[0])/2,(A[1]+C[1])/2,.7])}}}
- const shrub=(u,v,n)=>{const [x,z]=W(u,v),y=fl(u,v),k=rnd()<.34?FC[(rnd()*6)|0]:null;for(let q=0;q<n;q++){const a=q*2.1+rnd(),d=q?rr(.30,.5):0,s=rr(.34,.56)*(q?.8:1),X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d;bush.push({x:X,y:y+s*.62,z:Z,s,ry:rnd()*6,c:pickA(['#74b548','#86c552','#5f9f3a','#a2d25c'])});if(k&&!LOW)for(let j=0;j<9;j++){const b=rnd()*6.28,e=rr(.1,.95),f=Math.sqrt(1-e*e);fl_.push({x:X+Math.cos(b)*f*s*1.06,y:y+s*.62+e*s*.86,z:Z+Math.sin(b)*f*s*1.06,s:rr(.045,.07),c:k})}if(!q)POSTS.push([u,v,.12])}};
+ const shrub=(u,v,n)=>{const [x,z]=W(u,v),y=fl(u,v),k=rnd()<.34?FC[(rnd()*6)|0]:null;for(let q=0;q<n;q++){const a=q*2.1+rnd(),d=q?rr(.30,.5):0,s=rr(.34,.56)*(q?.8:1),X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d;bush.push({x:X,y:y+s*.62,z:Z,s,ry:rnd()*6,c:pickA(['#74b548','#86c552','#5f9f3a','#a2d25c'])});if(k&&!LOW)for(let j=0;j<9;j++){const b=rnd()*6.28,e=rr(.1,.95),f=Math.sqrt(1-e*e);fl_.push({x:X+Math.cos(b)*f*s*1.06,y:y+s*.62+e*s*.86,z:Z+Math.sin(b)*f*s*1.06,s:rr(.045,.07),c:k})}}};
  for(let i=0;i<1700&&bush.length<(LOW?60:125);i++){const u=rr(1,69),v=rr(1.2,62);if(far(u,v,.35)&&!near(u,v,-.35)){shrub(u,v,1+(rnd()*3|0));KEEP.push([u,v,.7])}}
  for(let i=0;i<900&&i<(LOW?200:900);i++){const u=rr(-9,79),v=rr(1,72),d=outside(u,v);if(d>2.4&&d<13&&rnd()<.12&&!near(u,v,-.4))shrub(u,v,1+(rnd()*2|0))}
  /* flowering shrubs down both sides of the steps */[-1,1].forEach(s=>{for(let k=1;k<NS;k+=2)shrub(HILL.u+s*(stairW+.75+rr(0,.2)),STEP[k]+.1,1)});
@@ -285,8 +285,8 @@ function plants(){const far=(u,v,r)=>KEEP.every(k=>Math.hypot(u-k[0],v-k[1])>k[2
   const q=new T.BufferGeometry();[['position',b.P],['normal',b.N],['color',b.C]].forEach(([n,a])=>q.setAttribute(n,new T.Float32BufferAttribute(a,3)));inst(q,green({vertexColors:true,roughness:.7,side:T.DoubleSide}),fl_.map(p=>({...p,ry:rnd()*6,rx:rr(-.25,.25)})))}
  /* meadow flowers in drifts, boulders and grass on the slopes */
  const RK=[];if(!LOW){for(let i=0,n=0;i<400&&n<26;i++){const u=rr(-7,77),v=rr(3,70),d=outside(u,v);if(d<2.6||d>11)continue;n++;const k=FC[(rnd()*6)|0];for(let j=0;j<16;j++){const a=rnd()*6.28,r=Math.sqrt(rnd())*1.5,U=u+Math.cos(a)*r,V_=v+Math.sin(a)*r,[x,z]=W(U,V_);fl_.push({x,y:fl(U,V_)+rr(.13,.24),z,s:rr(.05,.085),c:j%3?k:'#ffffff'})}}}
- for(let i=0,n=0;i<500&&n<(LOW?16:38);i++){const u=rr(-9,79),v=rr(2,72),d=outside(u,v);if(d<2.5||d>13||near(u,v,-.2)||fenceL.some(p=>Math.hypot(p[0]-u,p[1]-v)<1)||Math.hypot(u-8,v-9.5)<8.6)continue;n++;const s=rr(.28,.75),[x,z]=W(u,v);RK.push({x,y:fl(u,v)+s*.12,z,s,sy:s*rr(.6,.85),ry:rnd()*6,c:pickA(['#b3ada2','#a09a90','#c2bbad'])});POSTS.push([u,v,s*.8])}
- [[7.6,42.2],[21.6,43.8],[9.7,50.3],[20.4,50.4]].forEach(([u,v],i)=>{const [x,z]=W(u,v),s=.42+.1*(i%2);RK.push({x,y:.06,z,s,sy:s*.7,ry:i,c:'#b3ada2'});POSTS.push([u,v,s*.8])});
+ for(let i=0,n=0;i<500&&n<(LOW?16:38);i++){const u=rr(-9,79),v=rr(2,72),d=outside(u,v);if(d<2.5||d>13||near(u,v,-.2)||fenceL.some(p=>Math.hypot(p[0]-u,p[1]-v)<1)||Math.hypot(u-8,v-9.5)<8.6)continue;n++;const s=rr(.28,.75),[x,z]=W(u,v),sy=s*rr(.6,.85);RK.push({x,y:fl(u,v)+s*.12,z,s,sy,ry:rnd()*6,c:pickA(['#b3ada2','#a09a90','#c2bbad'])});POSTS.push([u,v,s*.8,(s*.12+sy)*100])}
+ [[7.6,42.2],[21.6,43.8],[9.7,50.3],[20.4,50.4]].forEach(([u,v],i)=>{const [x,z]=W(u,v),s=.42+.1*(i%2);RK.push({x,y:.06,z,s,sy:s*.7,ry:i,c:'#b3ada2'});POSTS.push([u,v,s*.8,(.06+s*.7)*100])});
  /* grass tufts */
  if(!LOW){const q=new T.BufferGeometry(),P=[],N=[];for(let i=0;i<8;i++){const a=i*.785,c=Math.cos(a),n=Math.sin(a);const A=[c*.04-n*.014,0,n*.04+c*.014],B=[c*.04+n*.014,0,n*.04-c*.014],Z=[c*.12,.13,n*.12];P.push(...A,...B,...Z,...B,...A,...Z);for(let k=0;k<6;k++)N.push(0,1,0)}q.setAttribute('position',new T.Float32BufferAttribute(P,3));q.setAttribute('normal',new T.Float32BufferAttribute(N,3));const L_=[];for(let i=0;i<6500&&L_.length<1500;i++){const u=rr(-7,77),v=rr(.8,70);if(far(u,v,.05)){const [x,z]=W(u,v);L_.push({x,y:fl(u,v)-.01,z,ry:rnd()*6,s:rr(.7,1.5),c:pickA(['#7dbb48','#8fca57','#6fae3f'])})}}inst(q,green({roughness:1}),L_)}
  /* stones round the water, lotus on it */
@@ -351,7 +351,7 @@ function openMap(){if(!ready)build();const p=shoot(),me=Shop.pov&&Shop.pov.p.f.g
 
 /* ---------- walking ---------- */
 const uv=(x,z)=>[x-U0,VZ-z],inPark=(x,z)=>z<VZ+.4,corridor=(x,z)=>z>-25.2&&Math.abs(x-GX)<1.62;
-function room(x,z){if(z>-22.9||!ready)return false;if(corridor(x,z))return true;const [u,v]=uv(x,z);return u>-10&&u<80&&v>.2&&v<72.8&&!PN.solid(x,z)}
+function room(x,z,up,close){if(z>-22.9||!ready)return false;if(corridor(x,z))return true;const [u,v]=uv(x,z);return u>-10&&u<80&&v>.2&&v<72.8&&(up==null?!PN.solid(x,z):PN.open(x,z,up,close))}
 function height(x,z){return!ready||z>VZ?0:fl(...uv(x,z))}
 /* The walking map. Open: every floor (lawn, hills, mound, steps, decks, stand). Closed: what stands between shin and head above
    the floor right there, ledges too high to step up, water without a deck or stone, and whatever lies past the fence. */
@@ -362,15 +362,15 @@ function view(at,back){if(!ready||at.z>VZ)return;const [u,v]=uv(at.x,at.z);for(c
  if(at.z<-24.9&&back.z>-24.9){const x=at.x+(back.x-at.x)*(-24.9-at.z)/(back.z-at.z);if(Math.abs(x-GX)>1.5){back.x=x;back.z=-24.9}}   /* never behind the wall along the street, except through the gate */
  back.y=Math.max(back.y,height(back.x,back.z)+.35)}
 let F;const levels=q=>()=>{const {C,X0,Z0,W:w,H:h}=PN;F=F||new Float32Array(w*h);for(let j=(h*q/6)|0;j<((h*(q+1)/6)|0);j++){const v=VZ-Z0-(j+.5)*C;for(let i=0;i<w;i++)F[j*w+i]=fl(X0-U0+(i+.5)*C,v)}};
-function solidMap(){const {C,X0,Z0,W:w,H:h,raw}=PN,u0=X0-U0,v0=VZ-Z0;
- raw.fill(0);const at=(x,z)=>{const i=Math.floor((x-X0)/C),j=Math.floor((z-Z0)/C);return i<0||j<0||i>=w||j>=h?-1:j*w+i};
+function solidMap(){const {C,X0,Z0,W:w,H:h,raw,top}=PN,u0=X0-U0,v0=VZ-Z0;
+ raw.fill(0);top.fill(0);const at=(x,z)=>{const i=Math.floor((x-X0)/C),j=Math.floor((z-Z0)/C);return i<0||j<0||i>=w||j>=h?-1:j*w+i};
  const tris=(P,ox=0,oy=0,oz=0)=>{for(let i=0;i<P.length;i+=9){const lo=Math.min(P[i+1],P[i+4],P[i+7])+oy,hi=Math.max(P[i+1],P[i+4],P[i+7])+oy;if(hi<.3)continue;const k0=at(P[i]+ox,P[i+2]+oz);if(k0<0)continue;const f0=F[k0];if(lo>f0+3)continue;
    const ax=P[i]+ox,ay=P[i+1]+oy,az=P[i+2]+oz,bx=P[i+3]+ox-ax,by=P[i+4]+oy-ay,bz=P[i+5]+oz-az,cx=P[i+6]+ox-ax,cy=P[i+7]+oy-ay,cz=P[i+8]+oz-az,n=Math.max(1,Math.ceil(Math.sqrt(Math.max(bx*bx+by*by+bz*bz,cx*cx+cy*cy+cz*cz,(bx-cx)**2+(by-cy)**2+(bz-cz)**2))/(C*.7)));
-   for(let a=0;a<=n;a++)for(let b=0;b<=n-a;b++){const s_=a/n,q=b/n,k=at(ax+bx*s_+cx*q,az+bz*s_+cz*q);if(k<0||raw[k])continue;const d=ay+by*s_+cy*q-F[k];if(d>PN_LOW&&d<PN_TOP)raw[k]=1}}};
+   for(let a=0;a<=n;a++)for(let b=0;b<=n-a;b++){const s_=a/n,q=b/n,k=at(ax+bx*s_+cx*q,az+bz*s_+cz*q);if(k<0)continue;const d=ay+by*s_+cy*q-F[k];if(d>PN_LOW&&d<PN_TOP){raw[k]=1;if(top[k]<d*100)top[k]=d*100}}}};
  [SOLID,SHELL].forEach(b=>tris(b.P));tris(NET.P);tris(FENCE.P);{const q=gl.geometry.toNonIndexed();tris(q.attributes.position.array,gl.position.x,gl.position.y,gl.position.z)}
- POSTS.forEach(([u,v,r])=>{const [x,z]=W(u,v),n=Math.ceil(r/C)+1;for(let b=-n;b<=n;b++)for(let a=-n;a<=n;a++)if(Math.hypot(a,b)*C<=r+C*.4){const k=at(x+a*C,z+b*C);if(k>=0)raw[k]=1}});
- /* past the fence, row by row */const E=[...fenceL,fenceL[0]];for(let j=0;j<h;j++){const v=v0-(j+.5)*C,X=[];for(let i=0;i<E.length-1;i++){const [a,b]=E[i],[c,d]=E[i+1];if((b>v)!==(d>v))X.push(a+(c-a)*(v-b)/(d-b))}X.sort((a,b)=>a-b);for(let i=0;i<w;i++){const u=u0+(i+.5)*C;let c=0;for(const x of X)if(x<u)c++;const k=j*w+i;if(!(c&1)){if(!(Math.abs(u-7.35)<1.6&&v<1&&v>-1.4))raw[k]=1;continue}
-   if(F[k]<.1&&u>43.5&&v>10&&v<56&&(u>54.5||v>45)&&inWater(u,v,.02))raw[k]=1;if(i&&j&&(F[k-1]-F[k]>.5||F[k-w]-F[k]>.5))raw[k]=1;if(i&&F[k]-F[k-1]>.5)raw[k-1]=1;if(j&&F[k]-F[k-w]>.5)raw[k-w]=1}}
+ POSTS.forEach(([u,v,r,t=255])=>{const [x,z]=W(u,v),n=Math.ceil(r/C)+1;for(let b=-n;b<=n;b++)for(let a=-n;a<=n;a++)if(Math.hypot(a,b)*C<=r+C*.4){const k=at(x+a*C,z+b*C);if(k>=0){raw[k]=1;top[k]=Math.max(top[k],t)}}});
+ /* past the fence, row by row */const E=[...fenceL,fenceL[0]];for(let j=0;j<h;j++){const v=v0-(j+.5)*C,X=[];for(let i=0;i<E.length-1;i++){const [a,b]=E[i],[c,d]=E[i+1];if((b>v)!==(d>v))X.push(a+(c-a)*(v-b)/(d-b))}X.sort((a,b)=>a-b);for(let i=0;i<w;i++){const u=u0+(i+.5)*C;let c=0;for(const x of X)if(x<u)c++;const k=j*w+i;if(!(c&1)){if(!(Math.abs(u-7.35)<1.6&&v<1&&v>-1.4))raw[k]=1,top[k]=255;continue}
+   if(F[k]<.1&&u>43.5&&v>10&&v<56&&(u>54.5||v>45)&&inWater(u,v,.02)||Math.hypot(u-8,v-9.5)<1.5)raw[k]=1,top[k]=255;if(i&&j&&(F[k-1]-F[k]>.5||F[k-w]-F[k]>.5))raw[k]=1,top[k]=255;if(i&&F[k]-F[k-1]>.5)raw[k-1]=1,top[k-1]=255;if(j&&F[k]-F[k-w]>.5)raw[k-w]=1,top[k-w]=255}}
  F=null;PN.grow()}
 const PN_LOW=.3,PN_TOP=1.5;
 const trip=(a,b)=>{const A=inPark(...a),B=inPark(...b),gi=[GX,-25.6],go=[GX,-21.5];return A&&B?PN.trip(a,[b]):A?[...PN.trip(a,[gi]),go,...Nav.trip(go,[b])]:B?[...Nav.trip(a,[go]),gi,...(g?PN.trip(gi,[b]):[b])]:Nav.trip(a,[b])};
@@ -410,7 +410,7 @@ const sees=c=>c.z<-4&&Math.abs(c.x-GX)<2.7+.76*Math.max(0,c.z+18)&&Shop.camera.g
 let last=performance.now(),was=false;const _f=Shop.frame;Shop.frame=function(){const n=performance.now(),dt=Math.max(0,Math.min(.1,(n-last)/1000));last=n;const c=Shop.camera.position,me=Shop.pov&&!Shop.pov.dead?Shop.pov.p.f.g.position:null,inside=c.z<-21&&c.x<27,on=inside||sees(c);
  if(!ready&&(on||jobs||n>armed)){armed=1/0;build(inside)}
  if(ready){g.visible=on;if(on){uT.value=n/1000%1000;const N=window.Look&&Look.night||0;uN.value=N;poolM.opacity=N*.75;netM.color.setScalar(1-.55*N);uG.value=.34-.24*N;ren.getDrawingBufferSize(uR.value);{const P=Shop.pov;uD.value=P&&P.third&&me?c.distanceTo(_d.set(me.x,me.y+1.3,me.z)):0}glowM.color.setScalar(.55+.45*N);shellM.emissiveIntensity=.17+.30*N;lawnM.emissiveIntensity=.07*N;backs.m.emissiveIntensity=N*.35;swings.forEach((q,i)=>q.rotation.x=Math.sin(n/900+i*1.7)*(.05+.14*(i?1:.4)))}
-  visitors(dt,inside);if(g)street(!(inside&&c.z<-29));near=!!me&&s.view=='shop'&&(Math.hypot(me.x-(11.4+U0),me.z-(VZ-5.6))<1.7?'map':Math.abs(me.x-U0-CT.u)<11.4&&Math.abs(VZ-me.z-CT.v)<5.1?'court':'');btn.style.display=near?'block':'none';if(near){const t=near=='court'?'🏀 '+L(['เล่นบาส 3 ต่อ 3 (F)','Play 3-on-3 (F)']):'🗺️ '+L(['ดูผังสวน (F)','Park map (F)']);if(btn.textContent!=t)btn.textContent=t}
+  visitors(dt,inside);if(g)street(!(inside&&c.z<-29));near=!!me&&s.view=='shop'&&(Math.hypot(me.x-(MAPB[0]+Math.sin(MAPB[2])*1.1+U0),me.z-(VZ-MAPB[1]+Math.cos(MAPB[2])*1.1))<2.2?'map':Math.abs(me.x-U0-CT.u)<11.4&&Math.abs(VZ-me.z-CT.v)<5.1?'court':'');btn.style.display=near?'block':'none';if(near){const t=near=='court'?'🏀 '+L(['เล่นบาส 3 ต่อ 3 (F)','Play 3-on-3 (F)']):'🗺️ '+L(['ดูผังสวน (F)','Park map (F)']);if(btn.textContent!=t)btn.textContent=t}
   if(inside&&!was&&me&&inPark(me.x,me.z)){was=true;if(!plan)setTimeout(()=>{try{shoot()}catch(e){console.warn('park plan',e)}},1200)}if(!inside)was=false}
  return _f.apply(this,arguments)};
 let armed=performance.now()+(LOW?1/0:9000);   /* otherwise ready a few seconds after loading, so walking up to it never waits */
