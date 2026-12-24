@@ -57,12 +57,8 @@ button.brNVIDIA.on{background:#76b900;border-color:#76b900;color:#0b1400}button.
 #menu{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:14px;background:radial-gradient(circle at 50% 30%,#0f2a3acc,#05070ef2 70%);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);color:#e8ecf4}#menu.on{display:flex}
 .mm{width:min(420px,100%);max-height:100%;overflow:auto;text-align:center;padding:22px 20px;border-radius:18px;background:#0d121ccc;border:1px solid #2c3a52;box-shadow:0 20px 60px #000c,0 0 0 1px #4fd1c522 inset}
 .mm.settings,.mm.help{width:min(560px,100%);text-align:left}.mm h2{text-align:center;margin:0 0 10px}
-.logo3{font-size:58px;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 6px 16px #4fd1c588)}@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
-.ttl{margin:4px 0 2px;font-size:40px;line-height:1;font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,#4fd1c5,#7c5cff,#ff4fa3,#ffd319,#4fd1c5);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rgbt 6s linear infinite}
-.ttl span{display:block;font-size:19px;letter-spacing:6px;margin-top:6px}@keyframes rgbt{to{background-position:300% 0}}
-.sub{color:#9fb0c8;margin-bottom:16px}.mbtn{display:flex;flex-direction:column;gap:9px}
-#menu button{color:#e8ecf4;background:#1b2333;border-color:#33415a}#menu .mbtn button{font-size:17px;padding:12px;border-radius:12px;transition:transform .12s,border-color .12s}#menu .mbtn button:hover{transform:translateX(4px);border-color:#4fd1c5}
-#menu button.go,#menu button.on{background:#4fd1c5;color:#04201d;border-color:#4fd1c5}.ver{display:block;margin-top:14px;color:#6f7d95}
+
+#menu button{color:#e8ecf4;background:#1b2333;border-color:#33415a}#menu button.go,#menu button.on{background:#4fd1c5;color:#04201d;border-color:#4fd1c5}.ver{display:block;margin-top:14px;color:#6f7d95}
 .tabs3{display:flex;gap:6px;margin-bottom:10px}.tabs3 button{flex:1}.spane{background:#111827;border-radius:12px;padding:6px 12px;max-height:56vh;overflow:auto}
 .mback{margin-top:12px;width:100%}.qrow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.qbtn{display:flex;flex-direction:column;align-items:center;padding:10px 4px}.qbtn b{font-size:16px}.qbtn small{opacity:.75;font-size:11px}
 #menu label{color:#cdd6e4}#menu label b{float:right;color:#4fd1c5}#menu select{background:#1b2333;color:#e8ecf4;border-color:#33415a}label.tog{display:block}label.vol input{margin-top:6px}
@@ -76,7 +72,7 @@ button.sm{padding:2px 8px;font-size:12px}.row2{display:flex;gap:6px;margin:8px 0
 #tip{position:fixed;display:none;z-index:18;pointer-events:none;background:#0d121cee;color:#fff;border:1px solid #4fd1c5;border-radius:8px;padding:4px 10px;font-size:13px;white-space:nowrap}
 #cams .sep{width:1px;background:var(--bd);margin:0 2px}#cams button.fun{background:linear-gradient(180deg,var(--p2),var(--p))}#cams button.fun.on{background:var(--ac)}
 img.shot{width:100%;border-radius:10px;margin:8px 0;display:block}a.btnl{display:inline-block;padding:6px 12px;border-radius:8px;text-decoration:none;background:var(--ac);color:#04201d;font-weight:700}
-@media(max-width:820px){.ttl{font-size:32px}.mm{padding:18px 14px}#cams .sep{display:none}}
+@media(max-width:820px){.mm{padding:18px 14px}#cams .sep{display:none}}
 
 /* guide.js — แถบขั้นตอน ลูกศรชี้ ถาดจัดกลุ่ม */
 .vb #hint{top:auto;bottom:8px}
@@ -301,8 +297,6 @@ button.go{font-weight:700}
 #tip{border-radius:10px;box-shadow:0 4px 14px #0008}
 .sum{border:1px solid #ffffff12;background:linear-gradient(180deg,#283043,#202736);box-shadow:var(--sh)}
 .want{border:1px solid #ffffff10}
-.mbtn button{background:linear-gradient(180deg,#222b3f,#1a2233)}
-#menu .mbtn button:hover{box-shadow:0 6px 18px #4fd1c533}
 .dsk{border-color:#0d0e12;box-shadow:0 0 0 2px #2a2d36,0 20px 60px #000}
 .win{border-radius:12px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .tb{background:#0009;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}

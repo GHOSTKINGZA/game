@@ -14,14 +14,14 @@ html :focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
 .ic{width:1.2em;height:1.2em;vertical-align:-.25em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;flex:none}.ic .f{fill:currentColor;stroke:none}
 
 /* ---------- pixel type for chrome ---------- */
-html h1,html h2,html h3,html .money,html .clk,html button,html .seg button,html #step .sb,html .ttl,html kbd,html .grade,html .grade4,html ol.lb,html .wal,html #timer,html #toast,html .opn{font-family:var(--px);font-weight:400;letter-spacing:0}
+html h1,html h2,html h3,html .money,html .clk,html button,html .seg button,html #step .sb,html kbd,html .grade,html .grade4,html ol.lb,html .wal,html #timer,html #toast,html .opn{font-family:var(--px);font-weight:400;letter-spacing:0}
 html .money,html #timer,html .wal,html ol.lb b,html .earn4 b{font-variant-numeric:tabular-nums}
 
 /* ---------- buttons: flat, rounded, hard pixel shadow ---------- */
 html button{background:var(--p2);color:var(--tx);border:2px solid var(--bd);border-radius:var(--r);padding:6px 12px;font-size:16px;line-height:1.1;box-shadow:var(--sh);transition:transform .08s,box-shadow .08s,background .12s,border-color .12s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 html button:hover:not(:disabled){transform:translateY(-1px);border-color:var(--ac);box-shadow:0 4px 0 var(--shd)}
 html button:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 var(--shd)}
-html button.on,html button.go,html .nav button.on,html #hd .nav button.on,html .seg button.on,html #cams button.fun.on,html #menu button.go,html #menu button.on,html #menu .mbtn button.go,html .nav button.on{background:var(--ac);color:var(--on-ac);border-color:var(--ac);box-shadow:var(--sh)}
+html button.on,html button.go,html .nav button.on,html #hd .nav button.on,html .seg button.on,html #cams button.fun.on,html #menu button.go,html #menu button.on,html .nav button.on{background:var(--ac);color:var(--on-ac);border-color:var(--ac);box-shadow:var(--sh)}
 html button.warn,html #cams button.big.warn{background:var(--wr);color:#1d1203;border-color:var(--wr);box-shadow:var(--sh);animation:none}
 html button:disabled{opacity:.45}
 html button.full{display:flex;width:100%}
@@ -86,7 +86,7 @@ html .bubble .pt{color:var(--mu)}
 
 /* ---------- bottom bars ---------- */
 html #cams{background:var(--p);padding:6px;gap:6px}
-html #cams button.fun,html .mbtn button{background:var(--p2)}
+html #cams button.fun{background:var(--p2)}
 html .camsel{background:var(--p2);border:2px solid var(--bd);border-radius:var(--r)}html .camsel select{color:var(--tx)}
 html .toys,html .tabs .tools{background:var(--p2);border:2px solid var(--bd);border-radius:10px}
 html #cams .keys{border:2px dashed var(--bd);border-radius:6px;color:var(--mu);font-size:12px}
@@ -111,12 +111,7 @@ html .mn h2,html .mm h2{font-size:22px}
 html .mn table th,html th{color:var(--mu)}html th,html td{border-bottom:2px dotted var(--bd)}
 html #menu{background:color-mix(in srgb,var(--bg) 80%,transparent);color:var(--tx);backdrop-filter:blur(3px)}
 html .mm{background:var(--p);text-align:center}
-html .logo3{animation:bob 3s ease-in-out infinite;filter:none;color:var(--ac);font-size:64px;line-height:1}html .logo3 .ic{width:1em;height:1em}
-html .ttl{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ac);text-shadow:3px 3px 0 var(--ac2);animation:none;font-size:40px;line-height:1.1}
-html .ttl span{color:var(--tx);text-shadow:none;font-size:16px;letter-spacing:4px}
-html .sub{color:var(--mu)}
-html #menu button,html #menu .mbtn button{background:var(--p2);color:var(--tx);border-color:var(--bd)}
-html #menu .mbtn button{font-size:18px;padding:12px}html #menu .mbtn button:hover{transform:translateY(-1px);box-shadow:0 4px 0 var(--shd)}
+html #menu button{background:var(--p2);color:var(--tx);border-color:var(--bd)}
 html .spane{background:var(--p2);border:2px solid var(--bd);border-radius:10px}
 html #menu label,html ul.cm{color:var(--tx)}html #menu label b{color:var(--ac);font-family:var(--px)}
 html select,html input[type=number],html #menu select,html .nickbox input,html #onl textarea,html #onl input[type=number],html #onl input:not([type]){background:var(--p);color:var(--tx);border:2px solid var(--bd);border-radius:6px}
@@ -205,20 +200,6 @@ html #hint:empty{display:none}
 
 /* หน้าเมนูหลัก: กรอบตู้เกม + ป้ายหัวตาราง + ปุ่มเล่นเด่น */
 html #menu{background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--bg) 55%,transparent),color-mix(in srgb,var(--bg) 92%,transparent) 75%);backdrop-filter:blur(2px)}
-html #menu .mm.main{display:block;position:relative;overflow:hidden auto;border:3px solid var(--ac);border-radius:14px;background:var(--p);box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--ac2),0 0 48px color-mix(in srgb,var(--ac2) 45%,transparent);animation:mmIn .35s ease-out}
-html #menu .mm.main::before{content:"";position:absolute;inset:0 0 auto;height:210px;pointer-events:none;background:linear-gradient(transparent 40%,var(--p)),repeating-linear-gradient(90deg,color-mix(in srgb,var(--ac2) 28%,transparent) 0 2px,transparent 2px 28px),repeating-linear-gradient(color-mix(in srgb,var(--ac2) 28%,transparent) 0 2px,transparent 2px 28px),linear-gradient(var(--p3),var(--p2))}
-html #menu .mm.main>*{position:relative}
-html #menu .mm.main .ttl{font-size:52px;text-shadow:3px 3px 0 var(--ac2),6px 6px 0 var(--shd)}
-html #menu .mm.main .sub{display:inline-block;margin-top:8px;padding:2px 14px;border-radius:99px;background:var(--coin);color:var(--bg);font-weight:700}
-html #menu .mbtn{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
-html #menu .mbtn button{grid-column:1/-1;margin:0}
-html #menu .mbtn button:nth-last-child(-n+3){grid-column:auto;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:16px;padding:12px 4px}
-html #menu .mbtn button:nth-last-child(-n+3) .ic{width:24px;height:24px;color:var(--ac)}
-html #menu .mbtn button:hover{border-color:var(--ac)}
-html #menu .mbtn button.go{font-size:24px;padding:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--ac) 45%,#000);animation:mmGo 1.8s ease-in-out infinite}
-@keyframes mmGo{50%{filter:brightness(1.12);transform:translateY(-2px)}}@keyframes mmIn{from{opacity:0;transform:translateY(14px) scale(.97)}}
-@media(max-width:820px){html #menu .mm.main .ttl{font-size:38px}}
-@media(prefers-reduced-motion:reduce){html #menu .mm.main,html #menu .mbtn button.go{animation:none}}
 
 /* หน้าเกม: ให้เข้าชุดกับเมนู (เส้นเรืองเขียว-ชมพู, ตารางจางที่หัวแถบ) */
 html #hd,html #cams,html #side,html #more{border-color:color-mix(in srgb,var(--ac2) 55%,var(--bd));box-shadow:0 3px 0 var(--shd),0 0 18px color-mix(in srgb,var(--ac2) 22%,transparent)}
