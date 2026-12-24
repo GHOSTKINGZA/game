@@ -2,9 +2,12 @@
 <!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PC Build 3D ทดสอบ</title>
 <link rel="artifact-thumbnail" href="thumb.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Press+Start+2P&family=Sarabun:wght@400;600;700&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&family=Press+Start+2P&family=Sarabun:wght@400;600;700&display=swap"><link rel="preconnect" href="https://cdnjs.cloudflare.com"><link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://cdn.jsdelivr.net/npm/@fontsource/unifont@5.3.1/files/unifont-latin-400-normal.woff2">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="ui4.css"><link rel="stylesheet" href="ui6.css"></head><body><div class="app"><div id="hd"></div><div class="box" id="side"></div>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="ui4.css"><link rel="stylesheet" href="ui6.css"></head><body><div id="boot" role="status"><style>#boot{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#efe3d0;color:#4a382c;font:600 15px/1.5 Sarabun,"Noto Sans Thai",system-ui,sans-serif;text-align:center;transition:opacity .35s}#boot b{font-size:34px;letter-spacing:1px}#boot b i{font-style:normal;color:#5f9c78}#boot p{margin:0;opacity:.75;font-weight:500}#boot .r{width:min(260px,70vw);height:10px;border-radius:9px;background:#d9c9b1;overflow:hidden;position:relative}#boot .r u{position:absolute;inset:0;border-radius:9px;background:#6fae88;transform-origin:0 50%;transform:scaleX(.04);transition:transform .5s}#boot .r s{position:absolute;inset:0;background:linear-gradient(90deg,#fff0 30%,#fff8 50%,#fff0 70%);animation:bootgo 1.4s linear infinite}@keyframes bootgo{from{transform:translateX(-100%)}to{transform:translateX(100%)}}@media(prefers-reduced-motion:reduce){#boot .r s{animation:none}}</style><b>PC BUILD <i>3D</i></b><div class="r"><u></u><s></s></div><p>กำลังเปิดร้าน…<br><small>Opening the shop…</small></p></div>
+<script>/* the loading screen: boot(0..1) moves the bar, boot() takes it away. It stays until the town is put together, so the first tap on Play is never swallowed */
+window.boot=function(k){var e=document.getElementById('boot');if(!e)return;if(k==null){e.style.opacity=0;e.style.pointerEvents='none';setTimeout(function(){e.remove()},400)}else e.querySelector('u').style.transform='scaleX('+k+')'};
+window.addEventListener('load',function(){setTimeout(boot,20000)});</script><div class="app"><div id="hd"></div><div class="box" id="side"></div>
 <div class="main"><div class="stage"><canvas id="cv"></canvas><div id="bubbles"></div><div id="idle"></div><div id="hint"></div><div id="timer"></div><div id="fps"></div><div id="flash"></div></div><div id="cams"></div><div id="tray"></div></div></div>
 <div id="dock"></div><div id="mon"></div><div id="cz"></div><div id="toast"></div><div id="tip"></div><div id="menu"></div>
 <script>
@@ -16,22 +19,19 @@ window.addEventListener('load',function(){setTimeout(function(){if(typeof THREE=
 </script>
 <script src="fonts.js"></script><script src="signpaths.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script src="look.js"></script>
-<script src="settings.js"></script><script src="beasts.js"></script><script src="folk.js"></script>
+<script>boot(0.12)</script><script src="settings.js"></script><script src="beasts.js"></script><script src="folk.js"></script>
 <script src="catalog.js"></script><script src="parts2.js"></script>
 <script src="game.js"></script>
 <script src="prodart.js"></script><script src="world.js"></script>
-
-
-<script src="props3d.js"></script>
+<script>boot(0.25)</script><script src="props3d.js"></script>
 <script src="realism.js"></script>
 <script src="arcade.js"></script>
 <script src="arcade2.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
-<script src="hero_model.js"></script>
 <script src="hero.js"></script>
-<script src="props2.js"></script><script src="nav.js"></script><script src="shop.js"></script>
-<script src="music.js"></script>
+<script>boot(0.35)</script><script src="props2.js"></script><script src="nav.js"></script><script src="shop.js"></script>
+<script>boot(0.6)</script><script src="music.js"></script>
 <script src="screen.js"></script>
 <script src="bench.js"></script>
 <script src="deco.js"></script>
@@ -40,11 +40,11 @@ window.addEventListener('load',function(){setTimeout(function(){if(typeof THREE=
 <script src="firebase-config.js"></script><script src="cloud.js"></script><script src="online.js"></script>
 <script src="ui4.js"></script>
 <script src="shelf.js"></script>
-<script src="main.js"></script><script src="meta.js"></script><script src="life.js"></script><script src="fx.js"></script><script src="prodpics.js"></script><script src="town.js"></script><script src="critters.js"></script><script src="survival.js"></script><script src="hotbar.js"></script><script src="pets.js"></script><script src="bustle.js"></script>
-<script src="io.js"></script>
+<script>boot(0.7)</script><script src="main.js"></script><script src="meta.js"></script><script src="life.js"></script><script src="fx.js"></script><script src="prodpics.js"></script><script src="town.js"></script><script src="critters.js"></script><script src="survival.js"></script><script src="hotbar.js"></script><script src="pets.js"></script><script src="bustle.js"></script>
+<script>boot(0.8)</script><script src="io.js"></script>
 <script src="pad.js"></script><script src="soi.js"></script>
 <script src="ui5.js"></script>
 <script src="kid.js"></script>
-<script src="envlight.js"></script><script src="aim.js"></script><script src="mfc.js"></script><script src="mfc-hall.js"></script><script src="park.js"></script><script src="stars.js"></script><script src="xmas.js"></script><script src="helper.js"></script><script src="perf.js"></script></body></html>
+<script>boot(0.88)</script><script src="envlight.js"></script><script src="aim.js"></script><script src="mfc.js"></script><script src="mfc-hall.js"></script><script src="park.js"></script><script src="stars.js"></script><script src="xmas.js"></script><script src="helper.js"></script><script src="perf.js"></script></body></html>
 
 </body></html>

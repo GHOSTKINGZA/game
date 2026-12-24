@@ -149,6 +149,9 @@ const hemi=new THREE.HemisphereLight(0xffffff,0x334455,.65),dl=new THREE.Directi
 const M=(c,e,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.25},e?{emissive:e,emissiveIntensity:.8}:{},o));
 const V3=(x,y,z)=>new THREE.Vector3((x-450)/100,(300-y)/100,z),G=(par=sc)=>{const g=new THREE.Group();par.add(g);return g};
 function B(par,x,y,w,h,d,z,col,o){const m=new THREE.Mesh(new THREE.BoxGeometry(w/100,h/100,d),typeof col=='number'?M(col,0,o):col);m.position.set((x+w/2-450)/100,(300-y-h/2)/100,z);m.castShadow=m.receiveShadow=true;par.add(m);return m}
+/* several shapes as one, and: loose meshes of one parent that share a material become one mesh (each mesh is one more job for the processor in every picture) */
+const fuse=l=>{const g=new THREE.BufferGeometry(),q=l.map(x=>x.index?x.toNonIndexed():x);for(const n of ['position','normal','uv']){if(q.some(x=>!x.attributes[n]))continue;const s=q[0].attributes[n].itemSize,a=new Float32Array(q.reduce((t,x)=>t+x.attributes[n].count*s,0));let k=0;q.forEach(x=>{a.set(x.attributes[n].array,k);k+=x.attributes[n].array.length});g.setAttribute(n,new THREE.BufferAttribute(a,s))}return g};
+function weld(par,list){const by=new Map();list.forEach(o=>{const k=o.material.uuid+o.castShadow+o.receiveShadow;by.has(k)?by.get(k).push(o):by.set(k,[o])});by.forEach(l=>{if(l.length<2)return;const m=new THREE.Mesh(fuse(l.map(o=>{o.updateMatrix();return o.geometry.clone().applyMatrix4(o.matrix)})),l[0].material);m.castShadow=l[0].castShadow;m.receiveShadow=l[0].receiveShadow;m.userData=l[0].userData;l.forEach(o=>par.remove(o));par.add(m)})}
 /* many small shapes, one mesh per finish [metalness, roughness, reflection]; x,y in tray units, z in metres out of the tray */
 const FIN={steel:[.85,.30,1],alu:[.75,.36,.95],satin:[.45,.46,.7],plast:[.05,.55,.45],gold:[.9,.28,1]},finM={},LOWQ=Settings.st.q=='low';
 const fin=f=>finM[f]||(finM[f]=new THREE.MeshStandardMaterial({vertexColors:true,metalness:FIN[f][0]*(LOWQ?.35:1),roughness:FIN[f][1],envMapIntensity:FIN[f][2]*1.2}));
@@ -184,15 +187,15 @@ function fan(par,x,y,r,z,tag='fan'){const R=r/100,g=new THREE.Group();g.position
  const sh=new THREE.Shape();sh.moveTo(-S+c,-S);sh.lineTo(S-c,-S);sh.quadraticCurveTo(S,-S,S,-S+c);sh.lineTo(S,S-c);sh.quadraticCurveTo(S,S,S-c,S);sh.lineTo(-S+c,S);sh.quadraticCurveTo(-S,S,-S,S-c);sh.lineTo(-S,-S+c);sh.quadraticCurveTo(-S,-S,-S+c,-S);
  const hole=new THREE.Path();hole.absarc(0,0,R*.97,0,Math.PI*2,true);sh.holes.push(hole);
  [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{const h=new THREE.Path();h.absarc(a*(S-R*.12),b*(S-R*.12),R*.045,0,Math.PI*2,true);sh.holes.push(h)});
- const fg=new THREE.ExtrudeGeometry(sh,{depth:D,bevelEnabled:true,bevelThickness:R*.015,bevelSize:R*.015,bevelSegments:2,curveSegments:24});fg.translate(0,0,-D+.01);g.add(new THREE.Mesh(fg,fm));
+ const fg=new THREE.ExtrudeGeometry(sh,{depth:D,bevelEnabled:true,bevelThickness:R*.015,bevelSize:R*.015,bevelSegments:2,curveSegments:24});fg.translate(0,0,-D+.01);const still=[new THREE.Mesh(fg,fm)];
  const ring=new THREE.Mesh(new THREE.TorusGeometry(R*.985,.022,8,40),rm);ring.position.z=.012;g.add(ring);
- /* ขาค้ำมอเตอร์ด้านหลัง */for(let i=0;i<4;i++){const st=new THREE.Mesh(new THREE.BoxGeometry(R*.75,R*.06,R*.05),fm);const a=Math.PI/4+i*Math.PI/2;st.position.set(Math.cos(a)*R*.62,Math.sin(a)*R*.62,-D*.85);st.rotation.z=a;g.add(st)}
- const mot=new THREE.Mesh(new THREE.CylinderGeometry(R*.3,R*.3,D*.7,24).rotateX(Math.PI/2),fm);mot.position.z=-D*.55;g.add(mot);
+ /* ขาค้ำมอเตอร์ด้านหลัง */for(let i=0;i<4;i++){const st=new THREE.Mesh(new THREE.BoxGeometry(R*.75,R*.06,R*.05),fm);const a=Math.PI/4+i*Math.PI/2;st.position.set(Math.cos(a)*R*.62,Math.sin(a)*R*.62,-D*.85);st.rotation.z=a;still.push(st)}
+ const mot=new THREE.Mesh(new THREE.CylinderGeometry(R*.3,R*.3,D*.7,24).rotateX(Math.PI/2),fm);mot.position.z=-D*.55;still.push(mot);still.forEach(o=>g.add(o));weld(g,still);
  /* ใบพัด: รูปโค้งกวาด เอียงมุมรับลม */
  const bm=M(0x3a3f4a,0,{roughness:.35,metalness:.1,transparent:true,opacity:1,side:THREE.DoubleSide}),bs=new THREE.Shape(),r0=R*.27,r1=R*.93;
  bs.moveTo(r0,-R*.07);bs.quadraticCurveTo((r0+r1)/2,-R*.2,r1,-R*.02);bs.quadraticCurveTo(r1+R*.02,R*.16,r1-R*.08,R*.26);bs.quadraticCurveTo((r0+r1)/2,R*.16,r0,R*.11);bs.closePath();
  const bg=new THREE.ExtrudeGeometry(bs,{depth:.006,bevelEnabled:false,curveSegments:10});
- const bl=new THREE.Group();bl.position.z=-.02;for(let i=0;i<9;i++){const w=new THREE.Group(),b=new THREE.Mesh(bg,bm);b.rotation.x=.5;w.add(b);w.rotation.z=i*Math.PI*2/9;bl.add(w)}
+ const bl=new THREE.Group();bl.position.z=-.02;bg.rotateX(.5);bl.add(new THREE.Mesh(fuse(Array.from({length:9},(_,i)=>bg.clone().rotateZ(i*Math.PI*2/9))),bm));
  /* ฮับ + สติกเกอร์ */
  fanStk=fanStk||tex(128,128,(cx,w,h)=>{cx.fillStyle='#111318';cx.beginPath();cx.arc(64,64,64,0,7);cx.fill();cx.strokeStyle='#4fd1c5';cx.lineWidth=6;cx.beginPath();cx.arc(64,64,52,0,7);cx.stroke();cx.fillStyle='#e5e7eb';cx.font='bold 30px "Sign Mitr",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('120',64,58);cx.font='bold 14px "Sign Mitr",sans-serif';cx.fillText('12V · 0.25A',64,86)});
  const hub=new THREE.Mesh(new THREE.CylinderGeometry(R*.27,R*.27,.05,28).rotateX(Math.PI/2),M(0x2a2e36,0,{roughness:.4}));hub.position.z=.005;bl.add(hub);
@@ -328,13 +331,15 @@ function sleeve(hex,len){const n=Math.max(2,Math.round(len*3)),k=hex+'_'+n;if(SL
 const plugM=M(0x1b1d22),tieM=M(0xf3f4f6),hdlM=new THREE.MeshStandardMaterial({color:0xfacc15,emissive:0xfacc15,emissiveIntensity:.7});
 function rebuild(){const n=Object.keys(s.cab).map(k=>k+s.cab[k].neat+(s.cab[k].w?JSON.stringify(s.cab[k].w):'')).join()+'|'+(s.route||'');if(n===sig)return;sig=n;
  while(cabG.children.length){const o=cabG.children[0];cabG.remove(o);o.traverse(q=>{if(q.geometry&&q.geometry.type!='BoxGeometry'&&q.geometry.type!='SphereGeometry')q.geometry.dispose()})}
+ const plugs=[],ties=[],at=(l,geo,x,y,z,k)=>{const q=geo.clone(),p=V3(x,y,z);if(k)q.scale(k,k,k);l.push(q.translate(p.x,p.y,p.z))};
  for(const id in s.cab){const c=C[id],r=s.cab[id],g=new THREE.Group(),hex=new THREE.Color(c.c).getHex(),curve=new THREE.CatmullRomCurve3(p3(id),false,'centripetal'),mt=sleeve(hex,curve.getLength());
-  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,90,cabR(id),10),mt));
-  [[c.a,c.req?.3:.15],[c.b,.22]].forEach(([q,z])=>{const h=new THREE.Mesh(PLUG,plugM);h.position.copy(V3(q[0],q[1],z));g.add(h);const k=new THREE.Mesh(COLLAR,mt);k.position.copy(h.position);k.position.z-=.06;g.add(k)});
-  if(r.neat&&c.g){[330,400].forEach(y=>{const t=new THREE.Mesh(TIE,tieM);t.position.copy(V3(c.gx,y,-.2));g.add(t)});const t=new THREE.Mesh(TIE,tieM);t.position.copy(V3(c.g[0],c.g[1],.06));g.add(t)}
-  if(r.neat&&c.nr)c.nr.forEach(q=>{const t=new THREE.Mesh(TIE,tieM);t.position.copy(V3(q[0],q[1],.1));g.add(t)});
-  if(r.w)r.w.forEach(q=>{const t=new THREE.Mesh(TIE,tieM);t.position.copy(V3(q[0],q[1],.13));t.scale.setScalar(.8);g.add(t)});
+  const own=[new THREE.TubeGeometry(curve,90,cabR(id),10)];
+  [[c.a,c.req?.3:.15],[c.b,.22]].forEach(([q,z])=>{at(plugs,PLUG,q[0],q[1],z);at(own,COLLAR,q[0],q[1],z-.06)});g.add(new THREE.Mesh(fuse(own),mt));
+  if(r.neat&&c.g){[330,400].forEach(y=>at(ties,TIE,c.gx,y,-.2));at(ties,TIE,c.g[0],c.g[1],.06)}
+  if(r.neat&&c.nr)c.nr.forEach(q=>at(ties,TIE,q[0],q[1],.1));
+  if(r.w)r.w.forEach(q=>at(ties,TIE,q[0],q[1],.13,.8));
   g.userData={id,mt};cabG.add(g)}
+ [[plugs,plugM],[ties,tieM]].forEach(([l,m])=>{if(l.length)cabG.add(new THREE.Mesh(fuse(l),m))});
  routeHandles().forEach(h=>{const m=new THREE.Mesh(HDL,hdlM);m.position.copy(V3(h.x,h.y,.42));cabG.add(m)})}
 const PLUG=new THREE.BoxGeometry(.13,.1,.1),COLLAR=new THREE.BoxGeometry(.14,.11,.03),TIE=new THREE.BoxGeometry(.09,.035,.07),HDL=new THREE.SphereGeometry(.1,16,12);
 const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(75),3));const prev=new THREE.Line(pg,new THREE.LineBasicMaterial({color:0xffffff}));prev.frustumCulled=false;sc.add(prev);

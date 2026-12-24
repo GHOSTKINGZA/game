@@ -1,20 +1,19 @@
 /* hero.js — ตัวละครหลักที่บังคับได้ (โมเดล glb ออกแบบเองใน Blender) + ระบบท่าทาง AnimationMixer
    ท่า: idle walk run jump crouch crouchwalk type wave — ใช้แทนตัวละครรูปทรงเดิมของพนักงานร้าน/ช่างหลังร้าน */
 const Hero=(()=>{
-/* สลับตัวละครหลัก: สาวผมชมพู = 'models/heroine/hero-' (HEAD=1) ; หนุ่มหมวกส้มตัวเดิม = 'models/hero-' (HEAD=.75) */
-const DIR='models/heroine/hero-',HEAD=1,mats=[];let tpl=null,clips=[],ready=false;const waiters=[];
-/* โมเดลใหม่ (Meshy): rigged = ท่ายืน, walk/run = คลิปท่าเดิน/วิ่ง ส่วนท่าอื่นที่ไม่มีจะใช้ idle แทน (acts[name]||acts.idle) */
+/* ไฟล์เดียวมีทั้งตัวและ 4 ท่า (idle walk run jump) ; hero-small = ภาพผิวครึ่งขนาด สำหรับมือถือ */
+const HEAD=1,mats=[];let tpl=null,clips=[],ready=false;const waiters=[];
 function loadNew(){if(typeof THREE.GLTFLoader=='undefined')return load();
- const L=new THREE.GLTFLoader(),p=u=>new Promise((a,b)=>L.load(u,a,undefined,b));
- Promise.all(['rigged','walk','run','jump'].map(n=>p((window.HERO_URLS&&window.HERO_URLS[n])||DIR+n+'.glb'))).then(([r,w,u,j])=>{
+ const n=Look.small?'hero-small':'hero';
+ new Promise((a,b)=>new THREE.GLTFLoader().load(window.HERO_URLS&&window.HERO_URLS[n]||'models/heroine/'+n+'.glb',a,undefined,b)).then(r=>{
   tpl=r.scene;tpl.scale.setScalar(1.09);   /* 1.7 ม. -> ~1.86 ม. เท่าตัวเดิม */
-  const c=(a,n)=>{const k=a.animations[0].clone();k.name=n;return k};
-  clips=[c(r,'idle'),c(w,'walk'),c(u,'run'),c(j,'jump')];
+  clips=r.animations;
   tpl.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
    const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m.isMeshStandardMaterial)m.defines=Object.assign({STANDARD:''},m.defines,{NOSNOW:''});if(m.map){m.emissive=new THREE.Color(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=0;mats.push(m)}})}});   /* self-light so the player isn't a black silhouette at night (shop.js light() drives emissiveIntensity) */
   fixHair(tpl);
   ready=true;waiters.splice(0).forEach(f=>{try{f()}catch(e){console.warn(e)}})}).catch(e=>{console.warn('hero new model failed, using old',e);load()})}
-function load(){if(typeof THREE.GLTFLoader=='undefined'||!window.HERO_GLB){console.warn('hero: loader/model missing');return}
+function load(){if(typeof THREE.GLTFLoader=='undefined')return console.warn('hero: loader missing');
+ if(!window.HERO_GLB){const e=document.createElement('script');e.src='hero_model.js';e.onload=()=>window.HERO_GLB&&load();document.head.appendChild(e);return}   /* the old model is fetched only if the new one cannot be had */
  try{const bin=atob(window.HERO_GLB),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
   new THREE.GLTFLoader().parse(buf.buffer,'',gl=>{tpl=gl.scene;clips=gl.animations;
    /* สีใน glb เป็น linear: แปลงกลับให้ตรงกับฉากที่ใช้สีแบบ sRGB ตรง ๆ */

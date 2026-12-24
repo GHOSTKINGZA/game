@@ -118,7 +118,7 @@ const person=k=>{const L=window.Look,f=L&&L.fest;if(f)L.fest=false;const q=Shop.
 const mix=(a,b,w)=>a+(b-a)*w,ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},rnd2=(a,b)=>a+Math.random()*(b-a);
 let cs=[],spots=null,seeded=false,next=0;
 /* where to stand before sitting: the nearest open floor beside the chair (never through its back or the neighbouring chair) */
-const findSpots=()=>CH.map(([x,z,r])=>{let s=null,m=1.05;for(let a=-.9;a<=.9;a+=.1)for(let b=.45;b<=.95;b+=.1)for(const k of [-1,1]){const q=[x+a,z+k*b],d=Math.hypot(a,b);if(d<m&&!Nav.solid(q[0],q[1])&&MFC.room(q[0],q[1])&&!CH.some(c=>Math.abs(c[0]-x)<.3&&(c[1]-z)*k>0&&Math.abs(c[1]-z)<.9)&&Nav.route([31.5,.65],q)){m=d;s=q}}return s&&{x:x-Math.sin(r)*.02,z,r,s}}).filter(Boolean);
+const findSpots=()=>{const ok=Nav.reach([31.5,.65]);return CH.map(([x,z,r])=>{const l=[];for(let a=-.9;a<=.9;a+=.1)for(let b=.45;b<=.95;b+=.1)for(const k of [-1,1]){const q=[x+a,z+k*b],d=Math.hypot(a,b);if(d<1.05&&!Nav.solid(q[0],q[1])&&MFC.room(q[0],q[1])&&!CH.some(c=>Math.abs(c[0]-x)<.3&&(c[1]-z)*k>0&&Math.abs(c[1]-z)<.9))l.push([d,q])}l.sort((a,b)=>a[0]-b[0]);const h=l.find(e=>ok(...e[1])),s=h&&h[1];return s&&{x:x-Math.sin(r)*.02,z,r,s}}).filter(Boolean)};
 const walk=(p,pts,done)=>{p.path=Nav.trip([p.f.g.position.x,p.f.g.position.z],pts);p.done=done;p.face=null};
 const settle=o=>{o.st='down';o.t=0;o.p.ctl=true;o.yaw=o.p.f.g.rotation.y};
 function come(seated){const free=spots.filter(c=>!cs.some(o=>o.c===c));if(!free.length)return;const c=free[(Math.random()*free.length)|0];let k;do k=Shop.randomLook();while(k.role=='kid');Object.assign(k,plain);
