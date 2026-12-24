@@ -59,7 +59,7 @@ if(Shop.renav)Shop.renav();
 /* ---------- riding ---------- */
 let on=false,v=0,h=0,st=0,ph=0,spin=0,lean=0,foot=1,home=null,stuck=0,tick=0,save=null,bump=0,fell=0;
 const hero=()=>Shop.everyone.find(p=>p.f&&p.f.hero)||Shop.everyone.find(p=>p.ctl)||null,pv=()=>Shop.pov&&!Shop.pov.dead?Shop.pov:null,me=()=>pv()&&pv().p.f.g.position,mine=()=>{const p=pv();return p&&(p.p.f.hero||!Hero.ready)};
-const indoors=(x,z)=>(z>-5.15&&Math.abs(x)<6.1)||Shop.zones.some(Z=>Math.abs(x-Z.x)<Z.w/2&&(z-Z.fz)*-Z.face>-.12)||!!(window.MFC&&MFC.room&&MFC.room(x,z)),gy=(x,z)=>window.Park?Park.height(x,z):0;
+const indoors=(x,z)=>(z>-5.15&&Math.abs(x)<6.1)||Shop.zones.some(Z=>{const d=(z-Z.fz)*-Z.face;return Math.abs(x-Z.x)<Z.w/2&&d>-.12&&d<Z.id+.3})||!!(window.MFC&&MFC.room&&MFC.room(x,z)),gy=(x,z)=>window.Park?Park.height(x,z):0;
 const ok=(x,z)=>Shop.canStand(x,z)&&!indoors(x,z),jam=(x,z,a)=>{const s_=Math.sin(a),c=Math.cos(a),q=d=>ok(x+s_*d,z+c*d);return(q(.85)&&q(.4)&&q(0)&&Math.abs(gy(x+s_*.6,z+c*.6)-gy(x,z))<.42?0:1)+(q(-.3)?0:2)},fit=(x,z,a)=>!jam(x,z,a);   /* 1 = the front is blocked, 2 = the back is */
 const bell=()=>{[0,.16].forEach(d=>{tone(2093,.22,'sine',.06,d);tone(2637,.3,'sine',.04,d+.02)});const P=me();if(P)Shop.everyone.forEach(p=>{if(p.gone||p.ctl)return;const q=p.f.g.position;if(Math.hypot(q.x-P.x,q.z-P.z)<4&&Shop.setMood)Shop.setMood(p.f,'happy')})};
 function mount(x,z,a,from){const p=pv();if(!p)return false;const g=p.p.f.g;let best=null;for(const r of[0,.5,.9,1.3,1.8,2.4]){for(let k=0;k<12&&!best;k++){const q=k/12*2*PI,X=x+Math.cos(q)*r,Z=z+Math.sin(q)*r,A=[a,a+PI,a+PI/2,a-PI/2].find(b=>fit(X,Z,b));if(A!=null)best=[X,Z,A]}if(best)break}
