@@ -27,7 +27,7 @@ function draw(){mount();const on=s.started&&(s.view=='shop'||s.view=='bench'),wa
  el.style.display=on?'flex':'none';if(!on)return;
  const [h,f]=el.children;h.querySelector('.f').style.width=st.hp+'%';f.querySelector('.f').style.width=st.food+'%';h.querySelector('.n').textContent=Math.round(st.hp);f.querySelector('.n').textContent=Math.round(st.food);
  h.classList.toggle('low',st.hp<25);f.classList.toggle('low',st.food<20);
- const ob=el.children[2];ob.disabled=wait>0||st.food>85;ob.textContent=wait>0?L(['🛵 ข้าวกำลังมา…','🛵 Food on the way…']):L(['🍱 สั่งข้าว ฿90','🍱 Order food ฿90'])}
+ const ob=el.children[2];ob.disabled=wait>0||st.food>85;ob.classList.toggle('full',!wait&&st.food>85);   /* not hungry: no button */ob.textContent=wait>0?L(['🛵 ข้าวกำลังมา…','🛵 Food on the way…']):L(['🍱 สั่งข้าว ฿90','🍱 Order food ฿90'])}
 
 /* ---------- เหตุการณ์ ---------- */
 const say=(th,en)=>{if(typeof toast=='function')toast(L([th,en]))};

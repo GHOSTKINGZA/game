@@ -46,8 +46,8 @@ const css=document.createElement('style');css.textContent=`
 .meta4{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
 .meta4 .lvrow{display:flex;align-items:center;gap:8px}.meta4 .lvrow b{white-space:nowrap}.meta4 .lvrow small{white-space:nowrap;opacity:.75}
 .xpbar{flex:1;height:10px;border-radius:6px;background:#0003;overflow:hidden}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#facc15);transition:width .5s}
-.ev4{font-size:12px;padding:5px 8px;border-radius:8px;background:#7c3aed22;border:1px dashed #7c3aed88}
-.combo4{font-weight:700;color:#ea580c;animation:cmb 1s ease-in-out infinite}@keyframes cmb{50%{transform:scale(1.06)}}
+.ev4{font-size:13px;padding:5px 8px}
+.combo4{font-weight:700;color:#ea580c;}
 .q4{display:flex;gap:6px;align-items:center;font-size:12px;padding:3px 0}.q4 em{font-style:normal;width:18px;text-align:center}.q4.d{opacity:.55;text-decoration:line-through}.q4 span{flex:1}.q4 small{white-space:nowrap;opacity:.8}
 .meta4 button.up4{width:100%}
 .coin4{position:fixed;z-index:60;font-size:22px;pointer-events:none;transition:transform .8s cubic-bezier(.5,-.4,.6,1),opacity .8s}

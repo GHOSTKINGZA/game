@@ -1119,7 +1119,7 @@ function rules(x,z,up,close){const R=.24;if(window.MFC&&MFC.room&&MFC.room(x,z))
 function enterPOV(p){if(!p||p.gone)return;if(pov)exitPOV();if(p!==sellerP)sellerP.path=[];
  pov={p,yaw:p.f.g.rotation.y,pitch:-.08,third:false,dist:2.6,saved:{path:p.path||[],done:p.done||null,ready:p.ready}};
  p.path=[];p.done=null;p.ctl=true;ceil.visible=true;inLights.forEach(o=>o.b.visible=true);upper.visible=true;
- toast('🎮 '+L(['กำลังบังคับตัวละคร · WASD เดิน · Shift วิ่ง · ขยับเมาส์เพื่อหัน (มือถือ: ลากนิ้ว) · V สลับมุมมอง · Esc ออก','Controlling a character · WASD walk · Shift run · move the mouse to look (touch: drag) · V switch view · Esc exit']));if(typeof ui=='function')ui()}
+ toast('🎮 '+L(['เดินเองได้แล้ว','You are walking now']));if(typeof ui=='function')ui()}
 function bridge(p,pts){if(!pts.length)return pts;const inP=p.f.g.position.z>-5,inT=pts[0][1]>-5;return inP==inT?pts:inP?[DOOR_IN,DOOR_OUT,...pts]:[[clamp(p.f.g.position.x,-1,1)*.5,-6],DOOR_OUT,DOOR_IN,...pts]}
 function exitPOV(){if(!pov)return;const {p,saved}=pov;p.f.g.position.y-=(pov.y||0)+(pov.on||0);pov=null;p.ctl=false;p.f.g.visible=true;ceil.visible=false;inLights.forEach(o=>o.b.visible=false);upper.visible=view=='outside';
  if(!p.gone){if(p===sellerP){sellerP.path=Nav.trip([p.f.g.position.x,p.f.g.position.z],bridge(p,[[4.45,.9],[4.45,2.65],SELL_HOME]))}
@@ -1204,7 +1204,7 @@ function update(dt,T){
   /* ลูกค้ามาทีละคน ห่างกันพอสมควร: ถ้ามีคนรออยู่แล้วโอกาสที่คนใหม่จะเข้ามาน้อยลงมาก */
   const n=queue().length,chance=n==0?1:n==1?.25:.05;
   if(Math.random()<chance&&arrive())tCust=(55+Math.random()*75)*busy*(s.job?1.3:1);else tCust=15+Math.random()*15}}
- light();if((clkT-=dt)<=0){clkT=.25;const e=document.getElementById('clk');if(e){const h=s.clock%24,ic=h>=6.5&&h<18.5?'☀️':h>=18.5&&h<19.6?'🌇':'🌙',t=`${ic} ${L(['วันที่','Day'])} ${s.day} · ${hhmm()}`;if(e._t!==t){e._t=t;e.textContent=t}}   /* not compared with what is there: ui4.js swaps the emoji for a drawn icon, and the two used to undo each other four times a second */
+ light();if((clkT-=dt)<=0){clkT=.25;const e=document.getElementById('clk');if(e){const h=s.clock%24,ic=h>=6.5&&h<18.5?'☀️':h>=18.5&&h<19.6?'🌇':'🌙',left=Math.max(0,Math.ceil((CLOSE-s.clock)*HOUR)),t=`${ic} ${L(['วันที่','Day'])} ${s.day} · ${hhmm()}${innerWidth>=1100&&view!='bench'&&s.view=='shop'&&s.open&&left?' · '+L(['ปิดใน','closes in'])+' '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):''}`;if(e._t!==t){e._t=t;e.textContent=t}}   /* not compared with what is there: ui4.js swaps the emoji for a drawn icon, and the two used to undo each other four times a second */
   const b=document.getElementById('opn');if(b){const t=s.open?'🔓 '+L(['เปิดอยู่','Open']):'🔒 '+L(['ปิดอยู่','Closed']);if(b._t!==t){b._t=t;b.textContent=t;b.className=s.open?'opn on':'opn off'}}}
  if((tWalk-=dt)<=0){tWalk=1.2+Math.random()*2.5;const hr=s.clock%24,crowd=hr>=22||hr<6?.2:hr>=19||hr<7?.5:1;   /* fewer people out at night: 20% late night, half in the evening/early morning */
   {const W=people.filter(p=>p.kind=='walk'),cap=Math.max(1,Math.round((typeof Settings!='undefined'&&Settings.st.q=='low'?5:9)*crowd));if(W.length>cap){const far=W.map(p=>[p,p.f.g.position.distanceTo(camera.position)]).filter(a=>a[1]>16&&!seen(a[0].f.g.position.x,a[0].f.g.position.z)).sort((a,b)=>b[1]-a[1])[0];if(far)remove(far[0])}}   /* as night falls, quietly drop walkers far from view */

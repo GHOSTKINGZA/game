@@ -48,11 +48,11 @@ const SLIDES=[['🏪',['ยินดีต้อนรับสู่ร้า�
  ['🎉',['เปิดเครื่องแล้วส่งมอบ','Power on and deliver'],['ถ้าคอมติด กดส่งมอบ ได้เงินและดาว!','If it turns on, deliver it for money and stars!']]];
 function intro(i=0){const sl=SLIDES[i];modal(`<div class="kid-intro"><div class="ki-e">${sl[0]}</div><h2>${L(sl[1])}</h2><p>${L(sl[2])}</p><div class="ki-dots">${SLIDES.map((_,k)=>`<i class="${k==i?'on':''}"></i>`).join('')}</div>
  <div class="menu">${i<SLIDES.length-1?`<button class="go big" onclick="Kid.intro(${i+1})">${L(['ต่อไป →','Next →'])}</button>`:`<button class="go big" onclick="unmodal()">${L(['เริ่มเล่นเลย!','Let\'s play!'])}</button>`}<button onclick="Kid.say('${esc(L(sl[1])+'. '+L(sl[2])).replace(/'/g,'')}')">🔊 ${L(['ฟัง','Listen'])}</button></div></div>`)}
-function set(v){on=!!v;keep();if(on&&window.Guide&&!Guide.easy)Guide.mode();document.body.classList.toggle('kid',on);toast(on?'👶 '+L(['โหมดมือใหม่: เปิด (มีคนช่วยทุกขั้น)','Beginner mode on (help at every step)']):'🧑‍🔧 '+L(['โหมดปกติ','Normal mode']));ui()}
+function set(v){on=!!v;keep();if(on&&window.Guide&&!Guide.easy)Guide.mode();document.body.classList.toggle('kid',on);toast(on?'👶 '+L(['โหมดมือใหม่: เปิด (มีคนช่วยทุกขั้น)','Beginner mode on (help at every step)']):'👶 '+L(['โหมดปกติ','Normal mode']));ui()}
 
 /* ---------- ต่อเข้ากับของเดิม ---------- */
 const _ui=window.ui;window.ui=function(){_ui.apply(this,arguments);document.body.classList.toggle('kid',on);
- const m=$('more');if(m&&!m.querySelector('.kidt')){const b=document.createElement('button');b.className='kidt'+(on?' on':'');b.innerHTML=(on?'👶 ':'🧑‍🔧 ')+L(on?['โหมดมือใหม่: เปิด','Beginner mode: on']:['โหมดมือใหม่: ปิด','Beginner mode: off']);b.onclick=()=>set(!on);m.insertBefore(b,m.firstChild)}};
+ const m=$('more');if(m&&!m.querySelector('.kidt')){const b=document.createElement('button');b.className='kidt'+(on?' on':'');b.innerHTML='👶 '+L(on?['โหมดมือใหม่: เปิด','Beginner mode: on']:['โหมดมือใหม่: ปิด','Beginner mode: off']);b.onclick=()=>set(!on);m.insertBefore(b,m.firstChild)}};
 /* แตะชิ้นส่วนในถาด → บอกว่าคืออะไร */
 const _tp=window.trayPick;window.trayPick=function(id){if(on)teach(id);return _tp.apply(this,arguments)};
 /* รับงาน = เลือกชิ้นส่วนให้อัตโนมัติ ไม่ต้องเจอหน้าจัดสเปคที่ซับซ้อน */
@@ -75,15 +75,15 @@ const css=document.createElement('style');css.textContent=`
 html body.kid #cams .fun:not(.on):not(.auto),html body.kid #cams .zm{display:none}
 html body.kid #tray .it{min-width:118px}html body.kid #tray .it b{font-size:30px}
 html body.kid button{font-size:15px}
-html body #step.kid5{width:min(420px,calc(100% - 20px));padding:10px 12px;border-width:3px;border-radius:18px;background:color-mix(in srgb,var(--p) 94%,transparent)}
+html body #step.kid5{width:min(420px,calc(100% - 20px));padding:12px 14px;border:0;border-radius:16px;background:var(--glass)}
 .kid5 .kt{display:flex;align-items:center;gap:8px;font:700 13px var(--rd)}.kid5 .kt span{white-space:nowrap;color:var(--coin)}
-.kid5 .kp{flex:1;height:10px;border-radius:9px;background:#0002;overflow:hidden}.kid5 .kp i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#facc15,#22c55e);transition:width .4s}
+.kid5 .kp{flex:1;height:10px;border-radius:9px;background:#0002;overflow:hidden}.kid5 .kp i{display:block;height:100%;border-radius:9px;background:var(--ac);transition:width .4s}
 .kid5 .kb{display:flex;gap:10px;align-items:flex-start;margin-top:8px}.kid5 .ke{font-size:44px;line-height:1;filter:drop-shadow(0 3px 4px #0004);animation:kb5 1.6s ease-in-out infinite}@keyframes kb5{50%{transform:translateY(-4px) rotate(-4deg)}}
 .kid5 p{margin:0 0 4px;font-family:var(--rd)}.kid5 .kh{font-size:16px;font-weight:700;line-height:1.35}.kid5 .ka{font-size:14px;color:var(--coin);font-weight:600}.kid5 .kw{font-size:13px;color:var(--bad);font-weight:700}
-.kid5 .kl{font:600 13px/1.35 var(--rd);background:#3b82f622;border-radius:10px;padding:0 8px;margin:4px 0}.kid5 .kl:empty{display:none}.kid5 .kl{padding:6px 8px}
+.kid5 .kl{font:600 13px/1.35 var(--rd);background:var(--p2);border-radius:10px;padding:0 8px;margin:4px 0}.kid5 .kl:empty{display:none}.kid5 .kl{padding:6px 8px}
 .kid5 .kbtn{display:flex;gap:6px;margin-top:6px}.kid5 .kbtn button{flex:1;font-size:15px;padding:8px}
 .kid-intro{text-align:center;font-family:var(--rd)}.kid-intro .ki-e{font-size:72px;line-height:1.1;animation:kb5 1.6s ease-in-out infinite}.kid-intro h2{font-size:24px;margin:6px 0}.kid-intro p{font-size:17px;line-height:1.5}
 .kid-intro .ki-dots{display:flex;gap:6px;justify-content:center;margin:10px 0}.kid-intro .ki-dots i{width:10px;height:10px;border-radius:50%;background:#0003}.kid-intro .ki-dots i.on{background:var(--ac);width:26px;border-radius:9px}
 .kid-intro button.big{font-size:18px;padding:12px 24px}.kparts{list-style:none;padding:0;margin:8px auto;display:inline-flex;flex-direction:column;gap:4px;text-align:left;font-size:15px}
-#more .kidt.on{background:linear-gradient(135deg,#fde047,#facc15);color:#3b2a00}`;document.head.appendChild(css);
+`;document.head.appendChild(css);
 return{get on(){return on},set,card,say,teach,intro}})();

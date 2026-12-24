@@ -64,13 +64,35 @@ const P={
  spark:'<path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',
  shade:'<circle cx="12" cy="12" r="9"/><path class="f" d="M12 3a9 9 0 000 18z"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
- screen:'<rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4M7 8h6"/>'};
+ screen:'<rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4M7 8h6"/>',
+ heart:'<path d="M12 20l-7.500-7.300a4.700 4.700 0 016.700-6.600l.8.8.8-.8a4.700 4.700 0 016.700 6.600z"/>',
+ clock:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',
+ chip:'<rect x="6" y="6" width="12" height="12"/><path d="M10 10h4v4h-4zM9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>',
+ board:'<rect x="4" y="3" width="16" height="18"/><path d="M7 6h6v6H7zM16 6v6M7 15h10M7 18h6"/>',
+ ram:'<path d="M2 8h20v8H2zM5 16v2M9 16v2M15 16v2M19 16v2M6 11h2M11 11h2M16 11h2"/>',
+ fan:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.500"/><path d="M12 10.500C12 7 13 5.500 15.500 5.500M13.500 12c3.500 0 5 1 5 3.500M12 13.500c0 3.500-1 5-3.500 5M10.500 12c-3.500 0-5-1-5-3.500"/>',
+ tower:'<rect x="6" y="3" width="12" height="18"/><path d="M9 7h6M9 10h6M12 16h.01"/>',
+ cloud:'<path d="M7 18a4 4 0 010-8 5.500 5.500 0 0110.600-1A4.500 4.500 0 0117 18z"/>',
+ tools:'<rect x="3" y="9" width="18" height="11"/><path d="M8 9V5h8v4M3 14h18M10 13v3M14 13v3"/>',
+ bulb:'<path d="M9 18h6M10 21h4M8.500 15a6 6 0 117 0c-.6.5-.5 1.500-.5 3h-6c0-1.500.1-2.500-.5-3z"/>',
+ eye:'<path d="M2 12c3-5 6.500-7 10-7s7 2 10 7c-3 5-6.500 7-10 7s-7-2-10-7z"/><circle cx="12" cy="12" r="3"/>',
+ phone:'<rect x="7" y="2.500" width="10" height="19"/><path d="M11 18.500h2"/>',
+ crown:'<path d="M3 8l4.500 4L12 5l4.500 7L21 8l-2 11H5z"/>',
+ cup:'<path d="M5 8h12v7a4 4 0 01-4 4H9a4 4 0 01-4-4zM17 10h2a2 2 0 010 5h-2M9 3v2M13 3v2"/>',
+ tree:'<path d="M12 3l6 8h-3l4 6H5l4-6H6zM12 17v4"/>',
+ mouse:'<rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v3"/>',
+ warn:'<path d="M12 3.500L22 20H2zM12 10v4M12 17h.01"/>',
+ compass:'<circle cx="12" cy="12" r="9"/><path class="f" d="M15.500 8.500l-2 5-5 2 2-5z"/>',
+ kid:'<circle cx="12" cy="13" r="7"/><path d="M12 6c0-2 1.500-3 3-3M9.500 12h.01M14.500 12h.01M9.500 15.500c1.500 1.300 3.500 1.300 5 0"/>',
+ up:'<path d="M12 20V5M6 11l6-6 6 6"/>',down:'<path d="M12 4v15M6 13l6 6 6-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+ bowl:'<path d="M3 11h18a9 9 0 01-6 8H9a9 9 0 01-6-8zM8 7c0-1.500 1.500-1.500 1.500-3M13 7c0-1.500 1.500-1.500 1.500-3"/>',
+ fire:'<path d="M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-2 1-3.500 2-4.500 0 2 1 3 2 3 1-2 0-6 2-9.500z"/>'};
 const svg=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 /* emoji → icon; anything unmapped stays as text */
-const E={'🚲':'bike','↶':'undo','🖥️':'pc','🖥':'screen','💰':'coin','⭐':'star','🎯':'target','🔓':'unlock','🔒':'lock','🏪':'shop','🔧':'wrench','🛠':'wrench','🎵':'music','🌈':'rgb','🖼':'image','🔇':'mute','🔊':'vol','☰':'menu','📋':'clip','⏳':'timer','⌛':'hour','💵':'cash','🆓':'gift','✅':'check','🔌':'plug','⏻':'power','📦':'box','↺':'redo','✖':'x','✕':'x','🔍':'search','🎥':'cam','🧸':'toy','🚶':'walk','🚪':'door','🌙':'moon','🛋':'sofa','🏬':'store','🔔':'bell','🎮':'pad','🕹':'pad','⌨':'key','🧩':'parts','🪛':'driver','🔩':'nut','✋':'hand','💳':'card','🎒':'bag','🔗':'link','🙋':'user','🏦':'bank','🎉':'party','🏆':'trophy','⚙':'gear','❓':'help','🌐':'globe','▶':'play','⬅':'back','🎓':'grad','⚡':'bolt','📝':'pen','💾':'save','📈':'chart','✨':'spark','🪚':'spark','🎉':'party','🌑':'shade','💸':'cash','🚦':'bell','☀':'sun','☀️':'sun','🌇':'sun','🌃':'moon','👤':'user','⏱':'timer','🥇':'trophy','🥈':'trophy','🥉':'trophy','🔨':'wrench','👉':'play'};
+const E={'💛':'heart','❤':'heart','💔':'heart','🕒':'clock','⏱':'timer','🌇':'sun','🧠':'chip','🟩':'board','📟':'ram','🌀':'fan','🌬':'fan','💨':'fan','🏗':'tower','🗄':'tower','☁':'cloud','📴':'cloud','🧰':'tools','💡':'bulb','👀':'eye','📱':'phone','👑':'crown','☕':'cup','🎄':'tree','🖱':'mouse','📸':'cam','🔄':'redo','🪄':'spark','⚠':'warn','🧭':'compass','👶':'kid','👍':'check','✔':'check','🎁':'gift','⬆':'up','⬇':'down','➕':'plus','🍱':'bowl','🍗':'bowl','🍽':'bowl','🔥':'fire','🔈':'vol','🦆':'help','🚲':'bike','↶':'undo','🖥️':'pc','🖥':'screen','💰':'coin','⭐':'star','🎯':'target','🔓':'unlock','🔒':'lock','🏪':'shop','🔧':'wrench','🛠':'wrench','🎵':'music','🌈':'rgb','🖼':'image','🔇':'mute','🔊':'vol','☰':'menu','📋':'clip','⏳':'timer','⌛':'hour','💵':'cash','🆓':'gift','✅':'check','🔌':'plug','⏻':'power','📦':'box','↺':'redo','✖':'x','✕':'x','🔍':'search','🎥':'cam','🧸':'toy','🚶':'walk','🚪':'door','🌙':'moon','🛋':'sofa','🏬':'store','🔔':'bell','🎮':'pad','🕹':'pad','⌨':'key','🧩':'parts','🪛':'driver','🔩':'nut','✋':'hand','💳':'card','🎒':'bag','🔗':'link','🙋':'user','🏦':'bank','🎉':'party','🏆':'trophy','⚙':'gear','❓':'help','🌐':'globe','▶':'play','⬅':'back','🎓':'grad','⚡':'bolt','📝':'pen','💾':'save','📈':'chart','✨':'spark','🪚':'spark','🎉':'party','🌑':'shade','💸':'cash','🚦':'bell','☀':'sun','☀️':'sun','🌇':'sun','🌃':'moon','👤':'user','⏱':'timer','🥇':'trophy','🥈':'trophy','🥉':'trophy','🔨':'wrench','👉':'play'};
 const RX=new RegExp('('+Object.keys(E).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\uFE0F?','g');
 const RX1=new RegExp(RX.source);
-const ROOTS=['hd','side','cams','tray','menu','cz','dock','idle','step','more'];
+const ROOTS=['hd','side','cams','tray','menu','cz','dock','idle','step','more','toast','hud2','act','surv'];
 function swap(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode;return !p||p.closest('select,option,textarea,svg,.noic')||!RX1.test(n.nodeValue)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}}),list=[];
  while(w.nextNode())list.push(w.currentNode);
  /* touch: long-press an icon button to see its name; first bench visit shows a one-time tip */
@@ -85,7 +107,7 @@ function swap(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,
 const fold={vs:false,vb:true},FK={vs:'pcsim2_fold',vb:'pcsim2_foldb'},fv=()=>s.view=='bench'?'vb':'vs';for(const v in FK)try{const x=localStorage[FK[v]];if(x)fold[v]=x=='1'}catch(e){}   /* the bench starts folded: the case needs the room */
 function foldBtn(){const e=document.getElementById('side');if(!e||!e.childElementCount)return;e.classList.toggle('fold',fold[fv()]);
  if(e.querySelector(':scope>.sfold'))return;const b=document.createElement('button');b.type='button';b.className='sfold';
- const paint=()=>{const th=s.lang!='en',folded=fold[fv()];b.textContent=folded?(s.view=='bench'?(th?'📋 ข้อมูลงาน':'📋 Job info'):th?'▸ แสดงแผง':'▸ Show panel'):(th?'▾ ซ่อนแผง':'▾ Hide panel');b.setAttribute('aria-expanded',!folded)};
+ const paint=()=>{const th=s.lang!='en',folded=fold[fv()];b.textContent=folded?(s.view=='bench'?(th?'📋 ข้อมูลงาน':'📋 Job info'):th?'▸ แสดงแผง':'▸ Show panel'):'▾';b.setAttribute('aria-label',folded?b.textContent:th?'ซ่อนแผง':'Hide panel');b.setAttribute('aria-expanded',!folded);swap(b)};
  b.onclick=()=>{const v=fv(),f=fold[v]=!fold[v];try{localStorage[FK[v]]=f?'1':'0'}catch(x){}e.classList.toggle('fold',f);paint()};paint();e.prepend(b)}
 let busy=false;const mo=new MutationObserver(ms=>{if(busy)return;busy=true;const seen=new Set();ms.forEach(m=>{const r=m.target.nodeType==1?m.target:m.target.parentNode;if(r&&!seen.has(r)){seen.add(r);swap(r)}});foldBtn();mo.takeRecords();busy=false});
 function watch(){ROOTS.forEach(id=>{const e=document.getElementById(id);if(e){swap(e);mo.observe(e,{childList:true,subtree:true,characterData:true})}});foldBtn()}

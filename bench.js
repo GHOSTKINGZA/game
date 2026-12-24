@@ -163,7 +163,7 @@ function frame(dt,T){
   ag.attributes.position.needsUpdate=true;ag.attributes.color.needsUpdate=true}
  /* เวลา */
  if(s.job&&!s.panelOn&&!tm.run&&!s.booted)tm.run=true;if(tm.run&&!tm.done&&!s.booted)tm.t+=dt;
- const te=$('timer'),show=!!s.job;te.style.display=show?'block':'none';if(show){const jl=s.job.mode=='shop'&&s.job.left!=null&&!s.booted?s.job.left:null;te.classList.toggle('urgent',jl!=null&&jl<60);const h=`${jl!=null?'⏳ '+L(['เหลือ ','left '])+fmt(Math.max(0,jl))+' · ':''}⏱ ${fmt(tm.t)}${best?` · 🏆 ${fmt(best)}`:''}${boost>0?` · ☕ ${Math.ceil(boost)}s`:''}`;if(te.textContent!=h)te.textContent=h}
+ const te=$('timer'),show=!!s.job;te.style.display=show?'block':'none';if(show){const jl=s.job.mode=='shop'&&s.job.left!=null&&!s.booted?s.job.left:null;te.classList.toggle('urgent',jl!=null&&jl<60);const h=`${jl!=null?L(['เหลือ ','Left '])+fmt(Math.max(0,jl))+' · ':''}${L(['ใช้ไป','Time'])} ${fmt(tm.t)}${best?` · ${L(['ดีสุด','Best'])} ${fmt(best)}`:''}${boost>0?` · ${L(['กาแฟ','Coffee'])} ${Math.ceil(boost)}s`:''}`;if(te.textContent!=h)te.textContent=h}
  /* ชื่อชิ้นส่วนเมื่อชี้ */
  const tip=$('tip');let name='';
  if(over&&!s.drag&&!(s.hold&&s.hold.id)&&!s.panelOn&&!s.rear&&s.job&&!PC.isOpen&&!Menu.isOpen){const k=hov();

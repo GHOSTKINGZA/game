@@ -11,22 +11,13 @@ html body .prs5{transform:scale(.92)!important;filter:brightness(.94)!important}
 @keyframes rp5{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
 .sp5{position:fixed;z-index:999;width:7px;height:7px;border-radius:50%;pointer-events:none;animation:sp5 .55s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes sp5{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
-/* ปุ่มหลักมีแสงวิ่งผ่านเป็นระยะ ชวนกด */
-html body button.go:not(:disabled){overflow:hidden}
-html body button.go:not(:disabled)::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ffffff55 50%,transparent 65%);transform:translateX(-130%);animation:sh5 4.5s ease-in-out infinite;pointer-events:none}
-@keyframes sh5{55%,100%{transform:translateX(130%)}}
 html body button.go{position:relative}
 /* ---------- แจ้งเตือน: เล็กลง เด้งเข้า ---------- */
 html body #toast{font-size:13px;padding:6px 16px;max-width:min(560px,92vw);line-height:1.35}
 html body #toast.on{animation:tp5 .35s cubic-bezier(.3,1.6,.5,1)}
 @keyframes tp5{from{transform:translate(-50%,-14px) scale(.9);opacity:0}}
 /* ---------- แผงข้าง: โปร่งขึ้น ชิดขึ้น ---------- */
-html body #side{gap:7px;padding:8px;background:color-mix(in srgb,var(--p) 86%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 html body #side .sec{padding:6px 8px}html body #side .sec summary h3{margin:0}
-html body .qa5{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-html body .qa5 button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px;font-size:12px;line-height:1.15;min-height:0}
-html body .qa5 button b{font-size:20px;line-height:1}
-html body .up4{padding:6px 8px;font-size:13px}
 /* ---------- หลอดเลือด/อาหาร: เล็กลง ---------- */
 html body #surv{gap:3px}html body #surv .b{padding:2px 7px 2px 5px;font-size:11px;gap:5px}html body #surv .t{width:72px;height:7px}
 html body #surv .order{padding:3px 9px;font-size:11px}
@@ -35,7 +26,6 @@ html body #surv .order{padding:3px 9px;font-size:11px}
  html body #hd .nav .nl{display:none}html body #hd .nav button{padding:6px 12px;font-size:18px}
  html body #toast{top:calc(env(safe-area-inset-top,0px) + 6px);font-size:12px}
  html body #surv{right:auto;left:8px;top:8px;bottom:auto;align-items:flex-start}
- html body .qa5 button{font-size:11px}
 }`;document.head.appendChild(css);
 
 /* ---------- เอฟเฟกต์ตอนกด (delegated: ใช้ได้กับปุ่มที่สร้างใหม่ทุกครั้งที่ ui() วาดใหม่) ---------- */

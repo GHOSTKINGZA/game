@@ -31,8 +31,8 @@ html kbd{background:var(--p2);color:var(--tx);border:2px solid var(--bd);border-
 /* ---------- top HUD bar ---------- */
 html #hd{position:relative;z-index:12;background:var(--p);border:2px solid var(--bd);border-radius:10px;box-shadow:var(--sh);padding:6px 8px;gap:8px;flex-wrap:nowrap;overflow:visible;backdrop-filter:none}
 html #hd h1{margin:0 auto 0 0;gap:8px;background:none;color:var(--tx)}
-html #hd .lg{filter:none;color:var(--ac);font-size:26px;display:inline-flex}
-html #hd .tt{font-size:16px;line-height:1}html #hd .tt b{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ac)}
+html #hd .lg{filter:none;color:var(--ok);font-size:26px;display:inline-flex}
+html #hd .tt{font-size:16px;line-height:1}html #hd .tt b{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ok)}
 html #hd .tt small{font:12px var(--rd);color:var(--mu)}
 html .money,html #hd .money{background:var(--p2);color:var(--coin);border:2px solid var(--bd);border-radius:var(--r);padding:5px 10px;font-size:16px;box-shadow:none;white-space:nowrap}
 html #hd .dn{background:var(--p2);border:2px solid var(--bd);border-radius:var(--r);padding:2px}
@@ -72,7 +72,7 @@ html .stage{border:2px solid var(--bd);border-radius:10px;box-shadow:var(--sh)}
 html #hint{background:var(--glass);color:var(--tx);border:2px solid var(--bd);border-radius:var(--r);box-shadow:none;backdrop-filter:none;font-size:13px;left:50%;right:auto;transform:translateX(-50%);max-width:calc(100% - 16px);width:max-content}
 /* mission box: quest tracker, top-right corner */
 html #step{left:auto;right:10px;top:10px;width:min(340px,calc(100% - 20px));background:var(--glass);color:var(--tx);border:2px solid var(--ac);border-left-width:2px;border-radius:10px;box-shadow:var(--sh);backdrop-filter:none;padding:8px 10px}
-html #step .sb{flex-direction:column;gap:2px;align-items:flex-start}html #step .sb b{color:var(--ac);font-size:14px}html #step .sb span{font:600 15px var(--rd)}
+html #step .sb{flex-direction:column;gap:2px;align-items:flex-start}html #step .sb b{color:var(--ok);font-size:14px}html #step .sb span{font:600 15px var(--rd)}
 html #step .sa{color:var(--coin)}html #step .sw{color:var(--bad)}
 html #step.shk{border-color:var(--bad)}
 html #pin{background:var(--coin);color:#1d1a00;font:14px var(--px);border-radius:4px;box-shadow:0 3px 0 #0006}html #pin::after{border-top-color:var(--coin)}
@@ -113,7 +113,7 @@ html #menu{background:color-mix(in srgb,var(--bg) 80%,transparent);color:var(--t
 html .mm{background:var(--p);text-align:center}
 html #menu button{background:var(--p2);color:var(--tx);border-color:var(--bd)}
 html .spane{background:var(--p2);border:2px solid var(--bd);border-radius:10px}
-html #menu label,html ul.cm{color:var(--tx)}html #menu label b{color:var(--ac);font-family:var(--px)}
+html #menu label,html ul.cm{color:var(--tx)}html #menu label b{color:var(--ok);font-family:var(--px)}
 html select,html input[type=number],html #menu select,html .nickbox input,html #onl textarea,html #onl input[type=number],html #onl input:not([type]){background:var(--p);color:var(--tx);border:2px solid var(--bd);border-radius:6px}
 html input[type=range]{accent-color:var(--ac)}
 html .ver{color:var(--mu);font-family:var(--px)}
@@ -126,24 +126,24 @@ html .ver{color:var(--mu);font-family:var(--px)}
 .stars4 span{color:var(--p3);display:inline-flex}.stars4 .ic{width:44px;height:44px}
 .stars4 span.on{color:var(--coin);animation:star4 .45s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes star4{from{transform:scale(0) rotate(-40deg);opacity:0}}
-.grade4{display:inline-flex;align-items:baseline;gap:8px;font-family:var(--px)}.grade4 b{font-size:44px;color:var(--ac);text-shadow:3px 3px 0 var(--ac2)}.grade4 span{color:var(--mu)}
+.grade4{display:inline-flex;align-items:baseline;gap:8px;font-family:var(--px)}.grade4 b{font-size:44px;color:var(--ok);text-shadow:3px 3px 0 var(--ac2)}.grade4 span{color:var(--mu)}
 .earn4{margin-top:6px}.earn4 small{display:block;color:var(--mu)}.earn4 b{font:28px var(--px);color:var(--coin)}
 
 /* ---------- online: arcade high-score table ---------- */
 html ol.lb{counter-reset:none}
 html ol.lb li{background:var(--p);border:2px solid var(--bd);border-radius:6px;font-size:16px}
 html ol.lb li:nth-child(1) .rk,html ol.lb li:nth-child(1) b{color:var(--coin)}
-html ol.lb li:nth-child(2) b{color:var(--ac)}html ol.lb li:nth-child(3) b{color:var(--ac2)}
+html ol.lb li:nth-child(2) b{color:var(--ok)}html ol.lb li:nth-child(3) b{color:var(--ac2)}
 html ol.lb li.me{outline:none;border-color:var(--ac);background:var(--p3)}
 html ol.lb .nk{border-bottom:2px dotted var(--bd);padding-bottom:2px}
 html .nickbox,html .cloudnote{background:var(--p2);border:2px solid var(--bd);color:var(--tx)}
 html .pills span{background:var(--p);border:2px solid var(--bd);border-radius:6px;color:var(--tx);font-family:var(--px)}
 html .pills input:checked+span{background:var(--ac);color:var(--on-ac);border-color:var(--ac)}
 html .pills input:focus-visible+span{outline:2px solid var(--ac2)}
-html #onl h4{color:var(--ac);font-family:var(--px)}
+html #onl h4{color:var(--ok);font-family:var(--px)}
 html .sq{border-bottom:2px dotted var(--bd)}
 html .svt th,html .svt td,html .pt th,html .pt td{border-bottom:2px dotted var(--bd)}
-html .svt tr.gh td{background:var(--p2);color:var(--ac)}html .svt tr.tot td{background:var(--p3);color:var(--tx)}
+html .svt tr.gh td{background:var(--p2);color:var(--ok)}html .svt tr.tot td{background:var(--p3);color:var(--tx)}
 html .kv span{color:var(--mu)}
 html .grade{color:var(--coin)}
 
@@ -201,16 +201,8 @@ html #hint:empty{display:none}
 /* หน้าเมนูหลัก: กรอบตู้เกม + ป้ายหัวตาราง + ปุ่มเล่นเด่น */
 html #menu{background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--bg) 55%,transparent),color-mix(in srgb,var(--bg) 92%,transparent) 75%);backdrop-filter:blur(2px)}
 
-/* หน้าเกม: ให้เข้าชุดกับเมนู (เส้นเรืองเขียว-ชมพู, ตารางจางที่หัวแถบ) */
-html #hd,html #cams,html #side,html #more{border-color:color-mix(in srgb,var(--ac2) 55%,var(--bd));box-shadow:0 3px 0 var(--shd),0 0 18px color-mix(in srgb,var(--ac2) 22%,transparent)}
-html #hd{background:linear-gradient(90deg,var(--ac),var(--ac2)) bottom/100% 3px no-repeat,repeating-linear-gradient(90deg,color-mix(in srgb,var(--ac2) 10%,transparent) 0 2px,transparent 2px 28px),linear-gradient(var(--p2),var(--p))}
-html #hd h1 .tt{text-shadow:2px 2px 0 var(--ac2)}
-html #hd .money{border-color:var(--coin)}
-html #hd .nav button.on,html #cams button.on{box-shadow:0 0 14px color-mix(in srgb,var(--ac) 55%,transparent)}
-html #side{background:var(--glass);border-radius:14px}
-html #side .card,html #side .sec,html .want{border-left:4px solid var(--ac);border-radius:8px}
-html #side h3{display:flex;align-items:center;gap:6px;padding-bottom:4px;border-bottom:2px dashed var(--bd)}
-html #cams{background:linear-gradient(90deg,var(--ac),var(--ac2)) top/100% 3px no-repeat,var(--p);border-radius:14px}
+/* side panel rows */
+html #side{background:var(--glass)}html #side h3{display:flex;align-items:center;gap:6px}
 html #cams button{border-radius:99px;padding-left:16px;padding-right:16px}
 html #more{border-radius:14px}
 html #more>button:hover:not(:disabled){transform:translateX(-4px)}
