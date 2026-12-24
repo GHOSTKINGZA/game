@@ -28,6 +28,7 @@ const free=(x,z,r)=>Math.abs(x)<47.5&&!OCC.some(o=>Math.hypot(o[0]-x,o[1]-z)<o[2
 const claim=(x,z,r)=>{OCC.push([x,z,r]);obst(x,z,r)};
 /* nearest free x to the wanted one (steps of 25 cm, within lo..hi of it), or null */
 const spot=(x,z,r,lo=-4,hi=4)=>{for(let k=0;k<=32;k++)for(const sg of k?[1,-1]:[1]){const d=k*.25*sg;if(d>=lo&&d<=hi&&free(x+d,z,r))return x+d}return null};
+const SEATS=[[-10.6-.72,-16.5,Math.PI/2,'coffee',.70,.865],[1.4+.72,-16.5,-Math.PI/2,'coffee',.70,.865],[7.4-.72,-16.5,Math.PI/2,'coffee',.70,.865]];   /* x, z, facing, what they have, hip height, table height */
 const FAR=9999;   /* an item with no free spot is built out of sight and removed again below */
 
 /* ---------- ของโชว์หน้าร้าน ---------- */
@@ -41,7 +42,7 @@ function front(z){if(z.type=='ร้านตู้เกม')return;const out=z
   const pc=pl(L,.5+.0265*Math.sin(.16),fz+out*(.08+.0265*Math.cos(.16)),.53,.93,label(T.includes('กาแฟ')?'☕ MENU':'🥐 FRESH','#1f2937','#fef3c7',T.includes('กาแฟ')?'ลาเต้ 55.-':'ครัวซองต์ 35.-'));pc.rotation.set(-.16,face,0,'YXZ');obst(L,fz,.32);
   bx(Rx,.73,fz,.6,.04,.6,0xf5f0e6);bx(Rx,.36,fz,.06,.72,.06,0x374151);[-1,1].forEach(s=>{bx(Rx+s*.5,.4,fz,.36,.04,.36,0x0f766e);bx(Rx+s*.5,.2,fz,.05,.4,.05,0x374151)});obst(Rx,fz,.7)}
  else if(/ก๋วยเตี๋ยว/.test(T)){[L,Rx].forEach((x,i)=>{bx(x,.7,fz-out*.05,.8,.04,.6,i?0xdc2626:0x2563eb);[[-.3,-.3],[.3,-.3],[-.3,.3],[.3,.3]].forEach(([a,b])=>bx(x+a,.35,fz-out*.05+b,.03,.7,.03,0x9ca3af));
-   [-1,1].forEach(s=>{const c=i?0x2563eb:0xdc2626,o=Folk.solid([[new THREE.CylinderGeometry(.145,.19,.4,14),c],[new THREE.CylinderGeometry(.16,.16,.035,16).translate(0,.21,0),c,1.12],[new THREE.TorusGeometry(.185,.014,6,16).rotateX(Math.PI/2).translate(0,-.19,0),c,.85]]);o.position.set(x+s*.6,.2,fz-out*.05);ST.add(o)});obst(x,fz,.75)})}
+   [-1,1].forEach(s=>{const c=i?0x2563eb:0xdc2626,o=Folk.solid([[new THREE.CylinderGeometry(.145,.19,.4,14),c],[new THREE.CylinderGeometry(.16,.16,.035,16).translate(0,.21,0),c,1.12],[new THREE.TorusGeometry(.185,.014,6,16).rotateX(Math.PI/2).translate(0,-.19,0),c,.85]]);o.position.set(x+s*.6,.2,fz-out*.05);ST.add(o);if(x!=FAR)SEATS.push([x+s*.6,fz-out*.05,-s*Math.PI/2,'noodle',.545,.72])});obst(x,fz,.75)})}
  else if(/ดอกไม้/.test(T)){[L,Rx].forEach(x=>{[0,1,2].forEach(k=>{bx(x,.18+k*.22,fz+out*(-.2+k*.15)*-1,1.1,.06,.3,0x92400e);for(let i=0;i<5;i++){const fx=x-.44+i*.22,fzz=fz+out*(-.2+k*.15)*-1;const o=Shop.product('flower',(i*3+k*2)%7,.2,.34,.2);o.position.set(fx,.38+k*.22,fzz);ST.add(o)}});obst(x,fz,.65)})}
  else if(/ไอศกรีม/.test(T)){bx(L,.42,fz,1,.84,.6,0xf8fafc);bx(L,.86,fz,1.02,.05,.62,0xbae6fd);pl(L,.45,fz+out*.31,.9,.5,label('ICE CREAM','#ec4899','#fff','ไอติม 25.-'),face);obst(L,fz,.6);
   const um=new THREE.Mesh(new THREE.ConeGeometry(1.1,.5,10),m(0xf472b6));um.position.set(L,2.3,fz);S.add(um);bx(L,1.15,fz,.05,2.3,.05,0xe5e7eb);plant(Rx)}
@@ -99,9 +100,12 @@ CARTS.filter(c=>c[0]!=FAR).forEach(([x,z,t,p,col,side])=>{const g=new THREE.Grou
  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(255,236,170,.9)');gr.addColorStop(1,'rgba(255,236,170,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));halo.scale.set(.9,.9,1);halo.position.copy(bulb.position);g.add(halo);
 if(t!='ผลไม้'&&typeof Life!='undefined'&&Life.addSteam)Life.addSteam(x,1.3,z);
  /* แม่ค้าหลังรถเข็น + ลูกค้ายืนรอหน้ารถเข็น */
- [[-.75,0],[.95,Math.PI]].forEach(([dz,ry],k)=>{const f=Shop.figure(Shop.randomLook());const v=new THREE.Vector3(0,0,dz).applyAxisAngle(new THREE.Vector3(0,1,0),g.rotation.y);f.g.position.set(x+v.x,0,z+v.z);f.g.rotation.y=g.rotation.y+ry;S.add(f.g);people.push({f,t:R(0,5),speed:1,seed:R(0,9),vendor:!k})})});
+ [[-.62,0],[.95,Math.PI]].forEach(([dz,ry],k)=>{let lk;do lk=Object.assign(Shop.randomLook(),{cane:0,handbag:0});while(lk.role=='kid'||lk.wings);const f=Shop.figure(lk);const v=new THREE.Vector3(0,0,dz).applyAxisAngle(new THREE.Vector3(0,1,0),g.rotation.y);f.g.position.set(x+v.x,0,z+v.z);f.g.rotation.y=g.rotation.y+ry;S.add(f.g);people.push({f,t:R(0,5),speed:1,seed:R(0,9),vendor:!k,do:k?{eat:{kind:{'หมูปิ้ง':'skewer','ไก่ทอด':'drum','ผลไม้':'melon'}[t],plate:[.10,1.0,.50]}}:{cook:{at:[0,1.0,.60],fan:t=='หมูปิ้ง',knife:t=='ผลไม้'}}})})});
 
 (Shop.zones||[]).forEach(front);parkBikes();
+/* people sitting outside: noodles at the plastic tables, coffee under the umbrellas */
+SEATS.filter((q,i)=>(typeof Settings=='undefined'||Settings.st.q!='low'||i%2==0)).forEach(([x,z,ry,kind,hip,top],i)=>{let lk;do lk=Object.assign(Shop.randomLook(),{cane:0,handbag:0,noPack:1,bag:null});while(/kid|pet|witch|mystery|angel|demon|soldier/.test(lk.role)||lk.wings);const f=Shop.figure(lk),h=f.g.scale.y||1,L_=i%3==1,s=L_?-1:1;f.g.position.set(x,0,z);f.g.rotation.y=ry;S.add(f.g);
+ people.push({f,t:R(0,5),speed:1,seed:R(0,9),act:null,day:kind=='coffee'||i%2,do:{seat:hip,eat:{kind,hand:L_?0:1,plate:[s*.02/h,top/h,.37/h],cup:kind=='coffee'?[-s*.10/h,top/h,.34/h]:[-s*.18/h,top/h,.34/h],other:[-s*(kind=='coffee'?.17:.13)/h,(top+.02)/h,(kind=='coffee'?.26:.31)/h],mug:kind=='coffee',table:1,ware:1}}})});
 [ST,S].forEach(par=>par.children.slice().forEach(o=>{if(o.position.x>FAR/2)par.remove(o)}));   /* drop display items that found no free spot */
 
 /* ซื้อของกินจากรถเข็น: เดินเข้าใกล้แล้วกด F หรือแตะปุ่ม */
@@ -122,7 +126,7 @@ function rider(col){const g=new THREE.Group();const b=bike(g,col);
  f.arms.forEach((a,i)=>{a.rotation.x=-1.15;a.rotation.z=(i?1:-1)*.1;const fo=a.userData.fore;if(fo)fo.rotation.x=-.35});
  if(f.body)f.body.rotation.x=.12;const hm=new THREE.Mesh(new THREE.SphereGeometry(.215,20,12,0,Math.PI*2,0,Math.PI*.6),m(PICK([0xffffff,0x111827,0xfacc15,0xef4444,0x2563eb])));hm.position.set(0,.025,-.012);hm.rotation.x=-.22;f.head.add(hm);   /* head is r .19, hair cap r .2: the helmet sits over both */
  const vz=new THREE.Mesh(new THREE.SphereGeometry(.22,14,6,-Math.PI*.32,Math.PI*.64,Math.PI*.36,Math.PI*.12),new THREE.MeshStandardMaterial({color:0x1f2937,side:THREE.DoubleSide}));vz.position.copy(hm.position);f.head.add(vz);
- g.wheels=b.wheels;g.rf=f;return g}
+ g.wheels=b.wheels;g.rf=f;[0,1].forEach(i=>Folk.grip(f,i,1));return g}
 [[-30,-8.45,1,5.6],[36,-14.55,-1,6]].forEach(([x,z,d,v])=>{const g=rider(PICK([0xb91c1c,0x1d4ed8,0x111827,0xf5f5f5]));g.position.set(x,0,z);g.rotation.y=d>0?Math.PI:0;S.add(g);riders.push({g,d,v,sp:v})});
 function rideTick(dt){const sig=Shop.sig,XW=Shop.XW,pv=Shop.pov&&Shop.pov.p&&Shop.pov.p.f.g.position;
  for(const r of riders){if(Shop.tunnelWait(r,riders,r.d,dt))continue;const g=r.g,front=g.position.x+r.d*.8;let want=r.v;
@@ -133,14 +137,16 @@ function rideTick(dt){const sig=Shop.sig,XW=Shop.XW,pv=Shop.pov&&Shop.pov.p&&Sho
   g.wheels.forEach(w=>w.rotation.z+=r.sp*dt/.27);
   /* the rider lives: road bumps, leaning, looking about, bracing when braking, a foot down at the lights */
   const T=r.T=(r.T||Math.random()*9)+dt,f=g.rf,brk=Math.max(0,Math.min(1,(r.sp-want)*.6)),stop=r.stp=(r.stp||0)+((r.sp<.25?1:0)-(r.stp||0))*Math.min(1,dt*4),mv=Math.min(1,r.sp/4);g.position.y=Math.abs(Math.sin(T*9))*.008*mv;g.rotation.x=Math.sin(T*1.3)*.035*mv+stop*.05;
-  f.body.rotation.x=.12+.05*mv-brk*.16+Math.sin(T*9)*.008*mv;f.head.rotation.set(-.08+brk*.1,Math.sin(T*.6)*.3+stop*Math.sin(T*1.1)*.4,Math.sin(T*1.3)*-.04);const l=f.legs[1];l.rotation.x=-1.45+stop*.85;l.rotation.z=stop*.34;f.knees[1].rotation.x=1.5-stop*1.15;f.feet[1].rotation.x=-stop*-.3}}
+  f.body.rotation.x=.12+.05*mv-brk*.16+Math.sin(T*9)*.008*mv;f.head.rotation.set(-.08+brk*.1,Math.sin(T*.6)*.3+stop*Math.sin(T*1.1)*.4,Math.sin(T*1.3)*-.04);const l=f.legs[1];l.rotation.x=-1.45+stop*.85;l.rotation.z=stop*.34;f.knees[1].rotation.x=1.5-stop*1.15;f.feet[1].rotation.x=-stop*-.3;
+  if(g.visible)[0,1].forEach(i=>{const q=i?1:-1,h=f.g.scale.y||1;Acts.reach(f,i,BAR.set(q*.275/h,1.12/h+.062,.50/h-.044),1,.6,-1,-.1);Acts.orient(f,i,BD[i],BZ[i])})}}
+const BAR=new THREE.Vector3(),BD=[-1,1].map(q=>Acts.V(q*.05,-.62,.78)),BZ=[-1,1].map(q=>Acts.V(-q,.05,.12));   /* the wrist sits just behind and above the grip (1.12 up, .5 ahead of the rider), whatever the rider's height */
 
 /* ---------- รวมของนิ่งเป็นก้อนเดียว + ลูป ---------- */
 Shop.bake(ST);
 let prev=performance.now(),cull=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-prev)/1000);prev=now;if(typeof s=='undefined'||s.view!='shop'||document.hidden)return;
- const c=Shop.camera.position;if((cull-=dt)<=0){cull=.4;const low=typeof Settings!='undefined'&&Settings.st.q=='low';people.forEach(p=>p.f.g.visible=Math.hypot(c.x-p.f.g.position.x,c.z-p.f.g.position.z)<22);riders.forEach((r,i)=>r.g.visible=Math.hypot(c.x-r.g.position.x,c.z-r.g.position.z)<36)}
- people.forEach(p=>{if(!p.f.g.visible)return;p.t+=dt;Shop.anim(p,dt,false,{});if(p.vendor)p.f.g.rotation.y+=Math.sin(now/700+p.seed)*.002});
+ const c=Shop.camera.position;if((cull-=dt)<=0){cull=.4;const low=typeof Settings!='undefined'&&Settings.st.q=='low';people.forEach(p=>p.f.g.visible=!(p.day&&Shop.isNight())&&Math.hypot(c.x-p.f.g.position.x,c.z-p.f.g.position.z)<(low&&p.do.seat?13:22));riders.forEach((r,i)=>r.g.visible=Math.hypot(c.x-r.g.position.x,c.z-r.g.position.z)<36)}
+ people.forEach(p=>{if(!p.f.g.visible)return;p.t+=dt;if(p.do.seat){p.act=null;p.at=9}Shop.anim(p,dt,false,{});if(p.do.seat)Acts.seat(p.f,p.do.seat);if(p.do.eat)Acts.eat(p,dt,p.do.eat);else Acts.cook(p,dt,p.do.cook)});
  rideTick(dt)}
 requestAnimationFrame(loop);
 return{riders,people,get statics(){return ST.children.length}}})();
