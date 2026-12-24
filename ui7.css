@@ -110,6 +110,7 @@ html[data-ui=key] #tray .ext .go{--kw:#b4b9b7;--k1:#dde0dd;--k2:#eff0ed;--k3:#e8
 html[data-ui=key] #tray .ext .pwr .ic{color:#c0422a}
 html[data-ui=key] .vb.job #tray .tabs button:disabled>*{opacity:.4}html[data-ui=key] .vb.job #tray .tabs button:not(:has(.ic)){justify-content:flex-end}
 html[data-ui=key] .vb.job #tray .tabs .dots{align-self:flex-end;font:700 20px/1 var(--num)}html[data-ui=key] .vb.job #tray .tabs button:has(.dots){justify-content:space-between}
+@media(min-width:900px) and (max-width:1240px){html[data-ui=key] body.vb.job #tray .tabs button{font-size:max(11px,1.17vw);border-left-width:4px;border-right-width:4px;padding-left:5px;padding-right:2px;letter-spacing:-.01em}}
 /* parts: a column of wide keys under the display */
 html[data-ui=key] body.vb #tray .shelf{position:absolute;left:var(--g);top:calc(var(--g) + 126px);bottom:auto;width:260px;max-height:calc(100dvh - 2*var(--g) - 256px);box-sizing:border-box;display:flex;flex-direction:column;gap:7px;padding:10px 10px 12px;border-radius:22px;background:var(--plate);box-shadow:0 4px 0 #14181b,0 16px 28px rgba(16,20,24,.42)}
 html[data-ui=key][data-book] body.vb #tray .shelf{display:none!important}
