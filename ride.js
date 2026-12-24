@@ -118,17 +118,17 @@ function sit(f,g,go){if(!f.hero||!bone(g,'LeftUpLeg')){if(f.legs){f.legs.forEach
   const e=reach(A,gr,B.a[0],B.a[1],V(k*.75,-.75,-.35));aim(g,n+'Arm',n+'ForeArm',e.clone().sub(A));aim(g,n+'ForeArm',n+'Hand',gr.clone().sub(loc(g,n+'ForeArm')));bone(g,n+'Hand').scale.setScalar(.02)})}
 
 /* ---------- getting on and off ---------- */
-const btn=document.createElement('button');btn.className='go';btn.style.display='none';(document.getElementById('acts')||document.body).appendChild(btn);
+const btn=document.createElement('button');btn.className='go rideb';btn.style.display='none';document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'body.riding #acts button:not(.rideb){display:none!important}'}));(document.getElementById('acts')||document.body).appendChild(btn);
 let hit=null;
 function look(){const P=me();if(!P||!mine())return null;if(G.visible&&!on&&Math.hypot(P.x-G.position.x,P.z-G.position.z)<1.7)return G;return ST.find(q=>q.m.visible&&Math.hypot(P.x-q.x,P.z-q.z)<1.7)||null}
-function use(){if(on){off();return}const t=hit||look();if(!t)return;if(t===G)mount(G.position.x-Math.sin(G.rotation.y)*.23,G.position.z-Math.cos(G.rotation.y)*.23,G.rotation.y,home);else mount(t.x,t.z+(t.z>-11?.75:-.75),t.d*PI/2,t)}
+function use(){if(on){off();return}const t=hit||look();if(!t)return;if(t===G)mount(G.position.x-Math.sin(G.rotation.y)*.23,G.position.z-Math.cos(G.rotation.y)*.23,G.rotation.y,home);else mount(t.x,t.z+(t.z>-11?-1.1:1.1),t.d*PI/2,t)}
 btn.onclick=use;
-addEventListener('keydown',e=>{if(s.view!='shop'||cz()||e.repeat||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.code=='KeyF'&&(on||hit)){e.preventDefault();e.stopImmediatePropagation();use()}else if(on&&e.code=='Space'){e.preventDefault();e.stopImmediatePropagation();bell()}},true);
+const key=e=>{if(s.view!='shop'||cz()||e.repeat||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.code=='KeyF'&&(on||hit)){e.preventDefault();e.stopImmediatePropagation();use()}else if(on&&e.code=='Space'){e.preventDefault();e.stopImmediatePropagation();bell()}};   /* called from game.js, ahead of every other F: on the bike F always means get off */
 /* the button in the bar: a bike right away, wherever you are */
 function go(){if(on){off();return}if(!pv()){const p=hero();if(!p)return;Shop.enterPOV(p)}else if(!mine()){toast(L(['กลับมาเป็นตัวเอกก่อน ถึงจะปั่นได้','Switch back to the main character to ride']));return}
- const P=me(),near=ST.slice().sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];if(!indoors(P.x,P.z)&&ok(P.x,P.z)&&mount(P.x,P.z,Shop.pov.yaw,near))return;mount(near.x,near.z+(near.z>-11?.75:-.75),near.d*PI/2,near)}
-setInterval(()=>{const live=s.view=='shop'&&s.started&&!cz()&&!!pv();if(on&&(s.view!='shop'||!Shop.pov||Shop.pov.dead||!mine()))off(!!(Shop.pov&&Shop.pov.dead));
+ const P=me(),near=ST.slice().sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];if(!indoors(P.x,P.z)&&ok(P.x,P.z)&&mount(P.x,P.z,Shop.pov.yaw,near))return;mount(near.x,near.z+(near.z>-11?-1.1:1.1),near.d*PI/2,near)}
+setInterval(()=>{document.body.classList.toggle('riding',on);const live=s.view=='shop'&&s.started&&!cz()&&!!pv();if(on&&(s.view!='shop'||!Shop.pov||Shop.pov.dead||!mine()))off(!!(Shop.pov&&Shop.pov.dead));
  if(G.visible&&!on){const P=me()||{x:Shop.home[0],z:Shop.home[1]};if(Math.hypot(P.x-G.position.x,P.z-G.position.z)>26){G.visible=false;Life_(false);if(home)home.m.visible=true;home=null}}
  hit=live&&!on?look():null;const t=live&&on?`🚲 ${Math.round(Math.abs(v)*3.6)} ${L(['กม./ชม. · ลงจากจักรยาน (F)','km/h · get off (F)'])}`:hit?'🚲 '+L(['ขี่จักรยาน (F)','Ride the bike (F)']):'';if(btn.dataset.t!=t){btn.dataset.t=t;btn.textContent=t;btn.style.display=t?'block':'none'}},150);
 addEventListener('newshop',()=>{if(on)off();G.visible=false;Life_(false);ST.forEach(q=>q.m.visible=true);home=null});
-return{move,go,use,mount,off,bell,ST,G,get on(){return on},get v(){return v},get h(){return h},get near(){const P=me()||{x:Shop.home[0],z:Shop.home[1]};return on?null:ST.slice().sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z)).map(q=>({x:q.x,z:q.z+(q.z>-11?.9:-.9)}))[0]}}})();
+return{key,move,go,use,mount,off,bell,ST,G,get on(){return on},get v(){return v},get h(){return h},get near(){const P=me()||{x:Shop.home[0],z:Shop.home[1]};return on?null:ST.slice().sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z)).map(q=>({x:q.x,z:q.z+(q.z>-11?.9:-.9)}))[0]}}})();

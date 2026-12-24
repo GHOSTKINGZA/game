@@ -7,7 +7,8 @@ const T3=THREE,PI=Math.PI,st=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));ret
 const BN=[['hips',-1,0,.88,0],['spine',0,0,1.0,0],['chest',1,0,1.17,0],['neck',2,0,1.49,-.005],['head',3,0,1.728,0],
  ['armL',2,-1,1.41,0],['foreL',5,-1,1.13,0],['handL',6,-1,.875,0],['armR',2,1,1.41,0],['foreR',8,1,1.13,0],['handR',9,1,.875,0],
  ['legL',0,-.098,.86,0],['shinL',11,-.098,.47,0],['footL',12,-.098,.085,0],['toeL',13,-.098,.03,.095],['legR',0,.098,.86,0],['shinR',15,.098,.47,0],['footR',16,.098,.085,0],['toeR',17,.098,.03,.095],
- ['hair1',4,0,1.616,-.15],['hair2',19,0,1.4,-.17]],B={};BN.forEach((b,i)=>B[b[0]]=i);
+ ['hair1',4,0,1.616,-.15],['hair2',19,0,1.4,-.17],
+ /* fingers (two joints, all four move together) and thumb */['f1L',7,-1,.79,.002],['f2L',21,-1,.752,.002],['thL',7,-1,.848,.026],['f1R',10,1,.79,.002],['f2R',24,1,.752,.002],['thR',10,1,.848,.026]],B={};BN.forEach((b,i)=>B[b[0]]=i);
 const SX=f=>f?.17:.194;   /* shoulder joint */
 const SLOT=['skin','shirt','trim','pants','belt','shoe','sole','hair','coat','lapel','apron','white','tie','bow','sock','legs','bag','dark'],SI={};SLOT.forEach((n,i)=>SI[n]=i);
 /* ---- piece builder: rings swept along y (body, limbs) or z (shoes). ring=[along, x, other, rx, front/up, back/down] ---- */
@@ -62,11 +63,11 @@ function sleeve(f,hi,long,slot,d){return piece('sl'+f+hi+long+slot+d,()=>both(s=
   const P=loft(R,{seg:hi?14:8,sub:hi?3:1,c0:'open',c1:'dome',round:.4,s:(X,y,z)=>[slot,fold(y,1.13,.06,150,long?.2:0)*fold(y,1.36,.04,120,.12)],w:wArm(s),d:(X,y,z)=>hi?[0,0,.003*Math.sin(y*150)*ga(y-1.12,.05)*(long?1:0)]:[0,0,0]});P.forEach(p=>{for(let i=0;i<p.uv.length;i+=2)p.uv[i]=.5+p.uv[i]*.4});
   if(long){P.push(...loft([[.872,x,0,q[4]+.012+d,q[4]+.014+d,q[4]+.014+d],[.9,x,0,q[4]+.016+d,q[4]+.017+d,q[4]+.017+d]],{seg:hi?14:8,sub:1,c0:'open',s:'trim',w:wArm(s)}));}return P}).flat())}
 function arms(f,hi,long){return piece('arm'+f+hi+long,()=>both(s=>{const x=s*SX(f),q=armR(f),P=long?loft([[.862,x,0,q[4]-.003,q[4]+.002,q[4]+.002],[.91,x,0,q[4],q[4]+.003,q[4]+.003]],{seg:hi?12:7,sub:1,s:'skin',w:wArm(s)}):loft([[.862,x,0,q[4]-.003,q[4]+.002,q[4]+.002],[.95,x,0,q[4]+.004,q[4]+.007,q[4]+.006],[1.06,x,0,q[3],q[3]+.003,q[3]+.002],[1.13,x,-.002,q[2]-.003,q[2]-.003,q[2]],[1.25,x,0,q[1]-.002,q[1]+.002,q[1]+.002],[1.34,x,0,q[0]-.006,q[0]-.004,q[0]-.004]],{seg:hi?12:7,sub:hi?2:1,s:(X,y,z)=>['skin',1-.12*ga(y-1.13,.02)*(z>0?1:0)],w:wArm(s)});
-  const H=B[s<0?'handL':'handR'],o={s:'skin',w:H};   /* palm toward the thigh, thumb forward */
+  const H=B[s<0?'handL':'handR'],o={s:'skin',w:H},K=B[s<0?'f1L':'f1R'],wf=(X,y)=>{const a=st(.802,.778,y),b=st(.764,.74,y);return[[H,1-a],[K,a*(1-b)],[K+1,a*b]]},wt=(X,y)=>{const a=st(.86,.835,y);return[[H,1-a],[K+2,a]]};   /* palm toward the thigh, thumb forward */
   P.push(...loft([[.79,x-s*.004,.002,.0125,.036,.034],[.825,x-s*.002,.002,.0165,.038,.034],[.872,x,0,.0165,.024,.024]],{seg:hi?12:7,sub:hi?2:1,...o}));
-  if(hi){[[.026,.071,.0088],[.009,.08,.0092],[-.008,.074,.009],[-.0245,.06,.0078]].forEach(([z,l,r])=>P.push(...loft([[.79-l,x-s*.021,z*1.05,r*.8,r*.8,r*.8],[.79-l*.5,x-s*.011,z*1.03,r,r,r],[.795,x-s*.003,z,r*1.05,r*1.05,r*1.05]],{seg:7,sub:2,...o})));
-   P.push(...loft([[.785,x-s*.018,.056,.0085,.0085,.0085],[.812,x-s*.009,.049,.0105,.0105,.0105],[.85,x,.024,.012,.012,.012]],{seg:7,sub:2,...o}))}
-  else P.push(...loft([[.722,x-s*.018,0,.009,.026,.026],[.79,x-s*.004,0,.0125,.036,.032]],{seg:6,sub:1,...o}));return P}).flat())}
+  if(hi){[[.026,.071,.0088],[.009,.08,.0092],[-.008,.074,.009],[-.0245,.06,.0078]].forEach(([z,l,r])=>P.push(...loft([[.79-l,x-s*.021,z*1.05,r*.8,r*.8,r*.8],[.79-l*.5,x-s*.011,z*1.03,r,r,r],[.795,x-s*.003,z,r*1.05,r*1.05,r*1.05]],{seg:7,sub:3,...o,w:wf})));
+   P.push(...loft([[.785,x-s*.018,.056,.0085,.0085,.0085],[.812,x-s*.009,.049,.0105,.0105,.0105],[.85,x,.024,.012,.012,.012]],{seg:7,sub:2,...o,w:wt}))}
+  else P.push(...loft([[.722,x-s*.018,0,.009,.026,.026],[.79,x-s*.004,0,.0125,.036,.032]],{seg:6,sub:2,...o,w:wf}));return P}).flat())}
 /* legs: trousers (loose) or bare / tights (slim) */
 function legs(f,hi,slim,slot){return piece('leg'+f+hi+slim+slot,()=>{const g=slim?-.006:.006,o={seg:hi?16:9,sub:hi?3:1};const P=both(s=>{const x=s*.098,R=slim?[[.075,x,-.012,.032,.036,.036],[.16,x,-.012,.036,.036,.042],[.3,x,-.012,.05,.046,.062],[.4,x,-.004,.05,.048,.054],[.47,x,0,.052,.054,.05],[.6,x,.002,.066,.07,.066],[.76,x*.98,0,.083,.09,.09],[.88,x*.84,-.004,.076,.088,.098]]:
    [[.062,x,-.004,.056,.066,.062],[.15,x,-.008,.055,.056,.058],[.3,x,-.012,.06,.056,.068],[.4,x,-.004,.062,.06,.064],[.47,x,0,.063,.067,.062],[.6,x,.002,.074,.078,.074],[.76,x*.98,0,.09,.096,.096],[.88,x*.84,-.004,.082,.092,.104]];
@@ -171,7 +172,7 @@ function build(k,maps,HQ){const f=!!k.female,g=new T3.Group(),long=k.style==2||k
  const l1=mk(lo[0],hi&&hi[0],M,C),l2=mk(lo[1],hi&&hi[1],MS,CS),head=b[B.head],face=new T3.Mesh(headGeo(0),MF);face.castShadow=true;face.userData.live=1;face.raycast=()=>{};head.add(face);head.scale.setScalar(1.12);
  const back=new T3.Group();back.position.y=.86-1.17;b[B.chest].add(back);   /* backpack, wings…: measured from the old waist height */
  const arm=n=>{const a=b[B[n]];a.rotation.order='XZY';   /* y = twist of the upper arm */a.userData.fore=b[B[n]+1];return a};
- return{g,skinned:1,bones:b,hips:b[0],body:b[1],chest:b[2],neck:b[3],head,torso:b[2],legs:[b[B.legL],b[B.legR]],knees:[b[B.shinL],b[B.shinR]],feet:[b[B.footL],b[B.footR]],toes:[b[B.toeL],b[B.toeR]],arms:[arm('armL'),arm('armR')],hands:[b[B.handL],b[B.handR]],hair:[b[B.hair1],b[B.hair2]],back,fm:MF,
+ return{g,skinned:1,bones:b,hips:b[0],body:b[1],chest:b[2],neck:b[3],head,torso:b[2],legs:[b[B.legL],b[B.legR]],knees:[b[B.shinL],b[B.shinR]],feet:[b[B.footL],b[B.footR]],toes:[b[B.toeL],b[B.toeR]],arms:[arm('armL'),arm('armR')],hands:[b[B.handL],b[B.handR]],fingers:[[b[B.f1L],b[B.f2L],b[B.thL]],[b[B.f1R],b[B.f2R],b[B.thR]]],hair:[b[B.hair1],b[B.hair2]],back,fm:MF,
   lod:HQ?[l1,l2,[face,headGeo(0),headGeo(1)]]:null,
   /* both detail levels and the bone texture live on the graphics card until freed */
   free(){[l1,l2].forEach(a=>a.slice(1).forEach(q=>q&&q.dispose()));sk.dispose()}}}
@@ -211,8 +212,10 @@ function move(p,f,dt,T){const k=1-Math.exp(-dt*9),w=T.w,rn=T.run,cr=T.crouch,ai=
   if(T.type){x=-.62;z=.06;t=.35;e=-.98+Math.sin(p.t*18+i*2)*.045;hd=Math.sin(p.t*22+i*1.7)*.12}
   if(T.talk&&!T.carry&&!T.wave){const u=p.t*2.1+i*1.9+(p.seed||0),q2=.5+.5*Math.sin(u);x=lp(x,-.42-.18*q2,.85);z=lp(z,.12+.14*q2,.85);t=lp(t,.35-.5*q2,.85);e=lp(e,-1.25+.35*Math.sin(u*1.3),.85);hd=.25*Math.sin(u*1.7)}
   if(T.wave&&i){const u=Math.max(0,Math.sin(p.t*.9+(p.seed||0))),q2=u*u*(3-2*u);x=lp(x,-2.55,q2);z=lp(z,.42,q2);t=lp(t,0,q2);e=lp(e,-.55,q2);a.userData.fore.rotation.z=lp(0,Math.sin(p.t*9)*.42,q2)}else a.userData.fore.rotation.z=0;
-  const kk=w>.5&&!T.carry?Math.min(1,k*2.2):k*.75;a.rotation.x=lp(a.rotation.x,x,kk);a.rotation.z=lp(a.rotation.z,s*(z+(look.coat?.05:0)+(f.skirt=='flare'?.04:0)),kk);a.rotation.y=lp(a.rotation.y,-s*t,kk);a.userData.fore.rotation.x=lp(a.userData.fore.rotation.x,e,kk);f.hands[i].rotation.x=lp(f.hands[i].rotation.x,hd-.08+(act=='hips'?.5:0),kk);a.position.y=.24+.0035*br*(1-w)}
+  const kk=w>.5&&!T.carry?Math.min(1,k*2.2):k*.75;a.rotation.x=lp(a.rotation.x,x,kk);a.rotation.z=lp(a.rotation.z,s*(z+(look.coat?.05:0)+(f.skirt=='flare'?.04:0)),kk);a.rotation.y=lp(a.rotation.y,-s*t,kk);a.userData.fore.rotation.x=lp(a.userData.fore.rotation.x,e,kk);{const h=f.hands[i].rotation;h.x=lp(h.x,hd-.08+(act=='hips'?.5:0),kk);h.y=lp(h.y,0,kk);h.z=lp(h.z,0,kk)}a.position.y=.24+.0035*br*(1-w)}
  if(f.cane){f.cane.visible=!T.carry;f.cane.rotation.set(-(f.arms[1].rotation.x+f.arms[1].userData.fore.rotation.x+f.hands[1].rotation.x+f.chest.rotation.x+f.body.rotation.x),0,-f.arms[1].rotation.z)}
+ /* fingers: loosely curled, closed round whatever is held. p.grip = [left, right] overrides (acts.js) */
+ for(let i=0;i<2;i++)grip(f,i,p.grip?p.grip[i]:T.carry?.3:f.cane&&i?1:act=='phone'&&i?.8:T.type?.42:T.wave&&i?.02:rn>.5?.75:act=='cross'||act=='chin'?.5:.2,Math.min(1,dt*9));
  /* a phone in the hand while the idle calls for it */
  const ph=act=='phone'&&w<.4&&!T.carry&&!T.wave&&!T.talk;if(ph&&!f.phone){f.phone=new T3.Mesh(PHG(),PHM());f.phone.position.set(-.024,-.085,.012);f.phone.userData.live=1;f.hands[1].add(f.phone)}if(f.phone)f.phone.visible=!!ph;
  /* hair trails the walk and swings in turns */
@@ -236,4 +239,5 @@ let WG;function scooter(c){const g=new T3.Group(),D=0x22262e,S=0xaab2bd;if(!WG)W
 function garment(c,f,x,y,z,ry=0){const L=[...torso(f,0,false),...sleeve(f,0,false,'shirt',0)],g=raw(L);g.translate(0,-1.49,0).scale(.86,.86,.26).rotateY(ry).translate(x,y,z);return[[g,c],[new T3.TorusGeometry(.02,.005,5,9,PI*1.4).rotateY(ry).translate(x,y+.045,z),0x9aa3ae],[cyl(.006,.006,.26,5).rotateZ(PI/2).rotateY(ry).translate(x,y-.02,z),0xb98a5a]]}
 /* shop-window dummy wearing an outfit */
 function dummy(top,bottom,sk){const f=true,P=[[raw(torso(f,0,true)),top],[raw(sleeve(f,0,false,'shirt',0)),top],[raw(arms(f,0,false)),0xe9e2da],[raw(neck(f,0)),0xe9e2da],[raw(legs(f,0,sk?1:0,'pants')),sk?0xe9e2da:bottom],[raw(pelvis(f,0,'pants',false)),bottom],[headGeo(0).clone().translate(0,HY,0),0xe9e2da],[cyl(.24,.26,.04,20).translate(0,.02,0),0xc9cfd8],[cyl(.012,.012,.9,6).translate(0,.45,-.06),0x9aa3ae]];if(sk)P.push([raw(skirt('flare',0)),bottom]);return solid(P)}
-return{build,move,IDLE,ARM,solid,scooter,garment,dummy}})();
+const grip=(f,i,k,a=1)=>{const q=f.fingers&&f.fingers[i];if(!q)return;const s=i?-1:1,o=q[0].rotation;o.z=lp(o.z,s*k*1.35,a);q[1].rotation.z=lp(q[1].rotation.z,s*k*1.6,a);const t=q[2].rotation;t.x=lp(t.x,k*.55,a);t.z=lp(t.z,s*k*.8,a)};
+return{build,move,grip,IDLE,ARM,solid,scooter,garment,dummy}})();

@@ -1,4 +1,5 @@
 /* ชื่อปุ่มตามตำแหน่งบนคีย์บอร์ด (e.code) — ใช้ได้ทุกภาษา เช่นแป้นไทย ไ ห ก ด = W A S D */
+addEventListener('keydown',e=>{if(window.Ride)Ride.key(e)},true);
 function keyName(e){const c=e.code||'';if(c.startsWith('Key'))return c.slice(3).toLowerCase();if(c=='Space')return ' ';if(c.startsWith('Shift'))return 'shift';if(c.startsWith('Control'))return 'control';if(c.startsWith('Digit'))return c.slice(5);return (e.key||'').toLowerCase()}
 /* game.js — โต๊ะประกอบคอม: สถานะเกม, ฉาก 3D ของเคส, กติกาการประกอบ */
 const $=i=>document.getElementById(i),cv=$('cv');
