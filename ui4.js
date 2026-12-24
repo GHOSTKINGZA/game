@@ -105,7 +105,7 @@ function swap(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,
  list.forEach(n=>{RX.lastIndex=0;const f=document.createElement('span');f.innerHTML=n.nodeValue.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]).replace(RX,(m,k)=>svg(E[k]));n.replaceWith(...f.childNodes)})}
 /* left panel can be folded to a single button; the choice is remembered */
 const fold={vs:false,vb:true},FK={vs:'pcsim2_fold',vb:'pcsim2_foldb'},fv=()=>s.view=='bench'?'vb':'vs';for(const v in FK)try{const x=localStorage[FK[v]];if(x)fold[v]=x=='1'}catch(e){}   /* the bench starts folded: the case needs the room */
-function foldBtn(){const e=document.getElementById('side');if(!e||!e.childElementCount)return;e.classList.toggle('fold',fold[fv()]);
+function foldBtn(){const e=document.getElementById('side');if(!e||!e.childElementCount)return;e.classList.toggle('fold',window.UI7&&UI7.on?!document.documentElement.dataset.book:fold[fv()]);
  if(e.querySelector(':scope>.sfold'))return;const b=document.createElement('button');b.type='button';b.className='sfold';
  const paint=()=>{const th=s.lang!='en',folded=fold[fv()];b.textContent=folded?(s.view=='bench'?(th?'📋 ข้อมูลงาน':'📋 Job info'):th?'▸ แสดงแผง':'▸ Show panel'):'▾';b.setAttribute('aria-label',folded?b.textContent:th?'ซ่อนแผง':'Hide panel');b.setAttribute('aria-expanded',!folded);swap(b)};
  b.onclick=()=>{const v=fv(),f=fold[v]=!fold[v];try{localStorage[FK[v]]=f?'1':'0'}catch(x){}e.classList.toggle('fold',f);paint()};paint();e.prepend(b)}

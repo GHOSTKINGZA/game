@@ -1,0 +1,213 @@
+/* ui7.css — "keycap" look: white keycaps on a dark key tray, a till display for numbers, the picture fills the screen.
+   Loads last and works only under html[data-ui=key] (ui7.js). One amber key at a time = "press this next" · a key pushed in and dark = where you are now · red = menu.
+   A keycap is one element: its border is the wall, its background the face. :where() keeps the base rules as weak as those in ui6.css, so windows with their own style keep it. */
+#lcd7,#nav7,#mini7{display:none}
+html:root[data-theme]:where([data-ui=key]){--px:"K2D","Kanit","Sarabun",system-ui,sans-serif;--rd:"K2D","Kanit","Sarabun",system-ui,sans-serif;--num:"Chakra Petch","K2D","Kanit",system-ui,sans-serif;--r:14px;
+ --soft:0 3px 0 #14181b,0 12px 22px rgba(16,20,24,.34);--plate:#2b3237;--lcd:#b9c6a2;--ink:#20291a;--g:clamp(12px,2vw,28px);
+ --kw:#b4b9b7;--k1:#dde0dd;--k2:#eff0ed;--k3:#e8eae6;--kh:#fff;--kx:#2b3237}
+html:root[data-theme=light]:where([data-ui=key]){--bg:#cfd4cf;--p:#e9ebe7;--p2:#daded9;--p3:#c6ccc6;--glass:#e9ebe7fd;--tx:#2b3237;--mu:#525d64;--bd:#c6ccc6;--ln:#8e9892;--ac:#c98a14;--on-ac:#2b1d02;--ac2:#a8431f;--coin:#85560a;--ok:#2f7a4c;--wr:#c98a14;--bad:#b8432a;--shd:rgba(16,20,24,.25)}
+html:root[data-theme=dark]:where([data-ui=key]){--bg:#171b1e;--p:#2b3237;--p2:#363f45;--p3:#485259;--glass:#2b3237fd;--tx:#eef1ed;--mu:#aab4b7;--bd:#3e474d;--ln:#6d7a81;--ac:#f0b93f;--on-ac:#2b1d02;--ac2:#f0a183;--coin:#f3c866;--ok:#8fd0a5;--wr:#f0b93f;--bad:#f0927c;--shd:rgba(0,0,0,.4)}
+
+/* ---------- the keycap ---------- */
+html:where([data-ui=key]) button{--tx:var(--kx);--mu:#525d64;border:solid var(--kw);border-width:2px 4px 7px;border-radius:12px;padding:6px 12px;color:var(--kx);background:linear-gradient(var(--k1),var(--k2) 50%,var(--k3)) padding-box,var(--kw) border-box;box-shadow:inset 0 1.5px 0 var(--kh),0 1px 0 #0e1113;font-weight:600;transition:none}
+html:where([data-ui=key]) button:hover:not(:disabled){border-color:var(--kw);background:linear-gradient(var(--k2),#fff 50%,var(--k2)) padding-box,var(--kw) border-box;box-shadow:inset 0 1.5px 0 var(--kh),0 1px 0 #0e1113}
+html:where([data-ui=key]) button:active:not(:disabled){transform:translateY(3px);border-bottom-width:4px;margin-bottom:3px;box-shadow:inset 0 1.5px 0 var(--kh)}
+html:where([data-ui=key]) button.go,html:where([data-ui=key]) #menu button.go,html[data-theme]:where([data-ui=key]) button.go:hover:not(:disabled),html[data-ui=key] body #act,html[data-ui=key] #acts button,html[data-ui=key] #tray .it.nx,html[data-ui=key] #tray .tl.nx,html[data-ui=key] #tray .seg button.nx{--kw:#b97f12;--k1:#f1c35b;--k2:#fad98f;--k3:#f6ce76;--kh:#ffecc0;--kx:#2b1d02;--mu:#5c4206;color:var(--kx);border-color:var(--kw);background:linear-gradient(var(--k1),var(--k2) 50%,var(--k3)) padding-box,var(--kw) border-box}
+html:where([data-ui=key]) button.on,html:where([data-ui=key]) .nav button.on,html:where([data-ui=key]) .seg button.on,html:where([data-ui=key]) #cams button.on,html:where([data-ui=key]) #cams button.fun.on,html:where([data-ui=key]) #menu button.on,html[data-ui=key] #tray .tl.sel,html[data-ui=key] #tray .it.sel,html[data-ui=key] #tray .seg button.on{--kw:#252b2f;--k1:#4b555b;--k2:#59646a;--k3:#535e64;--kh:#75818a;--kx:#fff;--mu:#d3dadb;color:#fff;border-color:var(--kw);background:linear-gradient(var(--k1),var(--k2) 50%,var(--k3)) padding-box,var(--kw) border-box;box-shadow:inset 0 1.5px 0 var(--kh)}
+html:where([data-ui=key]) button.warn,html[data-ui=key] #hd .morebtn{--kw:#a83e20;--k1:#d9583a;--k2:#e46b4b;--k3:#de6243;--kh:#f29b80;--kx:#2a0d04;color:var(--kx);border-color:var(--kw);background:linear-gradient(var(--k1),var(--k2) 50%,var(--k3)) padding-box,var(--kw) border-box}
+html:where([data-ui=key]) button:disabled{opacity:.55}
+html:where([data-ui=key]) button:focus-visible{outline:3px solid #f0b93f;outline-offset:2px}
+html:where([data-ui=key]) :is(.money,.clk,#timer,.lcd,.tm2,kbd,input[type=number]){font-family:var(--num);font-weight:600}
+html:where([data-ui=key]) kbd{color:var(--kx);background:var(--k2);border-color:var(--kw)}
+html:where([data-ui=key]) :is(h1,h2,h3){font-weight:700}
+
+/* ---------- the page: picture behind, everything else lies on it ---------- */
+html[data-ui=key] body{overflow:hidden;background:#1b2024}
+html[data-ui=key] body .app{position:fixed;inset:0;z-index:0;box-sizing:border-box;display:grid;width:auto;max-width:none;height:auto;margin:0;padding:var(--g);padding-top:max(var(--g),env(safe-area-inset-top));padding-bottom:max(var(--g),env(safe-area-inset-bottom));gap:10px;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr);justify-items:start;align-items:end;pointer-events:none}
+html[data-ui=key] body .app>*,html[data-ui=key] .app>.main>:not(.stage){pointer-events:auto;z-index:2}
+html[data-ui=key] body .app>.main{display:contents}
+html[data-ui=key] body .stage{pointer-events:auto;position:fixed;inset:0;z-index:0;margin:0;border:0;border-radius:0;box-shadow:none;background:#1b2024}
+html[data-ui=key] body .stage #cv{width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto}
+html[data-ui=key] #hd{position:fixed;top:max(var(--g),env(safe-area-inset-top));right:var(--g);z-index:6;display:block;width:auto;padding:0;background:none}
+html[data-ui=key] #hd>:not(.morebtn,#more){display:none}
+
+/* display */
+html[data-ui=key] #lcd7,html[data-ui=key] #step{box-sizing:border-box;border:10px solid var(--plate);border-radius:18px;background:var(--lcd);color:var(--ink);box-shadow:inset 0 3px 7px rgba(30,40,20,.45),0 3px 0 #14181b,0 12px 22px rgba(16,20,24,.4);backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-ui=key] #lcd7{grid-area:1/1;display:flex;flex-direction:column;gap:1px;width:260px;padding:9px 16px 10px;pointer-events:none;font:600 15px/1.3 var(--px)}
+#lcd7 b{font:700 36px/1.08 var(--num);letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}#lcd7 span{display:flex;gap:12px;white-space:nowrap}#lcd7 i{font-style:normal}
+
+/* key tray */
+html[data-ui=key] #nav7:not(:empty),html[data-ui=key] .vb.job:not(.x) #tray .tabs{box-sizing:border-box;display:flex;gap:6px;padding:10px 12px 12px;border:0;border-radius:24px;background:var(--plate);box-shadow:0 4px 0 #14181b,0 16px 28px rgba(16,20,24,.42)}
+html[data-ui=key] #nav7{grid-area:4/1}
+html[data-ui=key] #mini7:not(:empty){position:fixed;z-index:6;top:max(var(--g),env(safe-area-inset-top));right:calc(var(--g) + 92px);display:flex;gap:8px}
+html[data-ui=key] :is(#nav7,#mini7) button,html[data-ui=key] #hd .morebtn,html[data-ui=key] .vb.job #tray .tabs button{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;box-sizing:border-box;margin:0;border-width:4px 7px 14px;border-radius:16px;font:700 17px/1.2 var(--px);text-align:left;white-space:nowrap}
+html[data-ui=key] #nav7 button{width:146px;height:104px;padding:9px 12px 8px;font-size:19px}
+html[data-ui=key] #nav7 .ic,html[data-ui=key] #mini7 .ic,html[data-ui=key] .vb.job #tray .tabs .ic{width:25px;height:25px;margin:0;align-self:flex-end;flex:none}
+html[data-ui=key] #nav7 kbd{position:absolute;left:12px;top:8px;padding:0;border:0;background:none;color:inherit;font:600 15px/1.2 var(--num)}
+html[data-ui=key] :is(#nav7,#mini7) button em{position:absolute;right:-8px;top:-10px;min-width:24px;height:24px;border-radius:99px;display:grid;place-items:center;background:#d9583a;color:#fff;font:700 14px/1 var(--num);box-shadow:0 2px 0 #6e2510}
+html[data-ui=key] :is(#nav7,#mini7) u{display:none;text-decoration:none}
+/* pushed in: 7px lower, the wall in front all but gone */
+html[data-ui=key] :is(#nav7,#mini7) button.on,html[data-ui=key] .vb.job #tray .tabs :is(.tl.sel,.seg button.on),html[data-ui=key] :is(#nav7,#mini7,#hd) button:active:not(:disabled),html[data-ui=key] .vb.job #tray .tabs button:active:not(:disabled){transform:none;margin:7px 0 0;border-bottom-width:7px;box-shadow:inset 0 1.5px 0 var(--kh)}
+html[data-ui=key] #nav7 button.on,html[data-ui=key] #nav7 button:active{height:97px}
+html[data-ui=key] #hd .morebtn{width:84px;height:78px;padding:6px 9px;font-size:0;justify-content:space-between}
+html[data-ui=key] #hd .morebtn .ic{display:none}html[data-ui=key] #hd .morebtn::before{content:'Esc';font:600 14px/1.2 var(--num)}html[data-ui=key] #hd .morebtn::after{content:'เมนู';font:700 17px/1.2 var(--px)}html[data-ui=key]:lang(en) #hd .morebtn::after{content:'Menu'}
+html[data-ui=key] #hd .morebtn:active{height:71px}
+html[data-ui=key] #hd #more{position:absolute;top:calc(100% + 10px);right:0;left:auto;width:230px;padding:10px;border:0;border-radius:18px;background:var(--plate);box-shadow:0 4px 0 #14181b,0 16px 28px rgba(16,20,24,.42)}
+html[data-ui=key] #mini7 button{width:84px;height:78px;padding:5px 7px;font-size:15px}
+
+/* the amber key and the note above it */
+html[data-ui=key] body #act,html[data-ui=key] body #acts button{left:auto;right:var(--g);bottom:max(var(--g),env(safe-area-inset-bottom));transform:none;box-sizing:border-box;border-style:solid;border-width:4px 8px 16px;border-radius:20px;color:var(--kx);box-shadow:inset 0 1.5px 0 var(--kh),0 2px 0 #6f4b08,0 14px 24px rgba(16,20,24,.4)}
+html[data-ui=key] body #act{align-items:flex-end;justify-content:flex-start;width:clamp(210px,22vw,314px);max-width:none;min-height:124px;padding:38px 18px 12px;font:700 24px/1.2 var(--px)}
+html[data-ui=key] #act::before{content:'F';position:absolute;left:18px;top:11px;font:600 16px/1.2 var(--num)}
+html[data-ui=key] #act .e{position:absolute;right:14px;top:10px;font-size:24px;line-height:1}html[data-ui=key] #act .e .ic{width:28px;height:28px}
+html[data-ui=key] #act small{position:absolute;left:-8px;right:-8px;bottom:calc(100% + 16px);padding:9px 16px 10px;border-radius:14px;background:var(--plate);color:#fff;opacity:1;font:500 16px/1.35 var(--px);box-shadow:0 2px 0 #14181b,0 8px 16px rgba(16,20,24,.32)}html[data-ui=key] #act small b{display:block;font-size:18px;font-weight:700}
+html[data-ui=key] body #act:active{border-top-width:12px;border-bottom-width:8px}
+html[data-ui=key] #act .g{border-radius:0 0 10px 10px;background:#7a5206}
+html[data-ui=key] #acts{left:auto;right:var(--g);bottom:max(var(--g),env(safe-area-inset-bottom));transform:none;align-items:flex-end;gap:10px}
+html[data-ui=key] body #acts button{position:static;min-height:74px;padding:12px 20px;font:700 20px/1.2 var(--px)}
+
+/* notes on the picture */
+html[data-ui=key] #toast{top:calc(var(--g) + 8px);background:var(--plate);color:#fff;border-radius:14px;padding:10px 18px;font:600 16px/1.4 var(--px);box-shadow:0 2px 0 #14181b,0 8px 16px rgba(16,20,24,.32)}
+html[data-ui=key] body #hint{position:absolute;left:var(--g);right:auto;top:auto;bottom:calc(var(--g) + 142px);transform:none;width:auto;max-width:min(560px,46vw);min-height:0;margin:0;padding:8px 14px;border-radius:12px;background:var(--plate);color:#fff;text-align:left;font:500 15px/1.4 var(--px);box-shadow:0 2px 0 #14181b}
+html[data-ui=key] body #hint:empty,html[data-ui=key][data-book] body #hint,html[data-ui=key] body.bmore #hint,html[data-ui=key]:not([data-walk]) body.vs #hint{display:none}
+html[data-ui=key] #timer{display:none!important}
+html[data-ui=key] body #hud2{top:calc(var(--g) + 92px);right:var(--g)!important}html[data-ui=key] #hud2 .tm2{display:none}
+html[data-ui=key]:not([data-walk]) #way:not(.go){display:none!important}
+html[data-ui=key] #way{filter:drop-shadow(0 3px 0 #14181b)}
+html[data-ui=key] body #surv{left:var(--g);right:auto;top:calc(var(--g) + 118px);bottom:auto!important;align-items:flex-start;gap:6px;font-family:var(--num)}
+html[data-ui=key] #surv .b{background:var(--plate);color:#fff;border-radius:10px;padding:6px 10px 6px 8px;font:600 14px/1 var(--num)}html[data-ui=key] #surv .b>span:first-child{color:#dfe5e3}html[data-ui=key] #surv .t{background:#4b555b}html[data-ui=key] body #surv .b.low{transform:none}
+html[data-ui=key]:not([data-walk]) #surv .b:not(.low){display:none}
+html[data-ui=key] body #hotbar{left:auto;right:calc(var(--g) + 92px + var(--mini,0px));top:max(var(--g),env(safe-area-inset-top));bottom:auto}html[data-ui=key] #hotbar .pop{left:auto;right:0;top:calc(100% + 10px);bottom:auto}
+html[data-ui=key] body #hotbar .bag{border:solid var(--kw);border-width:4px 7px 14px;border-radius:16px;height:78px;padding:6px 10px;background:linear-gradient(var(--k1),var(--k2) 50%,var(--k3)) padding-box,var(--kw) border-box;box-shadow:inset 0 1.5px 0 var(--kh)}
+html[data-ui=key] #warn2{top:calc(var(--g) + 4px)}
+html[data-ui=key] body #tl{left:calc(var(--g) + 276px);top:calc(var(--g) + 4px);transform:none;align-items:flex-start}html[data-ui=key] body.vb.job #tl{top:calc(var(--g) + 130px)}
+
+html[data-ui=key] .vb.job #toast{top:calc(var(--g) + 140px)}html[data-ui=key] .kid.vb.job #toast,html[data-ui=key] body.kid.vb.job #tl{top:calc(var(--g) + 184px)}
+
+/* ---------- shop book: side panel with the camera keys under it ---------- */
+html[data-ui=key] body #side{grid-area:2/1;display:block;align-self:end;box-sizing:border-box;width:min(330px,calc(100vw - 2*var(--g)));height:auto;min-height:0;max-height:100%;overflow:hidden auto;padding:12px;border:10px solid var(--plate);border-radius:22px;background:var(--glass);box-shadow:0 4px 0 #14181b,0 16px 28px rgba(16,20,24,.42)}   /* --glass, not --p: Chrome leaves a hole in the picture behind a fully opaque scrolling panel */
+html[data-ui=key] body #side>.sfold,html[data-ui=key]:not([data-book]) body #side,html[data-ui=key]:not([data-book]) body:not(.bmore) #cams{display:none!important}
+html[data-ui=key] body #cams{grid-area:3/1;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;box-sizing:border-box;max-width:calc(100vw - 2*var(--g));padding:9px 10px 10px;border-radius:18px;background:var(--plate);color:#dfe5e3;box-shadow:0 4px 0 #14181b}
+html[data-ui=key][data-ui][data-ui][data-ui] body #cams button{margin:0;color:var(--kx);opacity:1;text-shadow:none;border:solid var(--kw);border-width:2px 4px 7px;background:linear-gradient(var(--k1),var(--k2) 50%,var(--k3)) padding-box,var(--kw) border-box;box-shadow:inset 0 1.5px 0 var(--kh)}html[data-ui=key] body #cams button :is(.ic,b){color:inherit;opacity:1}html[data-ui=key] body #cams select{color:var(--tx)}html[data-ui=key] body.vb #cams{max-width:calc(100vw - 2*var(--g) - clamp(210px,22vw,314px) - 24px)}html[data-ui=key] body.vb #cams button:not(.big){flex-direction:row;gap:6px;font-size:15px;padding:6px 12px}
+html[data-ui=key] #cams :is(.sep,.keys),html[data-ui=key] .vs #cams button[onclick*=togglePOV]{display:none}
+/* rows in lists are words on paper, not keys */
+html[data-ui=key] body #side :is(.up4,.qa5 button,.q5>summary){--tx:inherit;--mu:inherit;color:var(--tx);border:0;background:none;box-shadow:none;margin:0}
+html[data-ui=key] body #side :is(.up4,.qa5 button,.q5>summary):hover{background:var(--p2)}
+
+html[data-ui=key] #side #pw{--kw:#b4b9b7;--k1:#dde0dd;--k2:#eff0ed;--k3:#e8eae6;--kh:#fff;--kx:#2b3237;color:var(--kx);border:solid var(--kw);border-width:2px 4px 7px;background:linear-gradient(var(--k1),var(--k2) 50%,var(--k3)) padding-box,var(--kw) border-box;box-shadow:inset 0 1.5px 0 var(--kh)}html[data-ui=key] #side #pw .ic{color:#c0422a}
+
+/* ---------- bench ---------- */
+html[data-ui=key] body.vb #tray{grid-area:4/1;position:static;display:block;width:auto;max-width:100%;margin:0;padding:0;background:none;box-shadow:none;overflow:visible}html[data-ui=key] body #tray:empty,html[data-ui=key][data-walk] body #tray,html[data-ui=key][data-walk] body #step{display:none!important}
+html[data-ui=key] body.vb #tray .tabs{flex-wrap:nowrap;justify-content:flex-start;align-items:flex-end;overflow:visible;margin:0}
+html[data-ui=key] #tray .tabs :is(.seg,.tools,.ext){display:flex;flex-wrap:nowrap;gap:6px;margin:0;padding:0;border:0;background:none}html[data-ui=key] #tray .tabs :is(.tools,.ext){margin-left:8px}
+html[data-ui=key] body.vb #tray .tabs :is(small,.wal,.opn1){display:none}
+html[data-ui=key] .vb.job #tray .tabs button{color:var(--kx);opacity:1;border-color:var(--kw);background:linear-gradient(var(--k1),var(--k2) 50%,var(--k3)) padding-box,var(--kw) border-box;box-shadow:inset 0 1.5px 0 var(--kh),0 1px 0 #0e1113;width:clamp(60px,6.5vw,94px);height:88px;padding:7px 8px 6px;font-size:clamp(12px,1.12vw,16px)}
+html[data-ui=key] .vb.job #tray .tabs :is(.tl.sel,.seg button.on,button:active){height:81px}
+html[data-ui=key] #tray .tools .tl::before,html[data-ui=key] #tray .ext button:first-of-type::before{position:absolute;left:9px;top:6px;font:600 14px/1.2 var(--num)}
+#tray .tools .tl:nth-of-type(1)::before{content:'1'}#tray .tools .tl:nth-of-type(2)::before{content:'2'}#tray .tools .tl:nth-of-type(3)::before{content:'3'}#tray .ext button:first-of-type::before{content:'Z'}
+html:not([data-ui=key]) #tray :is(.tools .tl,.ext button)::before{content:none}
+html[data-ui=key] #tray .ext .go{--kw:#b4b9b7;--k1:#dde0dd;--k2:#eff0ed;--k3:#e8eae6;--kh:#fff;--kx:#2b3237}
+html[data-ui=key] #tray .ext .pwr .ic{color:#c0422a}
+html[data-ui=key] .vb.job #tray .tabs button:disabled>*{opacity:.4}html[data-ui=key] .vb.job #tray .tabs button:not(:has(.ic)){justify-content:flex-end}
+html[data-ui=key] .vb.job #tray .tabs .dots{align-self:flex-end;font:700 20px/1 var(--num)}html[data-ui=key] .vb.job #tray .tabs button:has(.dots){justify-content:space-between}
+/* parts: a column of wide keys under the display */
+html[data-ui=key] body.vb #tray .shelf{position:absolute;left:var(--g);top:calc(var(--g) + 126px);bottom:auto;width:260px;max-height:calc(100dvh - 2*var(--g) - 256px);box-sizing:border-box;display:flex;flex-direction:column;gap:7px;padding:10px 10px 12px;border-radius:22px;background:var(--plate);box-shadow:0 4px 0 #14181b,0 16px 28px rgba(16,20,24,.42)}
+html[data-ui=key][data-book] body.vb #tray .shelf{display:none!important}
+html[data-ui=key] body.vb #tray .shelf .cats{padding:0;gap:4px;background:none;box-shadow:none;flex:none}
+html[data-ui=key] body.vb #tray .shelf .cat{--kw:#1c2124;--k1:#3b444a;--k2:#424c52;--k3:#3e484e;--kh:#59646a;--kx:#e6eae7;color:var(--kx);border-width:2px 3px 5px;border-radius:10px;padding:4px 0 3px;font:600 12px/1.25 var(--px)}
+html[data-ui=key] body.vb #tray .shelf .cat.on{--kw:#b4b9b7;--k1:#dde0dd;--k2:#eff0ed;--k3:#e8eae6;--kh:#fff;--kx:#2b3237;border-color:var(--kw);box-shadow:inset 0 1.5px 0 var(--kh)}
+html[data-ui=key] body.vb #tray .row{padding:0;gap:6px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#6d7a81 transparent}
+html[data-ui=key] #tray .row .it{--tx:var(--kx);--mu:#525d64;--coin:#525d64;flex:none;border:solid var(--kw);border-width:3px 6px 11px;border-radius:14px;color:var(--kx);background:linear-gradient(var(--k1),var(--k2) 50%,var(--k3)) padding-box,var(--kw) border-box;box-shadow:inset 0 1.5px 0 var(--kh)}
+html[data-ui=key] body.vb #tray .row .it:not(.itc){font:700 15px/1.25 var(--px);padding:5px 8px 5px 5px}html[data-ui=key] body.vb #tray .row .it b{background:none}html[data-ui=key] body.vb #tray .row .it small{font:600 14px/1.2 var(--num);color:var(--mu)}
+html[data-ui=key][data-ui][data-ui] body.vb #tray .row .it{border-color:var(--kw)!important;background:linear-gradient(var(--k1),var(--k2) 50%,var(--k3)) padding-box,var(--kw) border-box}html[data-ui=key] body.vb #tray .row .it.dn:not(.itc){border-color:var(--kw)}
+
+html[data-ui=key] #tray .it.nx::before{display:none!important}html[data-ui=key] body.vb #tray .row .it b::after{content:none}html[data-ui=key] #cams .camsel .ic{color:var(--mu)}
+
+/* step display */
+html[data-ui=key][data-ui] body #step{background:var(--lcd);border:10px solid var(--plate);border-radius:18px;color:var(--ink)}html[data-ui=key][data-ui] body #step :not(button,button *){color:var(--ink)}
+html[data-ui=key] body #step{position:absolute;left:calc(var(--g) + 274px);right:calc(var(--g) + 100px + var(--mini,0px));top:max(var(--g),env(safe-area-inset-top));bottom:auto;width:auto;max-width:612px;margin:0;padding:9px 16px 11px;transform:none;font-family:var(--px)}
+html[data-ui=key] #step .sb{display:block;margin:0;font:700 22px/1.25 var(--px);color:var(--ink)}html[data-ui=key] #step .sb span{font:inherit;color:inherit}html[data-ui=key] #step .sb b{display:block;font:700 15px/1.3 var(--num);color:var(--ink);padding:0;background:none}
+html[data-ui=key] #step .pb,html[data-ui=key] .kid5 .kp{height:8px;margin:4px 0;border-radius:2px;background:#9baa83}html[data-ui=key] #step .pb i,html[data-ui=key] .kid5 .kp i{border-radius:2px;background:var(--ink)}
+html[data-ui=key] #step :is(.sa,.sw,.kt,.kt span){color:var(--ink);background:none;border:0;padding:0;margin:0;font:500 15px/1.4 var(--px)}
+html[data-ui=key] #step .ic{color:inherit}
+
+/* ---------- windows: grey plastic, keys inside ---------- */
+html[data-ui=key] :is(.mn:not(.open),.mm:not(.main),#dock,#idle>div){border:10px solid var(--plate);border-radius:24px;background:var(--p);box-shadow:0 4px 0 #14181b,0 20px 36px rgba(16,20,24,.45)}
+html[data-ui=key] #menu{background:rgba(27,32,36,.5)}
+html[data-ui=key] #cz.on{background:rgba(27,32,36,.5);backdrop-filter:none}
+/* title and opening screen already are keys and a till: same plastic as the rest */
+html[data-ui=key] #menu .mm.main,html[data-ui=key] #cz .mn.open{--ks:#b4b9b7;--ke:#0e1113;--k1:#dde0dd;--k2:#eff0ed;--kt:#2b3237;--ki:#4b555b;--kl:#fff}
+html[data-ui=key] #menu .key,html[data-ui=key] #cz .key{border:0;margin:0}
+html[data-ui=key] #menu .key.go,html[data-ui=key] #cz .key.go,html[data-ui=key] #cz .key.lit{--ks:#b97f12;--ke:#6f4b08;--k1:#f1c35b;--k2:#fad98f;--kt:#2b1d02;--ki:#5c4206}
+html[data-ui=key] .desk{background:var(--plate);border-color:var(--plate);--tx:#eef1ed;--mu:#aab4b7}
+html[data-ui=key] .lcd{border-color:#14181b;background:var(--lcd);box-shadow:inset 0 3px 7px rgba(30,40,20,.45)}html[data-ui=key] .lcd i{color:var(--ink)}html[data-ui=key] #cz .lcd input{color:var(--ink);text-shadow:none;font-family:var(--num)}html[data-ui=key] #cz .lcd input::placeholder{color:#5c6b45}
+html[data-ui=key] #mon .mn>small{color:var(--mu)}html[data-ui=key] #mon .sc h2{color:#7dffb0}
+
+/* ---------- touch: the walking stick needs the bottom corners, so the key tray steps aside and the round ✕ ends the walk ---------- */
+html[data-ui=key] body .stage.pad{z-index:0}
+@media not all and (max-width:899px) and (orientation:portrait){html[data-ui=key] body:has(.stage.pad) #nav7{display:none}html[data-ui=key] #pad.on .pexit{display:block}html[data-ui=key] #acts:where(.pad *){left:50%;right:auto;transform:translateX(-50%);align-items:center}html[data-ui=key] body .stage.pad #hint{display:none}}
+html[data-ui=key] #pad button{padding:0}
+@media(pointer:coarse){html[data-ui=key] #nav7 kbd,html[data-ui=key] #act::before,html[data-ui=key] #tray .tabs button::before{display:none!important}}
+
+/* ---------- phone upright: picture on top, tray along the bottom edge ---------- */
+@media(max-width:899px) and (orientation:portrait){
+html[data-ui=key] body{--g:8px}
+html[data-ui=key] body .app{padding:env(safe-area-inset-top) 0 0;gap:0}
+html[data-ui=key] body .stage{position:relative;inset:auto;grid-area:1/1/4/2;align-self:stretch;justify-self:stretch;min-width:0;min-height:0}
+html[data-ui=key] body .stage #cv{position:absolute;inset:0}
+html[data-ui=key] #lcd7{margin:8px;width:min(250px,calc(100vw - 100px))}
+html[data-ui=key] #nav7:not(:empty){width:100vw;padding:8px 8px max(10px,env(safe-area-inset-bottom));border-radius:20px 20px 0 0;box-shadow:none}
+html[data-ui=key] #nav7 button{flex:1;width:auto;min-width:0;height:84px;padding:6px 7px 6px;border-width:3px 5px 11px;font-size:15px}html[data-ui=key] #nav7 button.on,html[data-ui=key] #nav7 button:active{height:77px}
+html[data-ui=key] :is(#nav7,#mini7) button span{display:none}html[data-ui=key] #nav7 u{display:block}
+html[data-ui=key] #hd .morebtn{width:72px;height:70px;padding:4px 7px}html[data-ui=key] #hd .morebtn::after{font-size:15px}html[data-ui=key] #hd .morebtn:active{height:63px}
+html[data-ui=key] #mini7:not(:empty){right:86px;gap:5px}html[data-ui=key] #mini7 button{width:52px;height:70px;align-items:center;justify-content:center;padding:0}html[data-ui=key] #mini7 button .ic{align-self:center}html[data-ui=key] #mini7 button.on,html[data-ui=key] #mini7 button:active:not(:disabled){height:63px}
+html[data-ui=key] body #act{left:8px;right:8px;bottom:10px;width:auto;min-height:88px;padding:14px 18px 12px;border-width:4px 7px 13px;font-size:22px}
+html[data-ui=key] body #acts{right:8px;bottom:10px}html[data-ui=key] body .stage.pad #acts{bottom:150px!important}html[data-ui=key] body #acts button{min-height:62px;font-size:17px;padding:8px 16px}
+html[data-ui=key] body #surv{left:8px;top:112px}html[data-ui=key] body #hud2{top:112px;right:8px!important}html[data-ui=key] body #way .w1{max-width:210px}
+html[data-ui=key] body #hotbar{left:8px;right:auto;top:112px}html[data-ui=key][data-walk] body #hotbar{top:182px}html[data-ui=key] body.vb #hotbar{top:46%}html[data-ui=key] body #hotbar .bag{height:auto;border-width:3px 5px 9px;border-radius:12px;padding:4px 9px}html[data-ui=key] #hotbar .pop{left:0;right:auto}
+html[data-ui=key] #toast{top:118px;max-width:calc(100vw - 32px);font-size:15px}html[data-ui=key] .vb.job #toast,html[data-ui=key][data-walk] #toast{top:214px}
+html[data-ui=key] body #tl{left:auto;right:8px;top:112px;align-items:flex-end}html[data-ui=key][data-walk] body #tl{top:176px}html[data-ui=key] body.vb.job #tl{top:206px}
+html[data-ui=key] .kid.vb.job #toast,html[data-ui=key] body.kid.vb.job #tl{top:300px}html[data-ui=key] #idle{padding-top:120px}html[data-ui=key][data-walk] body.vb #hint{display:none}
+html[data-ui=key] body #side{width:calc(100vw - 16px);margin:0 8px 8px}html[data-ui=key] body #cams,html[data-ui=key] body.vb #cams{max-width:none;margin:0 8px 8px;z-index:3}
+/* bench */
+html[data-ui=key] body.vb.job #lcd7{width:calc(100vw - 96px - var(--mini,0px));padding:6px 10px;border-width:7px}html[data-ui=key] body.vb.job #lcd7 b{font-size:22px}html[data-ui=key] body.vb.job #lcd7 span{font-size:13px;overflow:hidden}html[data-ui=key] body.vb.job #lcd7 b+span{display:none}
+html[data-ui=key] body.vb.job .stage{display:flex;flex-direction:column;align-items:flex-start;padding-top:86px;box-sizing:border-box}
+html[data-ui=key] body.vb.job #step{position:relative;inset:auto;z-index:2;flex:none;width:calc(100vw - 16px);max-width:none;margin:0 8px;padding:6px 12px 8px;border-width:8px}html[data-ui=key] #step .sb{font-size:18px}html[data-ui=key] #step .sb b{font-size:13px}html[data-ui=key] #step :is(.sa,.sw,.kt,.kt span){font-size:14px}
+html[data-ui=key] body.vb.job #hint{position:relative;inset:auto;z-index:2;margin:6px 8px 0;max-width:calc(100vw - 16px);font-size:14px}
+html[data-ui=key] body.vb.job #tray{width:100vw;display:flex;flex-direction:column-reverse;border-radius:20px 20px 0 0;background:var(--plate);z-index:2}
+html[data-ui=key] body.vb.job #tray .tabs{padding:4px 8px max(10px,env(safe-area-inset-bottom));gap:5px;background:none;box-shadow:none;overflow:auto hidden;scrollbar-width:none}
+html[data-ui=key] #tray .tabs :is(.seg,.tools,.ext){gap:5px;flex:none!important}html[data-ui=key] #tray .tabs :is(.tools,.ext){margin:0}
+html[data-ui=key] .vb.job #tray .tabs button{flex:none;width:calc((100vw - 41px)/6);height:70px;padding:4px 2px 4px 4px;border-width:3px 3px 9px;border-radius:12px;font-size:11.5px;letter-spacing:-.01em}html[data-ui=key] .vb.job #tray .tabs :is(.tl.sel,.seg button.on,button:active){height:64px;margin-top:6px;border-bottom-width:4px}html[data-ui=key] .vb.job #tray .tabs .ic{width:21px;height:21px}
+html[data-ui=key] body.vb #tray .shelf{position:static;width:auto;max-height:none;padding:8px 8px 2px;border-radius:0;background:none;box-shadow:none;gap:6px}
+html[data-ui=key] body.vb #tray .shelf .cats{display:flex;flex-wrap:nowrap;margin:0}html[data-ui=key] body.vb #tray .shelf .cat{flex:1;min-width:0;margin:0;display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px}html[data-ui=key] #tray .shelf .cat .ic{width:17px;height:17px;margin:0}html[data-ui=key] #tray .shelf .cat :is(i,.ln){display:none}html[data-ui=key] #tray .shelf .cat .sn{display:block}
+html[data-ui=key] body.vb #tray .row{display:flex;flex-direction:row;flex-wrap:nowrap;margin:0;overflow:auto hidden;scrollbar-width:none}
+html[data-ui=key] body.vb #tray .row .it:not(.itc){flex:0 0 auto;width:172px;min-width:0;min-height:0;box-sizing:border-box;display:grid;grid-template-columns:46px minmax(0,1fr);grid-template-rows:auto auto;column-gap:7px;align-items:center;text-align:left;border-width:2px 4px 8px;font-size:13px}
+html[data-ui=key] body.vb #tray .row .it b{grid-row:1/3;width:46px;height:46px;display:grid;place-items:center}html[data-ui=key] body.vb #tray .row .it b :is(img,svg){width:44px;height:44px}html[data-ui=key] body.vb #tray .row .it span{align-self:end;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}html[data-ui=key] body.vb #tray .row .it small{align-self:start;margin:0}
+html[data-ui=key] :is(.mn:not(.open),.mm:not(.main),#dock,#idle>div){border-width:7px;border-radius:20px}
+}
+
+/* ---------- phone on its side (and very low windows): the same places, smaller keys ---------- */
+@media(max-height:560px) and (orientation:landscape){
+html[data-ui=key] body{--g:10px}html[data-ui=key] body .app{gap:7px}
+html[data-ui=key] #lcd7{width:188px;border-width:7px;border-radius:14px;padding:5px 11px 6px;font-size:12.5px}html[data-ui=key] #lcd7 b{font-size:24px}html[data-ui=key] #lcd7 span{gap:8px}html[data-ui=key] .vb.job #lcd7 b+span{display:none}
+html[data-ui=key] #nav7:not(:empty){padding:7px 8px 8px;border-radius:18px;gap:5px}html[data-ui=key] #nav7 button{width:86px;height:64px;padding:3px 7px 3px;border-width:3px 5px 10px;border-radius:12px;font-size:13px}html[data-ui=key] #nav7 button.on,html[data-ui=key] #nav7 button:active{height:57px}html[data-ui=key] #nav7 .ic{width:19px;height:19px}html[data-ui=key] #nav7 kbd{font-size:12px;left:7px;top:4px}
+html[data-ui=key] :is(#nav7,#mini7) button span{display:none}html[data-ui=key] #nav7 u{display:block}
+html[data-ui=key] #hd .morebtn{width:62px;height:58px;padding:2px 6px;border-width:3px 5px 10px}html[data-ui=key] #hd .morebtn::before{font-size:12px}html[data-ui=key] #hd .morebtn::after{font-size:14px}html[data-ui=key] #hd .morebtn:active{height:51px}html[data-ui=key] #hd #more{max-height:calc(100dvh - 90px);overflow:auto}
+html[data-ui=key] #mini7:not(:empty){right:78px;gap:5px}html[data-ui=key] #mini7 button{width:50px;height:58px;border-width:3px 5px 10px;align-items:center;justify-content:center;padding:0}html[data-ui=key] #mini7 button .ic{align-self:center}html[data-ui=key] #mini7 button.on{height:51px}
+html[data-ui=key] body #act{width:clamp(150px,24vw,230px);min-height:70px;padding:24px 12px 6px;border-width:3px 6px 11px;border-radius:15px;font-size:16px}html[data-ui=key] #act::before{left:12px;top:5px;font-size:13px}html[data-ui=key] #act .e{right:10px;top:4px}html[data-ui=key] #act .e .ic{width:20px;height:20px}html[data-ui=key] #act small{left:-6px;right:-6px;bottom:calc(100% + 10px);padding:5px 10px;font-size:13px}html[data-ui=key] #act small b{font-size:14px}
+html[data-ui=key] body #acts button{min-height:50px;font-size:15px;padding:5px 14px;border-width:3px 6px 10px}
+html[data-ui=key] body #step{left:208px;right:calc(80px + var(--mini,0px));padding:3px 10px 5px;border-width:7px;border-radius:14px}html[data-ui=key] body.vb.job #step{left:208px;right:calc(80px + var(--mini,0px));top:10px;bottom:auto;width:auto;margin:0}html[data-ui=key] #step .sb{font-size:15px;display:flex;flex-direction:row;gap:8px;align-items:baseline}html[data-ui=key] #step .sb b{font-size:13px;white-space:nowrap}html[data-ui=key] #step :is(.sa,.sw){font-size:12.5px;line-height:1.3}html[data-ui=key] #step .pb{height:5px;margin:2px 0}
+html[data-ui=key] body #tl{left:208px;top:12px}html[data-ui=key] body.vb.job #tl{top:88px}
+html[data-ui=key] body #hud2{top:76px}html[data-ui=key] body #surv{left:10px!important;right:auto!important;top:84px!important}html[data-ui=key] #surv .b{padding:4px 8px 4px 6px;font-size:12px}
+html[data-ui=key] body #hotbar{right:calc(78px + var(--mini,0px))}html[data-ui=key] body #hotbar .bag{height:58px;border-width:3px 5px 10px;font-size:0;gap:3px}
+html[data-ui=key] #toast{top:14px}html[data-ui=key] .vb.job #toast{top:96px}html[data-ui=key] body #hint{bottom:98px;font-size:13px}html[data-ui=key] body.vb.job #hint{display:none}
+html[data-ui=key] .vb.job #tray .tabs{padding:7px 8px 8px;gap:4px;border-radius:18px}html[data-ui=key] #tray .tabs :is(.seg,.tools,.ext){gap:4px}html[data-ui=key] #tray .tabs :is(.tools,.ext){margin-left:4px}
+html[data-ui=key] .vb.job #tray .tabs button{width:clamp(50px,6.6vw,64px);height:60px;padding:2px 3px;border-width:3px 3px 8px;border-radius:10px;font-size:11px;letter-spacing:-.01em}html[data-ui=key] .vb.job #tray .tabs :is(.tl.sel,.seg button.on,button:active){height:54px;margin-top:6px;border-bottom-width:4px}html[data-ui=key] .vb.job #tray .tabs .ic{width:18px;height:18px}html[data-ui=key] #tray .tools .tl::before,html[data-ui=key] #tray .ext button:first-of-type::before{left:5px;top:2px;font-size:11px}
+html[data-ui=key] body.vb #tray .shelf{top:84px;width:188px;max-height:calc(100dvh - 180px);padding:6px 6px 8px;border-radius:14px;gap:5px}html[data-ui=key] #tray .shelf .cat :is(.sn,.ln,i){display:none!important}html[data-ui=key] #tray .shelf .cat{display:grid!important;place-items:center;flex:1}
+html[data-ui=key] body.vb #tray .row{display:flex;flex-direction:column;overflow:hidden auto}html[data-ui=key] body.vb #tray .row .it:not(.itc){width:auto;min-width:0;display:grid;grid-template-columns:38px minmax(0,1fr);grid-template-rows:auto auto;column-gap:7px;align-items:center;text-align:left;border-width:2px 4px 7px;font-size:12px}html[data-ui=key] body.vb #tray .row .it b{grid-row:1/3;width:38px;height:38px;display:grid;place-items:center}html[data-ui=key] body.vb #tray .row .it b :is(img,svg){width:36px;height:36px}
+html[data-ui=key] body #side{border-width:7px;border-radius:16px;grid-row:1/3;z-index:4;width:min(330px,50vw)}
+html[data-ui=key] :is(.mn:not(.open),.mm:not(.main),#dock,#idle>div){border-width:7px;border-radius:18px}
+}
+@media(max-width:899px),(max-height:560px){html[data-ui=key][data-book] body #act,html[data-ui=key] body.bmore #act{visibility:hidden}}
+html[data-ui=key] body:has(#cz.on) #toast{top:8px}
+html[data-ui=key] #lcd7:empty{display:none}
