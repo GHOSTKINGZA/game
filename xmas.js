@@ -56,7 +56,7 @@ const heap=(R,n)=>{const l=[];for(let i=0;i<n;i++){const an=i/n*6.28+.4,x=Math.c
 function plant(x,z,h,r,gifts){const t=fir(h,r);t.position.set(x,0,z);S.add(t);t.userData.lamps.forEach(([a,b,c,k])=>lamp(x+a,b,z+c,k));if(gifts){const p=heap(r*.72,gifts);p.position.set(x,0,z);S.add(p)}return t}
 /* outside, on the far pavement facing our door; a small one inside by the counter */
 const TREE=[5.2,-16.55];plant(TREE[0],TREE[1],4.6,1.05,7);Shop.addObst(TREE[0],TREE[1],1.0);
-plant(4.75,3.95,2.2,.62,5);Shop.addObst(4.75,3.95,.7);
+plant(4.66,3.9,2.2,.62,5);Shop.addObst(4.66,3.9,.7);
 
 /* ---------- snowman ---------- */
 {const b=new T3.SphereGeometry(1,24,16),w='#f6f9ff',l=[[b,w,[0,.36,0],null,[.42,.38,.42]],[b,w,[0,.92,0],null,[.3,.29,.3]],[b,w,[0,1.34,0],null,[.21,.205,.21]],[new T3.ConeGeometry(.035,.24,10),'#f08a24',[0,1.34,.3],[Math.PI/2,0,0]],[new T3.CylinderGeometry(.15,.16,.2,20),'#20242c',[0,1.62,0]],[new T3.CylinderGeometry(.25,.25,.02,24),'#20242c',[0,1.52,0]],[new T3.CylinderGeometry(.163,.163,.05,20),'#c62632',[0,1.56,0]],[new T3.TorusGeometry(.2,.05,10,24),'#c62632',[0,1.16,0],[Math.PI/2,0,0]],[new T3.BoxGeometry(.1,.34,.05),'#c62632',[.12,1.0,.24],[-.25,0,.15]]];
