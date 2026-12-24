@@ -328,7 +328,7 @@ const oppH={};for(let i=0;i<10;i++){const x=-27+i*6;oppH[x]=occ(()=>house(x,-21,
  const alley=(x0,x1,zA,zB)=>{const dir=Math.sign(zB-zA),cx=(x0+x1)/2,wd=x1-x0,L=Math.abs(zB-zA),mz=(zA+zB)/2,A={x0,x1,zA,zB,dir,obst:[]};ALLEYS.push(A);const n=++soiN;
   plane(cx,.012,mz,wd,L,conc,0,-Math.PI/2);const PR=[],AC=[[0,zA+dir*1.6],[1,zA+dir*L*.55],[0,zA+dir*L*.75]],lz=zA+dir*L*.4,ly=n==8?3.2:n>1?2.6:3.7,za=Math.min(zA,zB)-(n==8?.42:0),zb=Math.max(zA,zB),busy=k=>[...AC.filter(a=>a[0]==k).map((a,i)=>[a[1],.62,1.5,3.1]),[lz,.1,ly-.3,ly+.2],...(k?[[zA+dir*2.5,1.1,0,1.25]]:[]),...(k?(n>1&&n<8?[[zB-dir*.8,.8,0,1.1]]:[]):n>1&&n<8?[[zB-dir*1.4,1,0,1.3]]:[]),[zA+dir*.45,.75,0,3.4]];   /* what already hangs on a wall or stands against it */
   {const b=Props.bag();Props.put(b,new THREE.BoxGeometry(.05,.13,1.04),'#e4e7ea',WF+.02,2.9,0);[-1,1].forEach(e=>Props.put(b,new THREE.BoxGeometry(.09,.09,.06),'#c3c8cd',WF+.06,2.9,e*.48));PR.push([Props.geo(b),x0,0,mz])}   /* the lamp's holder */
-  PR.push(soiWall(-1,x0,za,zb,0,3.5,{busy:[...busy(0),[mz,.6,2.7,3.1]],door:n!=1&&n!=8}));
+  PR.push(soiWall(-1,x0,za,zb,0,3.5,{busy:[...busy(0),[mz,.6,2.7,3.1],...(n==1?[[-.35,.66,0,2.3]]:[])],door:n!=1&&n!=8}));   /* soi 1 keeps a bare stretch for the hidden panel (glitch.js) */
   if(n==1)PR.push(soiWall(1,x1,-5,-.7,0,3.5,{busy:busy(1)}),soiWall(1,x1,2,4.2,0,3.5,{plain:1}),soiWall(1,x1,-.7,2,2.5,3.5,{plain:1}));else PR.push(soiWall(1,x1,za,zb,0,3.5,{busy:busy(1),door:n==1||n==8||n%2}));   /* shop interiors only have inward-facing walls */if(n<8){box(cx,1.6,zB+dir*.12,wd+.1,3.2,.24,wallT,scene,false);if(n>1){const b=Props.bag(),B=(k,w,h,d,x,y)=>Props.put(b,new THREE.BoxGeometry(w,h,d),k,x,y,d/2);B('#8f8a7e',wd,.36,.09,0,.18);[-1,0,1].forEach(e=>(e||wd>3)&&B('#a7a194',.26,3.2,.13,e*(wd/2-.24),1.6));B('#8a8477',wd+.1,.1,.22,0,3.24);PR.push([Props.geo(b),cx,0,zB,dir>0?Math.PI:0])}}   /* Soi 8 has no end wall: it leads into the park */
   /* ป้ายซอยสีน้ำเงินแบบไทย ที่ปากซอย */
   const px=n==4||n==8?x1-.12:x0+.12,pz=zA-dir*.45;   /* by the soi's inner corner: the outer one is hidden behind the building over the road */box(px,1.5,pz,.08,3,.08,pipeM,scene,false);SOB.push([px,pz,.12]);
@@ -1165,7 +1165,7 @@ function povTick(dt){if(!pov)return false;const p=pov.p,g=p.f.g;if(p.gone){exitP
  const f=(held.w||held.arrowup?1:0)-(held.s||held.arrowdown?1:0),r=(held.d||held.arrowright?1:0)-(held.a||held.arrowleft?1:0);
  if(held.q)pov.yaw+=dt*1.8;if(s.hurt>1.1&&(f||r))pov.yaw+=Math.sin(performance.now()/650)*(s.hurt-1)*.6*dt;   /* stagger */if(held.e)pov.yaw-=dt*1.8;
  const crouch=!!(held.c||held.control),run=!!held.shift&&!crouch&&!(s.hurt>1.5);   /* light injury can still jog */
- const up=pov.y+pov.on;if(!(pov.y>.05)&&!canGo(g.position.x,g.position.z,up,1)){pov.stuckT=(pov.stuckT||0)+dt;if(pov.stuckT>.35){pov.stuckT=0;unstick(g.position)}}else pov.stuckT=0;   /* never trapped: inside a wall/prop after a teleport, faint, crash or a pushing NPC -> step to the nearest open spot */
+ const up=pov.y+pov.on;if(!(pov.y>.05)&&!canGo(g.position.x,g.position.z,up,1)){pov.stuckT=(pov.stuckT||0)+dt;if(pov.stuckT>.35){pov.stuckT=0;const ok=unstick(g.position);dispatchEvent(new CustomEvent('unstuck',{detail:ok}))}}else pov.stuckT=0;   /* never trapped: inside a wall/prop after a teleport, faint, crash or a pushing NPC -> step to the nearest open spot */
  let moving=false;if(f||r){const sp=(crouch?1:run?4.5:2.2)*(s.hurt?.85-.25*(s.hurt-1):1)*(typeof Surv!='undefined'?Surv.slow:1)*dt,fx=Math.sin(pov.yaw),fz=Math.cos(pov.yaw),len=Math.hypot(f,r);
   const mx=(fx*f-fz*r)/len*sp,mz=(fz*f+fx*r)/len*sp,x=g.position.x,z=g.position.z;
   {const near=[...bodies().filter(o=>o!==g).map(o=>[o,.42]),...animals.map(a=>[a.o.g,.3])];   /* the player cannot walk through people or pets, but can always step away */
@@ -1173,6 +1173,7 @@ function povTick(dt){if(!pov)return false;const p=pov.p,g=p.f.g;if(p.gone){exitP
    const close=!canGo(x,z,up);   /* just stepped down beside something: let it shuffle clear */
    slide(g.position,mx,mz,(x,z)=>canGo(x,z,up,close)&&!cars.some(c=>{const n=cd(c,x,z);return n<0&&n<cd(c,g.position.x,g.position.z)})&&!near.some(([o,r])=>{const n=Math.hypot(o.position.x-x,o.position.z-z);return n<r&&n<Math.hypot(o.position.x-g.position.x,o.position.z-g.position.z)}))}moving=Math.hypot(g.position.x-x,g.position.z-z)>sp*.2;
   if(pov.third){const a=Math.atan2(mx,mz);turn(g,a,dt*2.2);Aim.follow(pov,a,dt)}}
+ pov.push=(f||r)&&!moving?(pov.push||0)+dt:0;   /* seconds of walking against something without getting anywhere (glitch.js) */
  if(!pov.third)g.rotation.y=pov.yaw;   /* 3rd person: the body only turns while walking, so the camera can orbit round to see the face */
  if(g.position.x<-5.78&&g.position.x>-6.8&&Math.abs(g.position.z-BDOOR.z)<.5&&!going)goWorkshop();   /* only at our back door, not any spot that far left (e.g. a soi) */
  g.visible=pov.third;p.v=crouch?1:run?4.5:2.2;pov.crouch=crouch;anim(p,dt,moving,{carry:p.carry,run,crouch,air:pov.y>.02});return nearDoor(g)}
