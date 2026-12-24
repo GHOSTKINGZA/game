@@ -167,9 +167,9 @@ function frame(dt,T){const o=io();ssd.visible=hdd();ant.visible=!!o.wifi;esdM.em
 /* CSS */
 const css=document.createElement('style');css.textContent=`.iow{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.iol{flex:1 1 260px;display:flex;flex-direction:column;gap:6px}
 .ioc{display:flex;justify-content:flex-start;width:100%;gap:8px;align-items:center;text-align:left;padding:7px 9px;border-radius:10px;border:2px solid #0002;border-left:6px solid var(--c);cursor:pointer}.ioc b{font-size:20px}.ioc span{display:flex;flex-direction:column;font-weight:700}.ioc small{font-weight:400;opacity:.75}
-.ioc.sel{outline:3px solid #facc15;background:#fef9c3}.ioc.dn{opacity:.8}.ioc.dn small{color:#15803d;opacity:1;font-weight:700}
+.ioc.sel{outline:3px solid var(--coin);background:var(--p3)}.ioc.dn{opacity:.9}.ioc.dn small{color:var(--ok);opacity:1;font-weight:700}
 .iosv{flex:0 1 250px;width:250px;max-width:100%;height:auto;background:#0f1115;border-radius:12px;padding:4px}.iop{cursor:pointer}.iop:hover>rect:first-child{fill:#ffffff22}.iop.hint>rect:first-child{animation:ioh .8s infinite alternate}@keyframes ioh{to{fill:#facc1566}}
-.ios{font-size:13px;opacity:.85;text-align:center;margin:0 0 8px}.ionote{font-size:12px;opacity:.8;margin:4px 0 0}.iost{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;justify-content:center}.iost span{padding:3px 8px;border-radius:99px;font-size:12px;font-weight:700}.iost .ok{background:#dcfce7;color:#166534}.iost .no{background:#fee2e2;color:#991b1b}
+.ios{font-size:13px;opacity:.85;text-align:center;margin:0 0 8px}.ionote{font-size:12px;opacity:.8;margin:4px 0 0}.iost{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;justify-content:center}.iost span{padding:3px 8px;border-radius:99px;font-size:12px;font-weight:700}.iost span{background:var(--p2)}.iost .ok{color:var(--ok)}.iost .no{color:var(--bad)}
 .iosv{position:sticky;top:0}@media(max-width:620px){.iol{display:grid;grid-template-columns:1fr 1fr;gap:5px}.ioc{padding:5px 6px;gap:5px}.ioc b{font-size:16px}.ioc span{font-size:12px}.ioc small{font-size:11.5px}.iosv{margin:auto;width:230px}}
-.iomsg{text-align:center;font-weight:700;margin:6px 0;padding:6px;border-radius:8px;background:#fff7d6;color:#5b4500}`;document.head.appendChild(css);
+.iomsg{text-align:center;font-weight:700;margin:6px 0;padding:6px;border-radius:8px;background:var(--p2);color:var(--coin)}`;document.head.appendChild(css);
 return{open,pick,port,all,done,net,need,frame,unplug,has:k=>!!io()[k],get wifi(){return wifiOK()}}})();
