@@ -20,13 +20,13 @@ let base=ren.getPixelRatio(),scale=1,acc=0,frames=0,last=performance.now(),cap=9
 if(Settings.apply){const _a=Settings.apply;Settings.apply=function(){_a.apply(this,arguments);base=ren.getPixelRatio();scale=1;cap=9;hold=acc=frames=0;wait=30000;cut=null}}
 /* top: Low starts coarse, so it may also get sharper when the device has room: a phone screen has 2-3 dots per page pixel */
 const top=()=>Settings.st.q=='low'?Math.max(1,Math.min(1.25,window.devicePixelRatio||1)/base):1;
-/* every 2 s, from the frame rate alone. Two things can go wrong and both are undone: a step up that costs frames (not tried again for a minute), and a step down
+/* every 2 s, from the frame rate alone; the aim is 60 pictures a second on every level. Two things can go wrong and both are undone: a step up that costs frames (not tried again for a minute), and a step down
    that brings none (then the processor is the slow part, and a blurred picture would be for nothing) */
 function dynRes(now){const dt=now-last;last=now;if(dt>250)return;acc+=dt;frames++;if(acc<2000)return;const fps=frames*1000/acc;acc=0;frames=0;
  if(Settings.st&&Settings.st.res!='auto')return;const old=scale;if(now>capT)cap=9;
  if(cut&&cut.down){if(fps<cut.fps*1.08){scale=cut.from;hold=now+wait;wait=Math.min(wait*2,600000)}cut=null}
  else if(cut&&fps<Math.min(52,cut.fps*.9)){cap=scale=cut.from;capT=now+60000;cut=null}
- else{cut=null;if(fps<(Settings.st.q=='low'?52:40)&&scale>.6&&now>hold){cut={down:1,from:scale,fps};scale=Math.max(.6,scale*.8)}else if(fps>57&&scale<Math.min(cap,top())){cut={from:scale,fps};scale=Math.min(cap,top(),scale*1.12)}}
+ else{cut=null;if(fps<55&&scale>.6&&now>hold){cut={down:1,from:scale,fps};scale=Math.max(.6,scale*.8)}else if(fps>57&&scale<Math.min(cap,top())){cut={from:scale,fps};scale=Math.min(cap,top(),scale*1.12)}}
  if(Shop.shadowEvery)Shop.shadowEvery=fps<28&&scale<=.6?12:fps<45?6:4;   /* struggling: refresh shadows less often before anything visible is cut */
  if(scale!==old){ren.setPixelRatio(base*scale);try{W=0}catch(e){}}}
 
