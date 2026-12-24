@@ -7,10 +7,10 @@ const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}},pt=
 
 /* ---------- the panel: almost the same plaster as the wall round it ---------- */
 const g=new T3.Group();g.position.set(X+.11,0,Z);g.userData.live=1;Shop.scene.add(g);
-const hinge=new T3.Group();hinge.position.set(.03,0,.46);g.add(hinge);
+const hinge=new T3.Group();hinge.position.set(.014,0,.46);g.add(hinge);
 const pic=(()=>{const c=document.createElement('canvas');c.width=184;c.height=412;const x=c.getContext('2d');x.fillStyle='#a69a80';x.fillRect(0,0,184,412);x.fillStyle='#5f7d76';x.fillRect(0,172,184,240);x.fillStyle='#4d6862';x.fillRect(0,170,184,4);let q=7;const r=()=>(q=q*16807%2147483647)/2147483647;for(let i=0;i<900;i++){x.fillStyle=`rgba(${r()<.5?'40,34,24':'255,250,235'},${r()*.10})`;x.fillRect(r()*184,r()*412,1+r()*3,1+r()*3)}
  /* three faint strokes: how many times to knock */x.strokeStyle='rgba(245,240,222,.55)';x.lineWidth=4;x.lineCap='round';[74,92,110].forEach((a,i)=>{x.beginPath();x.moveTo(a+r()*3,98);x.lineTo(a-3+r()*4,132);x.stroke()});return new T3.CanvasTexture(c)})();
-const slab=new T3.Mesh(new T3.BoxGeometry(.045,2.06,.92),[0,1,2,3,4,5].map(i=>i==0?new T3.MeshStandardMaterial({map:pic,roughness:.95}):new T3.MeshStandardMaterial({color:0x6b6350,roughness:1})));slab.position.set(0,1.03,-.46);slab.userData.live=1;slab.receiveShadow=true;hinge.add(slab);
+const slab=new T3.Mesh(new T3.BoxGeometry(.018,2.06,.92),[0,1,2,3,4,5].map(i=>i==0?new T3.MeshStandardMaterial({map:pic,roughness:.95}):new T3.MeshStandardMaterial({color:0x8f866e,roughness:1})));slab.position.set(0,1.03,-.46);slab.userData.live=1;slab.receiveShadow=true;hinge.add(slab);
 /* light from behind: a thin line under it and down one side; brighter at night on its own, because nothing shades it */
 const glowM=new T3.MeshBasicMaterial({color:0xffd368});[[.012,.02,.94,.006,.012,0],[.012,2.02,.014,.006,1.03,-.468]].forEach(([w,h,d,x,y,z])=>{const m=new T3.Mesh(new T3.BoxGeometry(w,h,d),glowM);m.position.set(x,y,z);m.userData.live=1;g.add(m)});
 /* what shows when it opens: the start of a yellow corridor */
