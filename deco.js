@@ -50,7 +50,7 @@ function poke(m){m.hop=.7;const night=!!s.dim;
 /* ---------- ตู้เย็นเครื่องดื่ม (คลิกเพื่อดื่ม: ขันสกรูเร็วขึ้น) ---------- */
 let fridgeOpen=0,drinkCD=0,drinkT=0;
 {const g=items.fridge=grp(13.2,F,-7.2,-.5);const body=mat(0xe11d48,{roughness:.35,metalness:.3});B(g,0,1.9,0,2.4,3.8,2.2,body);
- B(g,0,1.9,1.05,2.1,3.5,.1,mat(0x111827));for(let r=0;r<3;r++){B(g,0,.8+r*1.05,.36,2,.06,1.36,mat(0xdbe3ea));for(let i=0;i<5;i++){const cn=C(g,-.8+i*.4,1.08+r*1.05,.5,.13,.13,.5,[0x22c55e,0x3b82f6,0xf59e0b,0xa855f7,0xef4444][(i+r)%5]);cn.castShadow=false}}
+ B(g,0,1.9,1.05,2.1,3.5,.1,mat(0x111827));const cans=[0x22c55e,0x3b82f6,0xf59e0b,0xa855f7,0xef4444].map(c=>mat(c)),rack=mat(0xdbe3ea),in_=[];for(let r=0;r<3;r++){in_.push(B(g,0,.8+r*1.05,.36,2,.06,1.36,rack));for(let i=0;i<5;i++){const cn=C(g,-.8+i*.4,1.08+r*1.05,.5,.13,.13,.5,cans[(i+r)%5]);cn.castShadow=false;in_.push(cn)}}weld(g,in_);
  const lightIn=B(g,0,3.55,.5,1.8,.05,1.4,glow(0xeaf6ff));
  const door=new THREE.Group();door.position.set(1.2,0,1.12);g.add(door);const dm=mat(0xe11d48,{roughness:.35,metalness:.3});B(door,-1.2,1.9,.06,2.4,3.8,.14,dm);B(door,-2.2,2.2,.18,.1,1.4,.1,mat(0xd1d5db,{metalness:.8}));
  const lg=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.6),new THREE.MeshBasicMaterial({map:ctex(256,96,(c,w,h)=>{c.fillStyle='#fff';c.font='900 52px "Sign Mitr",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('⚡ VOLT',w/2,h/2)}),transparent:true}));lg.position.set(-1.2,2.9,.14);door.add(lg);
@@ -81,9 +81,10 @@ let fanOn=true,fanSpin=0;
  items.clock.userData={h:hand(.7,.09,0x111827),m:hand(1.05,.06,0x111827),sec:hand(1.1,.025,0xe11d48)}}
 
 /* ---------- ตู้เซิร์ฟเวอร์ไฟกะพริบ ---------- */
-const leds=[];
+const leds=[];let ledI;const ledC=new THREE.Color();
 {const g=items.rack=grp(17.5,F,-9,-.35);B(g,0,3.5,0,2.6,7,2.4,mat(0x111827,{roughness:.4,metalness:.5}));
- for(let u=0;u<10;u++){B(g,0,.8+u*.6,1.21,2.3,.5,.04,mat(0x1f2937,{metalness:.6}));for(let i=0;i<6;i++){const m=new THREE.MeshBasicMaterial({color:0x22c55e});const l=add(new THREE.BoxGeometry(.08,.08,.02),m,g,-.95+i*.14,.8+u*.6,1.24);l.castShadow=false;leds.push({m,p:Math.random()*10,sp:1+Math.random()*5})}}
+ const fm=mat(0x1f2937,{metalness:.6}),M4=new THREE.Matrix4();ledI=new THREE.InstancedMesh(new THREE.BoxGeometry(.08,.08,.02),glow(0xffffff),60);ledI.frustumCulled=false;g.add(ledI);
+ weld(g,Array.from({length:10},(_,u)=>B(g,0,.8+u*.6,1.21,2.3,.5,.04,fm)));for(let k=0;k<60;k++){ledI.setMatrixAt(k,M4.makeTranslation(-.95+k%6*.14,.8+(k/6|0)*.6,1.24));ledI.setColorAt(k,ledC.setHex(0x22c55e));leds.push({on:null,p:Math.random()*10,sp:1+Math.random()*5})}
  const gl=new THREE.Mesh(new THREE.PlaneGeometry(2.4,6.6),new THREE.MeshStandardMaterial({color:0x93c5fd,transparent:true,opacity:.12,metalness:.9,roughness:.05}));gl.position.set(0,3.5,1.27);g.add(gl)}
 
 /* ---------- ป้ายนีออน + โปสเตอร์ + บอร์ดเครื่องมือ + ต้นไม้ ---------- */
@@ -144,7 +145,7 @@ function frame(dt,T){const night=!!s.dim;if(window.Den)Den.tick();camKeys(dt);tr
  /* ตู้เย็น */
  const fu=items.fridge.userData;if(fridgeOpen>0)fridgeOpen-=dt;fu.door.rotation.y+=((fridgeOpen>0?-1.6:0)-fu.door.rotation.y)*Math.min(1,dt*6);fu.lightIn.material.color.setHex(fridgeOpen>0?0xeaf6ff:0x64748b);
  if(drinkCD>0)drinkCD-=dt;if(drinkT>0){drinkT-=dt;if(drinkT<=0&&window.screwBoost===1.8){window.screwBoost=1;say2('🥤 หมดฤทธิ์เครื่องดื่มแล้ว','🥤 The drink wore off')}}
- {const du=items.door.userData,op=(walk.on&&du.near)||performance.now()<(du.until||0);du.hinge.rotation.y+=((op?-1.3:0)-du.hinge.rotation.y)*Math.min(1,dt*5);if(!walk.on)du.near=false}
+ {const du=items.door.userData,op=(walk.on&&du.near)||performance.now()<(du.until||0);du.hinge.rotation.y+=((op?-1.3:0)-du.hinge.rotation.y)*Math.min(1,dt*5);du.hinge.visible=!walk.on||Math.hypot(cam.position.x+21.2,cam.position.z+11.75)>1.2;if(!walk.on)du.near=false}   /* the walk starts in this doorway: the open door must not hang in front of the camera */
  /* แมว */
  const cu=items.cat.userData;cu.tail.rotation.y=Math.sin(T*(pet>0?6:1.2))*.16;cu.b.scale.y=1+Math.sin(T*(pet>0?3:1.5))*.03;if(pet>0)pet-=dt;
  hearts.forEach((h,i)=>{if(h.t<0)return;h.t+=dt;const k=h.t;h.sp.position.set(Math.sin(k*4+i)*.3,.8+k*.9,0);h.sp.material.opacity=k<1.6?Math.sin(k/1.6*Math.PI):0;if(k>1.6)h.t=-1});
@@ -153,7 +154,7 @@ function frame(dt,T){const night=!!s.dim;if(window.Den)Den.tick();camKeys(dt);tr
  /* นาฬิกา */
  const ck=items.clock.userData,hr=(s.clock||8)%12,mn=((s.clock||8)%1)*60;ck.h.rotation.z=-hr/12*Math.PI*2;ck.m.rotation.z=-mn/60*Math.PI*2;ck.sec.rotation.z=-(T%60)/60*Math.PI*2;
  /* ไฟเซิร์ฟเวอร์ + นีออน */
- leds.forEach(l=>{const on=Math.sin(T*l.sp+l.p)>.2;l.m.color.setHex(on?(l.p>8?0xf59e0b:0x22c55e):0x052e16)});
+ leds.forEach((l,k)=>{const on=Math.sin(T*l.sp+l.p)>.2;if(on!==l.on){l.on=on;ledI.setColorAt(k,ledC.setHex(on?(l.p>8?0xf59e0b:0x22c55e):0x052e16));ledI.instanceColor.needsUpdate=true}});
  neons.forEach(m=>m.color.setScalar(night?1:.9))}
 
 /* =====================================================================

@@ -3,7 +3,8 @@
 const World=(()=>{
 const FT='"Sign Mitr","Noto Sans Thai",Sarabun,system-ui,sans-serif';
 let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const noise=(x,w,h,n,a)=>{for(let i=0;i<n;i++){x.fillStyle=R()<.5?`rgba(0,0,0,${R()*a})`:`rgba(255,255,255,${R()*a})`;x.fillRect(R()*w,R()*h,1+R()*3,1+R()*3)}};
+let few=1;   /* phones: half-size pictures need fewer grains */
+const noise=(x,w,h,n,a)=>{n*=few;for(let i=0;i<n;i++){x.fillStyle=R()<.5?`rgba(0,0,0,${R()*a})`:`rgba(255,255,255,${R()*a})`;x.fillRect(R()*w,R()*h,1+R()*3,1+R()*3)}};
 /* ตัววาด texture (512×512 ต่อกันได้) */
 const DRAW={
  /* realistic boards: staggered lengths, per-board tone + soft gradient, fine grain, occasional knot, bevelled seams with highlight */
@@ -54,11 +55,11 @@ const SURF={benchWall:['wall',7,3],benchFloor:['floor',10,10],benchTop:['top',4,
 const mats={};for(const k in SURF)mats[k]=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85,metalness:0});
 mats.shopFloor.roughness=.5;   /* waxed-wood sheen */
 const cvs={};let wallImg=null;
-function canvasFor(theme,kind){const key=theme+kind;if(!cvs[key]){const [fn,cols]=THEMES[theme][kind],S=THEMES[theme].res||512,c=document.createElement('canvas');c.width=c.height=S;seed=key.length*977+key.charCodeAt(0);DRAW[fn](c.getContext('2d'),S,S,cols);cvs[key]=c}return cvs[key]}
+function canvasFor(theme,kind){const key=theme+kind;if(!cvs[key]){const [fn,cols]=THEMES[theme][kind],S=THEMES[theme].res||512;let c=document.createElement("canvas");c.width=c.height=S;seed=key.length*977+key.charCodeAt(0);const x=c.getContext('2d');if(Look.small&&S>512){c.width=c.height=512;x.scale(512/S,512/S);few=.35}DRAW[fn](x,S,S,cols);few=1;cvs[key]=c}return cvs[key]}
 function applyTheme(){try{if(!localStorage.getItem('pcsim_garage')){localStorage.setItem('pcsim_garage','1');if(s.theme=='wood')s.theme='garage'}}catch(e){}   /* old default 'wood' moves to the new garage look once */
  const th=THEMES[s.theme]?s.theme:'wood';for(const k in SURF){const [kind,rx,ry]=SURF[k],m=mats[k],custom=kind=='wall'&&wallImg;const t=new THREE.Texture(custom?wallImg:canvasFor(th,kind));
  if(!custom){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry)}else{t.minFilter=THREE.LinearFilter;t.generateMipmaps=false}t.anisotropy=8;t.needsUpdate=true;if(m.map)m.map.dispose();m.map=t;
-  m.bumpMap=custom?null:t;m.bumpScale={wall:.012,floor:.02,top:.03}[kind]||.015;if(kind=='top')m.roughness=th=='garage'?.55:.7;if(kind=='floor'&&k=='benchFloor')m.roughness=th=='garage'?.6:.85;m.needsUpdate=true}
+  m.bumpMap=custom||LOWQ?null:t;m.bumpScale={wall:.012,floor:.02,top:.03}[kind]||.015;if(kind=='top')m.roughness=th=='garage'?.55:.7;if(kind=='floor'&&k=='benchFloor')m.roughness=th=='garage'?.6:.85;m.needsUpdate=true}
  if(mats.wain)mats.wain.color.set({garage:0x5f8479,wood:0x66877a,brick:0x6b9386,gamer:0x2d3654,modern:0x5f6d76}[th])}
 /* รูปผนังของผู้เล่นเอง (dataURL) */
 function setWall(url){if(!url){wallImg=null;applyTheme();return}const i=new Image();i.onload=()=>{wallImg=i;applyTheme()};i.src=url}
@@ -81,9 +82,9 @@ let boxMats;const productMat=i=>{boxMats=boxMats||PRODUCTS.map(p=>new THREE.Mesh
  const mat=bx(0,-2.775,.4,8.2,.012,4.6,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,map:tex(512,288,(c,w,h)=>{c.fillStyle='#2c4a5e';c.fillRect(0,0,w,h);c.strokeStyle='rgba(255,255,255,.10)';for(let i=0;i<w;i+=32){c.beginPath();c.moveTo(i,0);c.lineTo(i,h);c.stroke()}for(let i=0;i<h;i+=32){c.beginPath();c.moveTo(0,i);c.lineTo(w,i);c.stroke()}c.fillStyle='rgba(255,255,255,.5)';c.font='bold 18px "Sign Mitr",system-ui';c.fillText('ESD SAFE · แผ่นกันไฟฟ้าสถิต',14,h-12)})}));mat.castShadow=false;
  /* ชั้นวางสินค้า: 1 ชั้น = 1 หมวด เรียงขนาดเท่ากัน + ป้ายหมวดที่ขอบชั้น */
  const CATS=[[0,'การ์ดจอ · GPU',[.95,.62,.95]],[1,'ซีพียู · CPU',[.62,.62,.62]],[2,'แรม · RAM',[.42,.78,.24]],[3,'SSD',[.62,.36,.62]],[4,'พาวเวอร์ซัพพลาย · PSU',[.92,.78,.92]],[5,'พัดลม · FAN',[.82,.82,.36]]];
- [-1,1].forEach((sg,u)=>[0,1,2].forEach(r=>{const y=-.2+r*2.3,[pi,name,[bw,bh,bd]]=CATS[u*3+r];
-  const gap=.1,n=Math.floor(8.6/(bw+gap)),x0=sg*7-((n-1)*(bw+gap))/2;for(let i=0;i<n;i++)bx(x0+i*(bw+gap),y+.06+bh/2,-11.25,bw,bh,bd,productMat(pi));
-  pn(sg*7,y-.03,-10.33,3.2,.36,0,tex(512,58,(c,w2,h2)=>{c.fillStyle=PRODUCTS[pi][1];c.fillRect(0,0,w2,h2);c.fillStyle='#fff';c.font='bold 36px '+FT;c.textAlign='center';c.textBaseline='middle';c.fillText(name,w2/2,h2/2+2)}))}));
+ const goods=[];[-1,1].forEach((sg,u)=>[0,1,2].forEach(r=>{const y=-.2+r*2.3,[pi,name,[bw,bh,bd]]=CATS[u*3+r];
+  const gap=.1,n=Math.floor(8.6/(bw+gap)),x0=sg*7-((n-1)*(bw+gap))/2;for(let i=0;i<n;i++)goods.push(bx(x0+i*(bw+gap),y+.06+bh/2,-11.25,bw,bh,bd,productMat(pi)));
+  pn(sg*7,y-.03,-10.33,3.2,.36,0,tex(512,58,(c,w2,h2)=>{c.fillStyle=PRODUCTS[pi][1];c.fillRect(0,0,w2,h2);c.fillStyle='#fff';c.font='bold 36px '+FT;c.textAlign='center';c.textBaseline='middle';c.fillText(name,w2/2,h2/2+2)}))}));weld(sc,goods);
  }
 const roomLight=new THREE.PointLight(0xfff0d8,.25,40);roomLight.position.set(0,7,5);sc.add(roomLight);
 

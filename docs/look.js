@@ -2,8 +2,24 @@
    1) soft corners: every small box (furniture, parts, props) gets a rounded, light-catching edge; walls and buildings keep straight edges
    2) smoother cylinders and spheres on small props
    3) colour grade: highlights roll off instead of burning white, gentle contrast, warm light / cool shade (runs inside the normal shaders, no extra pass) */
-(()=>{const LOW=(()=>{try{const q=JSON.parse(localStorage.getItem('pcsim2_settings'));return q?q.q=='low':matchMedia('(pointer:coarse)').matches}catch(e){return false}})();
+(()=>{const LOW=(()=>{try{const q=JSON.parse(localStorage.getItem('pcsim2_settings'));return q?q.q=='low':matchMedia('(pointer:coarse)').matches}catch(e){return false}})(),small=LOW&&matchMedia('(pointer:coarse)').matches;   /* small: a phone or tablet on Low gets smaller pictures (memory, download) */
 const T=THREE,Box=T.BoxGeometry,Cyl=T.CylinderGeometry,Sph=T.SphereGeometry;T.HardBox=Box;
+/* 0) thousands of objects stand still, and three.js works out the place of every one of them again for every picture.
+   Here the numbers are only compared with last time; the sums are done for what really moved (or whose parent did) */
+{const P=T.Object3D.prototype,make=P.updateMatrix;let tick=0;
+ /* _was: what the present matrix was made from. Kept here and not below, because others call updateMatrix too (projecting a point, asking for a world position) */
+ P.updateMatrix=function(){make.call(this);const p=this.position,q=this.quaternion,s=this.scale,c=this._was||(this._was=new Float64Array(10));c[0]=p.x;c[1]=p.y;c[2]=p.z;c[3]=q._x;c[4]=q._y;c[5]=q._z;c[6]=q._w;c[7]=s.x;c[8]=s.y;c[9]=s.z};
+ P.updateMatrixWorld=function(force){if(!force&&!this.visible&&this.isGroup&&this.parent&&this.parent.isScene)return;   /* somebody who is not there today: worked out when they come back */
+ if(this.matrixAutoUpdate){const p=this.position,q=this.quaternion,s=this.scale,c=this._was;
+  if(!c||this._of!==this.parent||c[0]!==p.x||c[1]!==p.y||c[2]!==p.z||c[3]!==q._x||c[4]!==q._y||c[5]!==q._z||c[6]!==q._w||c[7]!==s.x||c[8]!==s.y||c[9]!==s.z){this._of=this.parent;this.updateMatrix()}}
+ if(this.matrixWorldNeedsUpdate||force){if(this.parent===null)this.matrixWorld.copy(this.matrix);else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);this.matrixWorldNeedsUpdate=false;this._moved=++tick;force=true}
+ const k=this.children;for(let i=0,l=k.length;i<l;i++)k[i].updateMatrixWorld(force)};
+ /* and things further than 10 m away that have not moved for a while are looked at every 4th picture only (scene.userData.eye = where the player looks from) */
+ let turn=0;T.Scene.prototype.updateMatrixWorld=function(force){const e=this.userData.eye;if(force||!e||!this._moved)return P.updateMatrixWorld.call(this,force);turn++;const k=this.children;
+  for(let i=0,l=k.length;i<l;i++){const o=k[i],p=o.position;if(o._still>60&&!o.isLight&&(turn+i&3)&&(p.x-e.x)**2+(p.z-e.z)**2>100)continue;const t=tick;o.updateMatrixWorld(false);o._still=t===tick?(o._still|0)+1:0}};
+ /* a skeleton is worked out and sent to the graphics card only when its body is really drawn, and only if a bone moved since the last time */
+ const K=T.Skeleton.prototype,up=K.update;Object.defineProperty(K,'boneTexture',{configurable:true,get(){const t=this._tex;if(t&&this._due){this._due=false;let m=0;for(const b of this.bones)if(b._moved>m)m=b._moved;if(m!==this._done){this._done=m;up.call(this)}}return t},set(t){this._tex=t;this._done=-1;this._due=true}});
+ K.update=function(){if(this._tex)this._due=true;else up.call(this)}}
 /* BoxGeometry lists 4 corners for each side (+x -x +y -y +z -z). The corners move in by r and the gaps are bridged;
    sides keep their straight normals, so light slides round the edge as if it were curved */
 const plan=(()=>{const g=new Box(2,2,2),p=g.attributes.position.array,n=g.attributes.normal.array,own=[4,5,0,1,2,3],rank=f=>own.indexOf(f),V=i=>[p[i*3],p[i*3+1],p[i*3+2]],key=i=>V(i).map(v=>v>0?1:0).join('');
@@ -35,7 +51,7 @@ T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.
 /* 4) festival: 'auto' = December and the first days of January, or always on / off (menu: Backgrounds). Read once per page load */
 let mode='auto';try{mode=localStorage.getItem('pcsim_fest')||'auto'}catch(e){}
 const d=new Date(),inSeason=d.getMonth()==11||(d.getMonth()==0&&d.getDate()<7),fest=mode=='on'||(mode=='auto'&&inSeason);
-window.Look={fest,mode,setFest(m){try{localStorage.setItem('pcsim_fest',m)}catch(e){}if(typeof save=='function')save();location.reload()}};
+window.Look={fest,mode,small,setFest(m){try{localStorage.setItem('pcsim_fest',m)}catch(e){}if(typeof save=='function')save();location.reload()}};
 /* snow lies on whatever faces up outdoors: roofs, ledges, awnings, tree crowns, cars; thinner on the pavement, worn into wheel tracks on the road.
    Done inside the material shader, so it costs no extra objects. Only the street scene has fog, so the workshop stays clear */
 if(fest&&LOW)T.ShaderChunk.normal_fragment_maps+=`

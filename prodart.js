@@ -141,7 +141,9 @@ const lid=(r,y,cell,a)=>uvTo(new THREE.CircleGeometry(r,12),cell,a).rotateX(-Mat
 const join=L=>{const o={position:[],normal:[],uv:[]};L.forEach(g=>{const q=g.index?g.toNonIndexed():g;for(const n in o)o[n].push(...q.attributes[n].array)});const g=new THREE.BufferGeometry();for(const n in o)g.setAttribute(n,new THREE.Float32BufferAttribute(o[n],n=='uv'?2:3));return g};
 const TALL={can:.74,cup:.7,pill:.62,flower:1,plant:1,bottle:1,bag:.96,game:.98,case:.9};
 /* w,h,d as asked for by the shelf; the goods stand on the same base line. axis 'x' = the shelf is seen along x */
-function geo(w,h,d,cell,sh,axis){if(axis=='x')[w,d]=[d,w];const h0=h,flat=d<.07;if(!flat)h*=TALL[sh]||[1,.84,.7,.93][cell%4];const r=Math.min(w,d)/2;let g;
+/* the same few shapes fill every shelf in town: sizes to the nearest centimetre, each made once */
+const made_={};function geo(w,h,d,cell,sh,axis){const cm=v=>v<.07?v:Math.round(v*100)/100;w=cm(w);h=cm(h);d=cm(d);const k=[w,h,d,cell,sh,axis].join();return made_[k]||(made_[k]=shape(w,h,d,cell,sh,axis))}
+function shape(w,h,d,cell,sh,axis){if(axis=='x')[w,d]=[d,w];const h0=h,flat=d<.07;if(!flat)h*=TALL[sh]||[1,.84,.7,.93][cell%4];const r=Math.min(w,d)/2;let g;
  if(flat)g=sh=='book'?box(w,h,d,cell,rect.s,rect.t,rect.t):box(w,h,d,cell);
  else if(sh=='can')g=join([...drum(r*.86,r*.86,h,0,cell,rect.f),lid(r*.8,h/2,cell,rect.t)]);
  else if(sh=='cup')g=join([...drum(r*.98,r*.72,h*.9,-h*.05,cell,rect.f),...drum(r,r,h*.1,h*.45,cell,rect.t),lid(r,h/2,cell,rect.t)]);

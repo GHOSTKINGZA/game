@@ -170,7 +170,8 @@ function shopSide(){const q=Shop.queue();return `<div class="qa5"><button onclic
 function callCustomer(){if(!Shop.arrive())toast(L(['คิวเต็มแล้ว (3 คน)','The queue is full (3)']))}
 addEventListener('keydown',e=>{if(e.key!='Escape')return;if(PC.isOpen)PC.close();else if($('cz').className=='on'&&s.started)unmodal()});
 /* ---------- ลูปหลัก ---------- */
-let W=0,H=0;
+let W=0,H=0,cvW=0,cvH=0;   /* cvW, cvH: size of the picture on the page, told by the browser when it changes (asking for it in every frame makes the browser lay out the page every time) */
+{const m=()=>{cvW=cv.clientWidth;cvH=cv.clientHeight};m();window.ResizeObserver?new ResizeObserver(m).observe(cv):setInterval(m,300)}
 /* one broken part must never freeze the whole game: each part runs on its own, a fault is reported once and the rest carries on.
    layer(): Shop.frame is wrapped again and again by later files; if one wrapper fails, the one underneath still runs */
 const oops={},fault=(k,e)=>{const m=k+e;if(!oops[m]){oops[m]=1;setTimeout(()=>{throw e})}},safe=(k,fn)=>{try{return fn()}catch(e){fault(k,e)}};
@@ -200,7 +201,7 @@ ren.render=function(scene,camera){const menu=Menu.isOpen,main=scene===Shop.scene
  draw.apply(ren,arguments);hid.forEach(r=>r.visible=true)};
 return{ask,done}})();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-(loop.l||now))/1000);loop.l=now;const T=s.t=now/1000;
- const w=cv.clientWidth,h=cv.clientHeight;if(w&&(w!=W||h!=H)){W=w;H=h;ren.setSize(w,h,false);cam.aspect=Shop.camera.aspect=w/h;cam.updateProjectionMatrix();Shop.camera.updateProjectionMatrix()}
+ const w=cvW,h=cvH;if(w&&(w!=W||h!=H)){W=w;H=h;ren.setSize(w,h,false);cam.aspect=Shop.camera.aspect=w/h;cam.updateProjectionMatrix();Shop.camera.updateProjectionMatrix()}
  Shop.update(dt,T);safe('pc',()=>PC.frame(dt,T));Settings.tick(dt);safe('guide',()=>{Guide.frame(dt,T);Shelf.frame()});safe('job',()=>tickJob(dt));if(s.view!='bench')Bench.hide();
  if(window.Pad&&!(s.view=='bench'&&Deco.walking)&&!(s.view=='shop'&&Shop.pov))Pad.show(false);
  if(s.view=='bench'){safe('bench',()=>benchFrame(dt,T));safe('io',()=>window.IO&&IO.frame(dt,T));safe('toys',()=>Bench.frame(dt,T));safe('room',()=>typeof Deco!='undefined'&&Deco.frame(dt,T));safe('draw',()=>ren.render(sc,cam))}else{Shop.frame();Shop.hurtFX();const ht=L(s.hint&&T-s.hintT<6?s.hint:window.Aim&&Aim.rest&&Aim.note()?Aim.note():!Shop.pov&&Shop.queue().some(p=>p.ready)?['คลิกที่ลูกค้าเพื่อคุยและรับงาน','Click a customer to talk']:(Shop.nearPharm?['💊 กด F เพื่อจ่ายค่ารักษา ฿500','💊 Press F to pay ฿500 for treatment']:Shop.pov&&s.hurt?(s.hurt>1.5?['😵 หน้ามืด! รีบไปร้านยาข้างร้านเรา (ทางขวาเมื่อออกจากร้าน) แล้วกด F','😵 Fading! Hurry to the pharmacy next door (right of our shop) and press F']:['🤕 บาดเจ็บ! ไปร้านยาข้างร้านเรา (ทางขวาเมื่อออกจากร้าน) แล้วกด F · ไม่รักษาจะแย่ลงเรื่อยๆ','🤕 Hurt! Go to the pharmacy next door (right of our shop) and press F · it gets worse if untreated']):Shop.nearBtn?['🚦 กด F (หรือคลิกปุ่มเหลือง) เพื่อขอข้ามถนน','🚦 Press F (or click the yellow box) to request a crossing']:Shop.nearCab?['🕹 กด F เพื่อเล่นตู้เกม!','🕹 Press F to play the arcade!']:Shop.pov&&T-(Shop.pov.t0||(Shop.pov.t0=T))<12?window.Pad&&Pad.touch?['🎮 เดินด้วยจอยสติ๊กซ้าย · ลากภาพเพื่อหัน · 🏃 วิ่ง · ⤒ กระโดด · ระวังรถ!','🎮 Walk with the left stick · drag the picture to look · 🏃 run · ⤒ jump · watch for cars!']:['🎮 POV · WASD เดิน · Shift วิ่ง · C ย่อ · Space กระโดด · ขยับเมาส์หัน · Alt ใช้เมาส์กดปุ่ม · V มุมที่ 3 · Esc ออก · ระวังรถ!','🎮 POV · WASD walk · Shift run · C crouch · Space jump · mouse look · Alt frees the mouse · V 3rd person · Esc exit · Watch for cars!']:['','']));$('hint').style.display=ht?'':'none';if($('hint').textContent!=ht)$('hint').textContent=ht}

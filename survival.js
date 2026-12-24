@@ -22,11 +22,12 @@ const css=document.createElement('style');css.textContent=`#surv{position:absolu
 #surv .low{animation:survp .8s infinite alternate}@keyframes survp{to{background:rgba(185,28,28,.85)}}#surv .n{min-width:22px;text-align:right}
 @media (max-width:600px){#surv{bottom:64px;right:6px}#surv .t{width:72px}}`;document.head.appendChild(css);
 const el=document.createElement('div');el.id='surv';el.innerHTML='<div class="b hp" title="HP"><span>❤</span><div class="t"><div class="f"></div></div><span class="n"></span></div><div class="b fd" title="Food"><span>🍗</span><div class="t"><div class="f"></div></div><span class="n"></span></div><button class="order"></button>';
-let mounted=false;function mount(){const stg=document.querySelector('.stage');if(stg&&!mounted){stg.appendChild(el);mounted=true}}
-function draw(){mount();const on=s.started&&(s.view=='shop'||s.view=='bench');el.style.display=on?'flex':'none';if(!on)return;
+let mounted=false,shown='';function mount(){const stg=document.querySelector('.stage');if(stg&&!mounted){stg.appendChild(el);mounted=true}}
+function draw(){mount();const on=s.started&&(s.view=='shop'||s.view=='bench'),wait=Math.max(0,(st.next||0)-s.clock),now_=[on,Math.round(st.hp),Math.round(st.food),st.hp<25,st.food<20,wait>0,st.food>85,s.lang].join();if(now_===shown)return;shown=now_;   /* runs every picture: touch the page only when something it shows has changed */
+ el.style.display=on?'flex':'none';if(!on)return;
  const [h,f]=el.children;h.querySelector('.f').style.width=st.hp+'%';f.querySelector('.f').style.width=st.food+'%';h.querySelector('.n').textContent=Math.round(st.hp);f.querySelector('.n').textContent=Math.round(st.food);
  h.classList.toggle('low',st.hp<25);f.classList.toggle('low',st.food<20);
- const ob=el.children[2],wait=Math.max(0,(st.next||0)-s.clock);ob.disabled=wait>0||st.food>85;ob.textContent=wait>0?L(['🛵 ข้าวกำลังมา…','🛵 Food on the way…']):L(['🍱 สั่งข้าว ฿90','🍱 Order food ฿90'])}
+ const ob=el.children[2];ob.disabled=wait>0||st.food>85;ob.textContent=wait>0?L(['🛵 ข้าวกำลังมา…','🛵 Food on the way…']):L(['🍱 สั่งข้าว ฿90','🍱 Order food ฿90'])}
 
 /* ---------- เหตุการณ์ ---------- */
 const say=(th,en)=>{if(typeof toast=='function')toast(L([th,en]))};

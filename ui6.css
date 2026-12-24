@@ -144,3 +144,18 @@ html body .altk{display:inline-flex;align-items:center;gap:6px;font:600 13px var
 @media(min-width:900px) and (max-width:1000px){html #hd{flex-wrap:wrap}}
 /* small phones: the compass leaves room for the meters and the food button on its left; the online tabs fit without sliding */
 @media(max-width:560px){html body #way .w1{max-width:calc(100vw - 218px)}html #menu .tabs3{flex-wrap:wrap;overflow:visible}}
+
+/* phone on its side, walking: the picture takes the whole screen (it had 240 of 390 lines); the ✕ above the jump button goes back */
+@media (pointer:coarse) and (orientation:landscape) and (max-height:500px){
+html body .stage.pad{position:fixed;inset:0;z-index:15;margin:0;border:0;border-radius:0}
+html body .stage.pad #cv{width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto}
+#pad.on{z-index:16}#pad.on .pexit{display:block}
+}
+
+/* ---------- phones and tablets: nothing that has to be painted again for every picture ----------
+   Blurring what is behind a panel means blurring the 3D picture 60 times a second; glowing outlines and moving colours are repainted by the processor. */
+@media (pointer:coarse){
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.it.nx,.tl.nx,#cams button.big.warn,html #tray .itc .chip.c4,.combo4{animation:none!important}
+html body button.go:not(:disabled)::after{animation:none!important;content:none!important}
+}

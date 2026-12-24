@@ -11,13 +11,15 @@ function poly(P){let z0=1e9,z1=-1e9;P.forEach((a,k)=>{const b=P[(k+1)%P.length],
  for(let j=Math.max(0,iz(z0));j<=Math.min(H-1,iz(z1));j++){const z=cz(j),xs=[];P.forEach((a,k)=>{const b=P[(k+1)%P.length];if((a[2]>z)!==(b[2]>z))xs.push(a[0]+(b[0]-a[0])*(z-a[2])/(b[2]-a[2]))});if(xs.length>1){const a=Math.min(...xs),b=Math.max(...xs);for(let i=Math.max(0,ix(a));i<=Math.min(W-1,ix(b));i++)raw[j*W+i]=1}}}
 /* skip: objects that move; gaps: doorways {x,z,hx,hz} that stay open even though a wall picture covers them */
 function build(scene,skip,gaps){raw.fill(0);scene.updateMatrixWorld(true);const v=new THREE.Vector3(),M=new THREE.Matrix4(),box=new THREE.Box3();
- (function walk(o){if(skip.has(o))return;const g=o.geometry,m=[].concat(o.material||[])[0];
+ const scan=(g,from,n)=>{const p=g.attributes.position,I=g.index,m=M.elements,y=i=>m[1]*p.getX(i)+m[5]*p.getY(i)+m[9]*p.getZ(i)+m[13];for(let t=from;t+2<from+n;t+=3){const a=I?I.getX(t):t,b=I?I.getX(t+1):t+1,c=I?I.getX(t+2):t+2,ya=y(a),yb=y(b),yc=y(c),lo=Math.min(ya,yb,yc),hi=Math.max(ya,yb,yc);if(hi<LOW||lo>TOP)continue;
+  let P=[a,b,c].map(i=>{v.fromBufferAttribute(p,i).applyMatrix4(M);return[v.x,v.y,v.z]});if(lo<LOW)P=clip(P,LOW,1);if(hi>TOP)P=clip(P,TOP,-1);if(P.length>1)poly(P)}};
+ (function walk(o){if(skip.has(o)||o.userData.joined)return;const g=o.geometry,m=[].concat(o.material||[])[0];
   if(o.isMesh&&!o.isSkinnedMesh&&g.attributes.position&&m&&m.blending!==THREE.AdditiveBlending){if(!g.boundingBox)g.computeBoundingBox();
    for(let n=0,k=o.isInstancedMesh?o.count:1;n<k;n++){if(o.isInstancedMesh){o.getMatrixAt(n,M);M.premultiply(o.matrixWorld)}else M.copy(o.matrixWorld);
     box.copy(g.boundingBox).applyMatrix4(M);if(box.max.y<LOW||box.min.y>TOP||box.max.x<X0||box.min.x>X0+W*C||box.max.z<Z0||box.min.z>Z0+H*C)continue;
-    const p=g.attributes.position,I=g.index,c=I?I.count:p.count;for(let t=0;t+2<c;t+=3){let P=[0,1,2].map(q=>{v.fromBufferAttribute(p,I?I.getX(t+q):t+q).applyMatrix4(M);return[v.x,v.y,v.z]});
-     const lo=Math.min(P[0][1],P[1][1],P[2][1]),hi=Math.max(P[0][1],P[1][1],P[2][1]);if(hi<LOW||lo>TOP)continue;if(lo<LOW)P=clip(P,LOW,1);if(hi>TOP)P=clip(P,TOP,-1);if(P.length>1)poly(P)}}}
+    scan(g,0,(g.index||g.attributes.position).count)}}
   o.children.forEach(walk)})(scene);
+ if(typeof Perf!='undefined'&&Perf.joins&&scene===Shop.scene){M.identity();Perf.joins.forEach(b=>b.list.forEach(p=>{const q=p.box;if(q.max.y<LOW||q.min.y>TOP||q.max.x<X0||q.min.x>X0+W*C||q.max.z<Z0||q.min.z>Z0+H*C)return;scan(b.G,p.start,p.n)}))}   /* the joined street (perf.js), part by part */
  gaps.forEach(d=>{for(let j=iz(d.z-d.hz);j<=iz(d.z+d.hz);j++)for(let i=ix(d.x-d.hx);i<=ix(d.x+d.hx);i++)if(i>=0&&j>=0&&i<W&&j<H)raw[j*W+i]=0});
  grow()}
 /* raw → fat; the park fills raw itself, because its ground is not level */
@@ -43,7 +45,9 @@ function route(a,b){if(!ready)return[b.slice()];const s=free(a[0],a[1]),e=free(b
  if(!ok)return null;const P=[];for(let k=E;k>=0;k=from[k])P.push([cx(k%W),cz((k/W)|0)]);P.reverse();P[0]=s;P[P.length-1]=e;
  const out=[...head];let i=0;while(i<P.length-1){let n=1,st=1;while(i+n+st<P.length&&clear(P[i],P[i+n+st])){n+=st;st=Math.min(st*2,32)}while(st>1){st>>=1;if(i+n+st<P.length&&clear(P[i],P[i+n+st]))n+=st}i+=n;out.push(P[i])}
  return out}
+/* every cell that can be walked to from a (four directions are enough: a diagonal step also needs both of its neighbours open) */
+function reach(a){const m=new Uint8Array(N),s=free(a[0],a[1]),k0=s?at(s[0],s[1]):-1;if(k0<0)return()=>false;const q=[k0];m[k0]=1;while(q.length){const k=q.pop(),i=k%W;for(const n of [i?k-1:-1,i<W-1?k+1:-1,k-W,k+W])if(n>=0&&n<N&&!m[n]&&!fat[n]){m[n]=1;q.push(n)}}return(x,z)=>{const k=at(x,z);return k>=0&&!!m[k]}}
 /* whole trip through several waypoints */
 function trip(a,pts){const out=[];for(const p of pts){const r=route(a,p);if(!r){continue}out.push(...r);a=out.length?out[out.length-1]:a}return out.length?out:pts.map(p=>p.slice())}
-return{build,grow,solid,route,trip,free,clear,raw,fat,C,X0,Z0,W,H,get ready(){return ready}}};
+return{build,grow,solid,route,reach,trip,free,clear,raw,fat,C,X0,Z0,W,H,get ready(){return ready}}};
 const Nav=makeNav({C:.1,X0:-50,Z0:-24.6,W:1000,H:300,LOW:.27,TOP:1.5,R:3});

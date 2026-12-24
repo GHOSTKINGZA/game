@@ -17,7 +17,7 @@ const RES=[['auto',['อัตโนมัติ (ตามคุณภาพ)',
 /* อัตราส่วนพิกเซลที่ใช้วาดจริง */
 function pr(){const d=window.devicePixelRatio||1;
  if(st.res!='auto')return +st.res;
- return st.q=='low'?.7:st.q=='high'?Math.min(2,Math.max(d,1.5)):Math.min(d,1.25)}
+ return st.q=='low'?matchMedia('(pointer:coarse)').matches?1:.7:st.q=='high'?Math.min(2,Math.max(d,1.5)):Math.min(d,1.25)}
 let lastSh=-1,lastLit='';
 function apply(){
  if(typeof ren=='undefined')return;
