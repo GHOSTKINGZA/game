@@ -38,7 +38,7 @@ const ITEM={
  knife:()=>[[az(cy(.011,.012,.1,10)).translate(0,0,-.005),0x3a2a22],[new T.BoxGeometry(.003,.042,.15).translate(0,-.012,.12),0xdfe4ea]]};
 const GEO={};const make=n=>{const m=Folk.solid(ITEM[n]());return m};
 function hold(f,i,n){const k=f.held||(f.held=[null,null]);if(k[i]&&k[i].name===n)return k[i];if(k[i]){k[i].visible=false;k[i].parent&&k[i].parent.remove(k[i]);k[i]=null}if(!n)return null;const src=GEO[n]||(GEO[n]=make(n)),m=new T.Mesh(src.geometry,src.material);src.geometry.userData.shared=1;
- m.name=n;m.castShadow=true;m.userData.live=1;m.position.set((i?-1:1)*(/cup|mug/.test(n)?.046:/sticks|fries|tongs/.test(n)?.02:.028),-PALM-(/sticks|fries|tongs/.test(n)?.03:0),.004);f.hands[i].add(m);k[i]=m;return m}
+ m.name=n;m.userData.live=1;m.position.set((i?-1:1)*(/cup|mug/.test(n)?.046:/sticks|fries|tongs/.test(n)?.02:.028),-PALM-(/sticks|fries|tongs/.test(n)?.03:0),.004);f.hands[i].add(m);k[i]=m;return m}
 
 /* ---------- key poses of one hand: w wrist, d fingers, z thumb, g grip ---------- */
 const K=(w,d,z,g)=>({w,d:d.normalize(),z:z.normalize(),g});
@@ -83,7 +83,7 @@ function eat(p,dt,o){const f=p.f,E=p.eat||(p.eat={t:Math.random()*.9,n:(Math.ran
    q.scale.set(1,1,1-.10*E.b)}}
  if(kind=='noodle')hold(f,i,'sticks');
  /* what stands on the table in front of them */
- if(o.ware){if(!E.ware){E.ware=[[kind=='noodle'?'bowl':o.mug?null:'meal',o.plate],[o.cup?(o.mug?'mugS':'cupS'):null,o.cup]].map(([n,q])=>{if(!n)return null;const g=GEO[n]||(GEO[n]=make(n)),x=new T.Mesh(g.geometry,g.material);g.geometry.userData.shared=1;x.userData.live=1;x.position.set(...q);x.castShadow=x.receiveShadow=true;f.g.add(x);return x})}if(E.ware[1])E.ware[1].visible=!(E.k=='drink'&&u>.18&&u<.88)}
+ if(o.ware){if(!E.ware){E.ware=[[kind=='noodle'?'bowl':o.mug?null:'meal',o.plate],[o.cup?(o.mug?'mugS':'cupS'):null,o.cup]].map(([n,q])=>{if(!n)return null;const g=GEO[n]||(GEO[n]=make(n)),x=new T.Mesh(g.geometry,g.material);g.geometry.userData.shared=1;x.userData.live=1;x.position.set(...q);x.receiveShadow=true;f.g.add(x);return x})}if(E.ware[1])E.ware[1].visible=!(E.k=='drink'&&u>.18&&u<.88)}
  set(p,i,A,w);set(p,j,Bk,w);p.grip=[0,0];p.grip[i]=A.g;p.grip[j]=Bk.g;
  /* noodles hang from the chopsticks and are slurped up */
  if(kind=='noodle'){const n=E.nd||(E.nd=(()=>{const g=GEO.noodle||(GEO.noodle=make('noodle')),q=new T.Mesh(g.geometry,g.material);g.geometry.userData.shared=1;q.userData.live=1;f.g.add(q);return q})());n.visible=E.k!='drink'&&u>.2&&u<.61&&w>.9;
