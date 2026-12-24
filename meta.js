@@ -179,4 +179,4 @@ setInterval(()=>{if(typeof s=='undefined'||!s.today)return;
  if(s.today.lost>M.lost){M.lost=s.today.lost;if(M.combo>1){toast('💔 '+L(['คอมโบหลุด! ลูกค้ารอนานจนเดินออก','Combo broken! A customer walked out']));tone(196,.3,'sawtooth',.04)}M.combo=0;keep();ui()}
  Shop.queue().forEach(p=>{if(!p.ready||p.pat==null||p._m)return;p._m=1;const T=TYPES[p.cu&&p.cu.tag]||{},f=(T.pat||1)*(M.up.sofa?1.4:1)*(M.ev=='calm'?1.3:1)*(bf('pat')||1)*(1+pm('pat'));p.pat*=f;p.patMax*=f})},500);
 Object.keys(M.up).forEach(mk);
-return{shop,buy:buyUp,get state(){return M},addXP,prog}})();
+return{shop,buy:buyUp,get state(){return M},addXP,prog,FAULTS,confetti}})();
