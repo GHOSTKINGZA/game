@@ -1,4 +1,6 @@
 /* menu.js — เมนูหลักแบบเกม: เล่น / ตั้งค่า / วิธีเล่น  (กด Esc เพื่อเปิดระหว่างเล่น) */
+/* a button drawn as a keyboard key: k = extra classes, name and an optional second line of print */
+const key=(k,run,ic,name,sub)=>`<button class="key ${k}" onclick="${run}"><span class="cap">${ic?`<span class="e">${ic}</span>`:''}<span class="n">${L(name)}${sub?`<small>${L(sub)}</small>`:''}</span></span></button>`;
 const Menu=(()=>{
 let page='main',tab='gfx';
 const el=()=>$('menu'),isOpen=()=>el().classList.contains('on');
@@ -20,14 +22,11 @@ function render(){let body;
   ${li(['ลูกเล่นบนโต๊ะ: เป็ดยางให้คำใบ้ · แก้วกาแฟทำให้ขันสกรูเร็วขึ้น · โคมไฟ · ถ่ายรูป · หมุนโชว์ · ดูลมในเคส','Desk toys: the duck gives hints · coffee speeds up screws · lamp · photo · turntable · airflow view'])}
   </ol><button class="mback" onclick="Menu.back()">⬅ ${L(['กลับ','Back'])}</button>`}
  else if(page=='online')body=Online.page();
- else body=`<div class="logo3">🖥️</div><h1 class="ttl">PC BUILD<span>SIMULATOR 3D</span></h1><div class="sub">${L(['ร้าน .COM','.COM PC Shop'])}</div>
-  <div class="mbtn">${s.started?`<button class="go" onclick="Menu.hide()">▶ ${L(['เล่นต่อ','Resume'])}</button>`:''}
-  <button class="${s.started?'':'go'}" onclick="Menu.play()">${s.started?'🏪 '+L(['เลือกโหมด / เริ่มใหม่','Modes / new game']):'▶ '+L(['เล่น','Play'])}</button>
-  <button onclick="Menu.show('online')">🌐 ${L(['ออนไลน์: อันดับ · แบบประเมิน · เซฟ','Online: ranks · survey · save'])}</button>
-  <button onclick="Menu.show('settings')">⚙ ${L(['ตั้งค่า','Settings'])}</button>
-  <button onclick="Menu.show('help')">❓ ${L(['วิธีเล่น','How to play'])}</button>
-  <button onclick="s.lang=s.lang=='th'?'en':'th';save();Menu.refresh();ui();renderDock()">🌐 ${s.lang=='th'?'English':'ภาษาไทย'}</button></div>
-  ${Online.menuNote()}<small class="ver">v3.3 · ${L(['คุณภาพภาพ','Graphics'])}: ${L({low:['ต่ำ','Low'],medium:['ปานกลาง','Medium'],high:['สูง','High'],custom:['กำหนดเอง','Custom']}[Settings.st.q])}</small>`;
+ else body=`<div class="board"><h1 class="sgn" aria-label="PC BUILD SIMULATOR 3D"><b data-t="PC BUILD" aria-hidden="true">PC BUILD</b><i data-t="SIMULATOR 3D" aria-hidden="true">SIMULATOR 3D</i></h1><span class="tag">${L(['ร้าน .COM','.COM PC Shop'])}</span></div>
+  <div class="desk"><div class="keybd">${s.started?key('go','Menu.hide()','▶',['เล่นต่อ','Resume'])+key('wide','Menu.play()','🏪',['เลือกโหมด หรือเริ่มใหม่','Modes, or a new game']):key('go','Menu.play()','▶',['เล่น','Play'])}
+  ${key('wide',"Menu.show('online')",'🌐',['ออนไลน์','Online'],['อันดับ แบบประเมิน และเซฟ','Ranks, survey and saves'])}
+  ${key('',"Menu.show('settings')",'⚙',['ตั้งค่า','Settings'])}${key('',"Menu.show('help')",'❓',['วิธีเล่น','How to play'])}${key('',"s.lang=s.lang=='th'?'en':'th';save();Menu.refresh();ui();renderDock()",'🌐',['English','ภาษาไทย'])}</div>
+  ${Online.menuNote()}<small class="ver">v3.3 · ${L(['คุณภาพภาพ','Graphics'])}: ${L({low:['ต่ำ','Low'],medium:['ปานกลาง','Medium'],high:['สูง','High'],custom:['กำหนดเอง','Custom']}[Settings.st.q])}</small></div>`;
  const keep=el().querySelector('.spane'),top=keep?keep.scrollTop:0;
  el().innerHTML=`<div class="mm ${page}">${body}</div>`;const sp=el().querySelector('.spane');if(sp)sp.scrollTop=top}
 const refresh=()=>{if(isOpen())render()};

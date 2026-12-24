@@ -7,27 +7,26 @@ html:root[data-theme=dark]{--bg:#2b211c;--p:#3a2d26;--p2:#45362d;--p3:#524036;--
  --soft:0 2px 0 rgba(0,0,0,.35),0 6px 16px rgba(0,0,0,.25)}
 
 /* calm: no scanlines, no grid, no bobbing logo, no pulsing or shaking */
-html body::before,html #menu .mm.main::before{display:none}
-html .logo3,html #menu .mbtn button.go,html #menu .mm.main,html .bubble.urgent,html #step.shk,html #cams button.big.warn,html .it.nx,html .tl.nx{animation:none!important}
-html .logo3{color:var(--ac2);filter:none;transform:none}
+html body::before{display:none}
+html .bubble.urgent,html #step.shk,html #cams button.big.warn,html .it.nx,html .tl.nx{animation:none!important}
 html .bubble.urgent{box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 45%,transparent)}
 html .dlr b.urg,html .pq.urg,html #timer.urgent{animation:cozyPulse 2.4s ease-in-out infinite}
 @keyframes cozyPulse{50%{opacity:.7}}
 
-html h1,html h2,html h3,html .money,html .clk,html button,html .seg button,html #step .sb,html .ttl,html kbd,html .grade,html .grade4,html ol.lb,html .wal,html #timer,html #toast,html .opn{font-family:var(--px);font-weight:500}
-html h2,html .ttl{font-weight:600}
+html h1,html h2,html h3,html .money,html .clk,html button,html .seg button,html #step .sb,html kbd,html .grade,html .grade4,html ol.lb,html .wal,html #timer,html #toast,html .opn{font-family:var(--px);font-weight:500}
+html h2{font-weight:600}
 
 /* soft buttons: rounded, warm outline, gentle lift on hover, settle on press */
 html button{border:2px solid var(--bd);border-radius:var(--r);box-shadow:var(--soft);padding:7px 14px;font-size:15px;background:var(--p2);color:var(--tx);transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease}
 html button:hover:not(:disabled){transform:translateY(-1px);border-color:var(--bd);background:var(--p3);box-shadow:0 3px 0 var(--shd),0 8px 18px rgba(110,80,60,.14);filter:none}
 html button:active:not(:disabled){transform:translateY(1px);box-shadow:0 1px 0 var(--shd)}
-html button.on,html button.go,html .nav button.on,html #hd .nav button.on,html .seg button.on,html #cams button.fun.on,html #menu button.go,html #menu button.on,html #menu .mbtn button.go{background:var(--ac);color:var(--on-ac);border-color:color-mix(in srgb,var(--ac) 75%,#000)}
+html button.on,html button.go,html .nav button.on,html #hd .nav button.on,html .seg button.on,html #cams button.fun.on,html #menu button.go,html #menu button.on{background:var(--ac);color:var(--on-ac);border-color:color-mix(in srgb,var(--ac) 75%,#000)}
 html button.warn,html #cams button.big.warn{background:var(--c1);color:#fff;border-color:color-mix(in srgb,var(--c1) 80%,#000)}
 html button:disabled{box-shadow:none;opacity:.5}
 html .ic{stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* panels: paper cards */
-html .box,html #side,html .card,html #side .card,html #side .sec,html #tray,html #cams,html .mn,html .mm,html #dock,html .sum,html .want,html #idle>div,html #hd,html #menu .mm.main{background:var(--p);border:2px solid var(--bd);border-radius:20px;box-shadow:var(--soft)}
+html .box,html #side,html .card,html #side .card,html #side .sec,html #tray,html #cams,html .mn,html .mm,html #dock,html .sum,html .want,html #idle>div,html #hd{background:var(--p);border:2px solid var(--bd);border-radius:20px;box-shadow:var(--soft)}
 html #side .card,html #side .sec,html .card,html .want{box-shadow:0 1px 0 var(--shd)}
 html .mn h2,html .mm h2{display:table;margin:0 auto 10px;background:var(--p2);color:var(--tx);border:2px solid var(--bd);border-radius:999px;padding:3px 18px;box-shadow:none;transform:none}
 html #side h3{color:var(--ac2)}
@@ -39,12 +38,12 @@ html #hd .clk{background:#dfe8f0;color:#3d5266;border:2px solid #c3d3e0;border-r
 html #hd .opn{border:2px solid #e6c2b4;border-radius:99px;box-shadow:none;background:#f1d6cb;color:#7a3e2a}
 html #hd .opn.on{background:#d7e8d8;color:#2f5a36;border-color:#bcd6bf}
 html #hd .nav,html .seg{background:transparent;border:0;gap:6px}
-html #hd .nav button:nth-child(5n+1):not(.on),html #cams>button:not(.on):nth-child(5n+1),html .mbtn button:nth-child(5n+1){background:#f5e6d6}
-html #hd .nav button:nth-child(5n+2):not(.on),html #cams>button:not(.on):nth-child(5n+2),html .mbtn button:nth-child(5n+2){background:#eef0dc}
-html #hd .nav button:nth-child(5n+3):not(.on),html #cams>button:not(.on):nth-child(5n+3),html .mbtn button:nth-child(5n+3){background:#e3ede4}
-html #hd .nav button:nth-child(5n+4):not(.on),html #cams>button:not(.on):nth-child(5n+4),html .mbtn button:nth-child(5n+4){background:#e6ebf1}
-html #hd .nav button:nth-child(5n+5):not(.on),html #cams>button:not(.on):nth-child(5n+5),html .mbtn button:nth-child(5n+5){background:#efe6ee}
-html[data-theme=dark] #hd .nav button:not(.on),html[data-theme=dark] #cams>button:not(.on),html[data-theme=dark] .mbtn button,html[data-theme=dark] button:not(.on):not(.go):not(.warn){background:var(--p2);color:var(--tx)}
+html #hd .nav button:nth-child(5n+1):not(.on),html #cams>button:not(.on):nth-child(5n+1){background:#f5e6d6}
+html #hd .nav button:nth-child(5n+2):not(.on),html #cams>button:not(.on):nth-child(5n+2){background:#eef0dc}
+html #hd .nav button:nth-child(5n+3):not(.on),html #cams>button:not(.on):nth-child(5n+3){background:#e3ede4}
+html #hd .nav button:nth-child(5n+4):not(.on),html #cams>button:not(.on):nth-child(5n+4){background:#e6ebf1}
+html #hd .nav button:nth-child(5n+5):not(.on),html #cams>button:not(.on):nth-child(5n+5){background:#efe6ee}
+html[data-theme=dark] #hd .nav button:not(.on),html[data-theme=dark] #cams>button:not(.on),html[data-theme=dark] button:not(.on):not(.go):not(.warn){background:var(--p2);color:var(--tx)}
 html[data-theme=dark] .money,html[data-theme=dark] #hd .clk,html[data-theme=dark] #hd .opn{filter:brightness(.82) saturate(.8)}
 
 /* tray items, progress bars, toast */
@@ -56,12 +55,6 @@ html .pb2 i,html .bar i,html #step .pb i{background:var(--ac);border-radius:99px
 html #toast{background:var(--p);color:var(--tx);border:2px solid var(--bd);border-radius:18px;box-shadow:var(--soft)}
 html #step,html .bubble{border:2px solid var(--bd);border-radius:18px;box-shadow:var(--soft)}
 html select,html input[type=number],html #menu select,html .nickbox input,html #onl textarea,html #onl input[type=number],html #onl input:not([type]){border:2px solid var(--bd);border-radius:12px;background:var(--p)}
-
-/* title screen: warm light, no stripes */
-html #menu{background:radial-gradient(ellipse at 50% 35%,rgba(253,240,220,.55),rgba(214,190,160,.85) 75%);backdrop-filter:blur(3px)}
-html[data-theme=dark] #menu{background:radial-gradient(ellipse at 50% 35%,rgba(90,66,52,.6),rgba(30,22,18,.92) 75%)}
-html #menu .mm.main{box-shadow:var(--soft)}
-html .ttl{color:var(--tx);-webkit-text-stroke:0;text-shadow:0 2px 0 var(--p3);font-weight:600}
 
 /* town shop product pictures */
 html .up4l img.pp{width:56px;height:56px;flex:none;border-radius:14px;background:var(--p2);border:2px solid var(--bd);padding:2px}
@@ -159,3 +152,62 @@ html body .stage.pad #cv{width:100%;height:100%;min-height:0;max-height:none;asp
 .it.nx,.tl.nx,#cams button.big.warn,html #tray .itc .chip.c4,.combo4{animation:none!important}
 html body button.go:not(:disabled)::after{animation:none!important;content:none!important}
 }
+
+/* ---------- title screen and opening screen ----------
+   The head is the shop's own sign from the street: red lacquer, gold frame, bulbs, thick ivory letters lit from above. Buttons are keyboard keys, amounts stand on a till display.
+   Letters: the element itself carries the thickness (a stack of shadows, in em so it grows with the letter), ::after lays the lit face on top. Nothing here moves by itself */
+html #menu{background:radial-gradient(ellipse at 50% 42%,rgba(250,238,220,.30),rgba(190,164,134,.86) 80%);backdrop-filter:blur(3px)}
+html[data-theme=dark] #menu{background:radial-gradient(ellipse at 50% 42%,rgba(44,32,26,.34),rgba(22,16,13,.90) 80%)}
+html #menu .mm.main,html #cz .mn.open{--ks:#cdb592;--ke:#a98f6c;--k1:#fffaf0;--k2:#f1e3cb;--kt:#4a3428;--ki:#a8623f;--kl:rgba(255,255,255,.75);width:min(480px,100%);padding:8px 10px 22px;border:0;border-radius:0;background:none;box-shadow:none;text-align:center;color:var(--tx)}
+html[data-theme=dark] #menu .mm.main,html[data-theme=dark] #cz .mn.open{--ks:#2a1f19;--ke:#17100c;--k1:#5d493d;--k2:#4a392f;--kt:#fbf0df;--ki:#eab08f;--kl:rgba(0,0,0,.45)}
+html #cz .mn.open{width:min(660px,100%)}
+.board{position:relative;z-index:1;container-type:inline-size;padding:22px 24px 26px;border-radius:12px;border:4px solid #d9a441;border-color:#efc873 #c98e32 #9a6620 #d9a441;
+ background:radial-gradient(ellipse 60% 90% at 50% 22%,rgba(255,176,120,.30),transparent),linear-gradient(#bf2a36,#a01a25 48%,#6c0e17);
+ box-shadow:inset 0 2px 5px rgba(50,0,4,.65),inset 0 -1px 0 rgba(255,190,150,.18),0 5px 0 #7a4f18,0 6px 0 #4c2f0c,0 18px 26px -6px rgba(20,8,4,.6)}
+.board::before{content:"";position:absolute;inset:5px;pointer-events:none;--b:radial-gradient(circle at 45% 40%,#fff6d6 0 1.3px,#f7cf7c 2px 2.7px,#6b1a12 3px 3.6px,transparent 4.2px);background:var(--b) 0 0/20px 9px round no-repeat,var(--b) 0 100%/20px 9px round no-repeat}
+.sgn,html .mn .board .sgn{display:block;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font:700 58px/1 "Sign Mitr","Kanit",sans-serif;white-space:nowrap}
+.sgn b,.sgn i{position:relative;display:block;width:max-content;margin:0 auto;font-style:normal;font-weight:700;color:#8a5414;font-size:min(70px,16.6cqw);line-height:1.02;
+ text-shadow:0 .012em 0 #d9a03c,0 .024em 0 #cf9534,0 .036em 0 #c58b2e,0 .048em 0 #ba8029,0 .060em 0 #ae7524,0 .072em 0 #a26b1f,0 .084em 0 #95601b,0 .096em 0 #885517,0 .108em 0 #7b4a13,0 .122em 0 #4d0a0f,0 .17em .05em rgba(48,0,5,.75),0 .27em .16em rgba(48,0,5,.55)}
+.sgn i{margin-top:.26em;font-size:min(27px,6.5cqw);letter-spacing:.09em;padding-left:.09em;color:#7a2413;text-shadow:0 .035em 0 #a8571d,0 .07em 0 #954a19,0 .105em 0 #823d15,0 .14em 0 #6f3111,0 .175em 0 #4a0a10,0 .25em .12em rgba(48,0,5,.7)}
+.sgn b::after,.sgn i::after{content:attr(data-t);position:absolute;inset:0;padding:inherit;text-shadow:none;background:linear-gradient(#fff 24%,#fff6e4 48%,#f3d9ab 82%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sgn i::after{background-image:linear-gradient(#fff3cf 20%,#ffdf94 55%,#eeb458 88%)}
+.mn .board{padding:16px 20px 20px}.mn .board .sgn b{font-size:min(44px,11cqw)}
+/* the name plate hangs from the sign on two links: print pressed into the wood */
+.tag{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);padding:3px 20px 4px;border-radius:8px;font:700 17px/1.45 "Sign Mitr","Kanit",sans-serif;white-space:nowrap;color:#5a3215;text-shadow:0 1px 0 rgba(255,240,206,.85),0 -1px 0 rgba(70,34,8,.35);
+ background:linear-gradient(#f0cf8c,#dcb067);box-shadow:inset 0 1px 0 rgba(255,246,220,.8),0 3px 0 #96692c,0 7px 10px rgba(20,8,4,.45)}
+.tag::before,.tag::after{content:"";position:absolute;bottom:100%;width:5px;height:14px;border-radius:3px;border:2px solid #d9a441;border-color:#efc873 #a8742a #a8742a #efc873}.tag::before{left:16px}.tag::after{right:16px}
+.desk{margin:-10px 16px 0;padding:62px 18px 14px;border-radius:0 0 22px 22px;background:var(--p);border:2px solid var(--bd);border-top:0;box-shadow:inset 0 22px 18px -14px rgba(20,8,4,.45),var(--soft)}
+.mn .desk{padding-top:30px}
+.keybd{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}.keybd.two{grid-template-columns:1fr 1fr}.keybd .wide,.keybd .go{grid-column:1/-1}
+html body .key,html #menu .key,html #cz .key{position:relative;display:block;width:100%;margin:0;padding:3px 6px 10px;border:0;border-radius:13px;overflow:visible;background:var(--ks);color:var(--kt);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 0 var(--ke),0 9px 12px -3px rgba(20,8,4,.42);font:500 16px/1.25 var(--px);transition:transform .09s ease,box-shadow .09s ease}
+.key .cap{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;height:100%;box-sizing:border-box;padding:7px 8px;border-radius:9px;background:linear-gradient(var(--k1),var(--k2));box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -5px 8px -6px rgba(0,0,0,.28);text-shadow:0 1px 0 var(--kl);transition:inherit}
+.key .n{display:block}.key small{display:block;margin-top:1px;font:400 13px/1.3 "Sarabun","Kanit",sans-serif;opacity:.86}
+.key .e{display:flex;font-size:22px;color:var(--ki)}.key .e .ic{width:24px;height:24px;filter:drop-shadow(0 1px 0 var(--kl))}
+.keybd .key:not(.wide):not(.go) .cap{flex-direction:column;gap:4px;padding:10px 4px 8px}
+html #menu .key.go,html #cz .key.go,html #cz .key.lit{--ks:#4f8060;--ke:#2f5540;--k1:#bfe3c0;--k2:#93c79c;--kt:#173521;--ki:#1d4a2c;--kl:rgba(255,255,255,.55);background:var(--ks);color:var(--kt)}
+.key.go .cap{min-height:62px;gap:12px}.key.go .n{font-size:27px;font-weight:700;line-height:1.15;text-shadow:0 1px 0 rgba(255,255,255,.7),0 -1px 0 rgba(12,50,26,.35)}.key.go small{font-size:15px;font-weight:600;text-shadow:none;opacity:1}.key.go .e .ic{width:28px;height:28px}
+html #menu .key:hover:not(:disabled),html #cz .key:hover:not(:disabled){transform:none;filter:brightness(1.05);background:var(--ks);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 0 var(--ke),0 9px 12px -3px rgba(20,8,4,.42)}
+html body #menu .key.prs5,html body #cz .key.prs5,html #menu .key:active:not(:disabled),html #cz .key:active:not(:disabled){transform:translateY(5px)!important;filter:none!important;box-shadow:0 0 0 var(--ke),0 2px 4px rgba(20,8,4,.5)}
+html body .key.go:not(:disabled){overflow:visible}html body .key.go:not(:disabled)::after{display:none}
+html body .key:focus-visible{outline:3px solid var(--coin);outline-offset:3px}
+/* till display + number keys */
+.tills{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin-bottom:18px;text-align:left}
+.till label{display:block;margin:0 0 6px 2px;font:600 16px/1.3 var(--px);color:var(--tx)}
+.lcd{display:flex;align-items:center;gap:6px;padding:2px 12px;border-radius:11px;background:linear-gradient(#071a17,#0f302a);border:3px solid #1c1512;border-color:#120c0a #1f1713 #4a3a30 #1f1713;box-shadow:inset 0 4px 9px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.16)}
+.lcd i{font:600 22px/1 var(--px);color:#4fb397}
+html #cz .lcd input{flex:1;width:100%;min-width:0;margin:0;padding:5px 0;border:0;border-radius:0;background:none;box-shadow:none;color:#96ffdc;font:600 28px/1.3 var(--px);font-variant-numeric:tabular-nums;letter-spacing:.03em;text-align:right;text-shadow:0 0 9px rgba(120,255,210,.42);appearance:textfield;-moz-appearance:textfield}
+html #cz .lcd input::-webkit-inner-spin-button{display:none}html #cz .lcd input::placeholder{color:#5fa793;font-size:19px;letter-spacing:0;text-shadow:none;opacity:1}
+.lcd:focus-within{outline:3px solid var(--coin);outline-offset:2px}html #cz .lcd input:focus{outline:0}
+.pads{display:grid;grid-template-columns:repeat(2,1fr);gap:9px 8px;margin-top:11px}.till:last-child .pads{grid-template-columns:repeat(6,1fr)}.till:last-child .pads .key{grid-column:span 2}.till:last-child .pads .key:nth-child(n+4){grid-column:span 3}
+html #cz .key.sm{padding:2px 4px 7px;border-radius:10px;font-size:15px;font-variant-numeric:tabular-nums}.key.sm .cap{min-height:32px;padding:3px 6px;border-radius:7px}.key.sm .e{font-size:16px}.key.sm .e .ic{width:17px;height:17px}
+.foot{display:flex;justify-content:center;gap:10px;margin-top:16px}html #cz .foot .key{width:auto;min-width:120px}
+html .mm.main .ver{margin-top:12px;color:var(--mu)}
+html body:has(#menu.on,.mn) #toast{top:auto;bottom:8px}
+@media(max-width:600px){.desk{margin:-10px 8px 0;padding:58px 12px 12px}.mn .desk{padding:26px 12px 12px}.tills{grid-template-columns:1fr;gap:14px;margin-bottom:16px}.pads{grid-template-columns:repeat(4,1fr);gap:8px 6px}html #cz .key.sm{font-size:13.5px;padding:2px 3px 7px}.key.sm .cap{padding:3px 2px;min-height:34px}
+ .mn .keybd,.mn .keybd.two{grid-template-columns:1fr;gap:9px}.mn .keybd .key:not(.go) .cap{flex-direction:row;gap:9px;min-height:38px;padding:5px 8px}.mn .keybd .key:not(.go) .n{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:8px}
+ html #cz .mn.open,html #menu .mm.main{padding:6px 4px 18px}html .keybd .key{font-size:15px}}
+/* a phone on its side: the sign hangs on the left, the keys lie on the right */
+@media(max-height:480px) and (min-width:600px){html #menu .mm.main{display:grid;grid-template-columns:.95fr 1fr;gap:18px;align-items:center;width:min(820px,100%);padding:4px 8px 14px}html #menu .mm.main .board{margin-bottom:44px}html #menu .mm.main .desk{margin:0;padding:14px 14px 8px;border-top:2px solid var(--bd);border-radius:20px;box-shadow:var(--soft)}
+ .key .cap{min-height:36px;padding:5px 6px}.keybd .key:not(.wide):not(.go) .cap{padding:6px 4px 5px;gap:2px}.key.go .cap{min-height:46px}.key.go .n{font-size:23px}.keybd{gap:9px}
+ html #cz .mn.open{width:min(820px,100%);padding:4px 8px 14px}.mn .board{padding:9px 16px 13px}.mn .board .sgn b{font-size:28px}.mn .desk{padding:22px 14px 10px}.tills{margin-bottom:12px}.pads{grid-template-columns:repeat(4,1fr);gap:7px 6px;margin-top:8px}.till:last-child .pads{grid-template-columns:repeat(5,1fr)}.till:last-child .pads .key,.till:last-child .pads .key:nth-child(n+4){grid-column:auto}html #cz .key.sm{font-size:13px;padding:2px 2px 6px}.key.sm .cap{padding:3px 1px;min-height:28px}html #cz .lcd input{font-size:20px;padding:1px 0}
+ .mn .board::before{display:none}.mn .board{padding:5px 16px 10px}.mn .desk{padding:18px 14px 8px}.till label{margin-bottom:3px;font-size:14px}.mn .keybd,.mn .keybd.two{grid-template-columns:1.5fr 1fr 1fr 1fr;gap:8px}.mn .keybd.two{grid-template-columns:1.4fr 1fr 1fr}.mn .keybd .go{grid-column:auto}.mn .keybd small{font-size:12px}.tills{margin-bottom:10px}.foot{margin-top:9px}}
