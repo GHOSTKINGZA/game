@@ -2,6 +2,7 @@
 const UI4=(()=>{
 /* ---- icons: one 2px stroke set on a 24px grid ---- */
 const P={
+ bike:'<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l3.500-7.500H15L18 16M9.500 8.500L13 16H6M13 16l2-7.500-.8-2.500H17M8 6.500h3"/>',
  pc:'<rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4"/>',
  coin:'<circle cx="12" cy="12" r="8"/><path d="M12 7v10M9 9.5h5M9 14.5h5"/>',
  star:'<path class="f" d="M12 3l2.6 6 6.4.5-4.9 4.3 1.5 6.7L12 17l-5.6 3.5 1.5-6.7L3 9.5 9.4 9z"/>',
@@ -66,7 +67,7 @@ const P={
  screen:'<rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4M7 8h6"/>'};
 const svg=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 /* emoji → icon; anything unmapped stays as text */
-const E={'↶':'undo','🖥️':'pc','🖥':'screen','💰':'coin','⭐':'star','🎯':'target','🔓':'unlock','🔒':'lock','🏪':'shop','🔧':'wrench','🛠':'wrench','🎵':'music','🌈':'rgb','🖼':'image','🔇':'mute','🔊':'vol','☰':'menu','📋':'clip','⏳':'timer','⌛':'hour','💵':'cash','🆓':'gift','✅':'check','🔌':'plug','⏻':'power','📦':'box','↺':'redo','✖':'x','✕':'x','🔍':'search','🎥':'cam','🧸':'toy','🚶':'walk','🚪':'door','🌙':'moon','🛋':'sofa','🏬':'store','🔔':'bell','🎮':'pad','🕹':'pad','⌨':'key','🧩':'parts','🪛':'driver','🔩':'nut','✋':'hand','💳':'card','🎒':'bag','🔗':'link','🙋':'user','🏦':'bank','🎉':'party','🏆':'trophy','⚙':'gear','❓':'help','🌐':'globe','▶':'play','⬅':'back','🎓':'grad','⚡':'bolt','📝':'pen','💾':'save','📈':'chart','✨':'spark','🪚':'spark','🎉':'party','🌑':'shade','💸':'cash','🚦':'bell','☀':'sun','☀️':'sun','🌇':'sun','🌃':'moon','👤':'user','⏱':'timer','🥇':'trophy','🥈':'trophy','🥉':'trophy','🔨':'wrench','👉':'play'};
+const E={'🚲':'bike','↶':'undo','🖥️':'pc','🖥':'screen','💰':'coin','⭐':'star','🎯':'target','🔓':'unlock','🔒':'lock','🏪':'shop','🔧':'wrench','🛠':'wrench','🎵':'music','🌈':'rgb','🖼':'image','🔇':'mute','🔊':'vol','☰':'menu','📋':'clip','⏳':'timer','⌛':'hour','💵':'cash','🆓':'gift','✅':'check','🔌':'plug','⏻':'power','📦':'box','↺':'redo','✖':'x','✕':'x','🔍':'search','🎥':'cam','🧸':'toy','🚶':'walk','🚪':'door','🌙':'moon','🛋':'sofa','🏬':'store','🔔':'bell','🎮':'pad','🕹':'pad','⌨':'key','🧩':'parts','🪛':'driver','🔩':'nut','✋':'hand','💳':'card','🎒':'bag','🔗':'link','🙋':'user','🏦':'bank','🎉':'party','🏆':'trophy','⚙':'gear','❓':'help','🌐':'globe','▶':'play','⬅':'back','🎓':'grad','⚡':'bolt','📝':'pen','💾':'save','📈':'chart','✨':'spark','🪚':'spark','🎉':'party','🌑':'shade','💸':'cash','🚦':'bell','☀':'sun','☀️':'sun','🌇':'sun','🌃':'moon','👤':'user','⏱':'timer','🥇':'trophy','🥈':'trophy','🥉':'trophy','🔨':'wrench','👉':'play'};
 const RX=new RegExp('('+Object.keys(E).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\uFE0F?','g');
 const RX1=new RegExp(RX.source);
 const ROOTS=['hd','side','cams','tray','menu','cz','dock','idle','step','more'];

@@ -1158,6 +1158,7 @@ function povTick(dt){if(!pov)return false;const p=pov.p,g=p.f.g;if(p.gone){exitP
   f.arms.forEach(a=>{jt(a,'x',-3,1.5,R(-2.2,.6));jt(a,'z',-1.6,1.6,R(-1.2,1.2));jt(a.userData.fore,'x',-2.2,0,R(-1.6,-.2))});jt(f.head,'x',-.8,.8,R(-.5,.5));jt(f.head,'z',-.6,.6,R(-.4,.4));jt(f.body,'z',-.5,.5,R(-.3,.3));}
   s.hurt=1;pov.dead={t:3,vx:dir*(c.sp*2.2+4),vy:R(7,9),vz:R(-2.5,2.5),wx:R(-9,9),wy:R(-6,6),wz:-dir*R(6,11),J,kick(k){J.forEach(j=>j.v+=R(-10,10)*k)}};pov.third=true;pov.dist=4;st_flash();const a=0;tone(90,.5,'sawtooth',.18,.3);tone(160,.25,'square',.12,.5);tone(1200,.3,'sawtooth',.05,.2,.05);return false}}
  if(window.Pad){Pad.show(true,()=>{if(!pov||pov.dead||s.hurt||(pov.y||0)>.001)return;pov.vy=4.6;tone(330,.08,'triangle',.05)});Pad.keys(held)}   /* touch screens: the stick walks here too, not only in the workshop */
+ if(window.Ride&&Ride.on)return Ride.move(dt,held,pov);
  const f=(held.w||held.arrowup?1:0)-(held.s||held.arrowdown?1:0),r=(held.d||held.arrowright?1:0)-(held.a||held.arrowleft?1:0);
  if(held.q)pov.yaw+=dt*1.8;if(s.hurt>1.1&&(f||r))pov.yaw+=Math.sin(performance.now()/650)*(s.hurt-1)*.6*dt;   /* stagger */if(held.e)pov.yaw-=dt*1.8;
  const crouch=!!(held.c||held.control),run=!!held.shift&&!crouch&&!(s.hurt>1.5);   /* light injury can still jog */
@@ -1171,7 +1172,7 @@ function povTick(dt){if(!pov)return false;const p=pov.p,g=p.f.g;if(p.gone){exitP
  if(g.position.x<-5.78&&g.position.x>-6.8&&Math.abs(g.position.z-BDOOR.z)<.5&&!going)goWorkshop();   /* only at our back door, not any spot that far left (e.g. a soi) */
  g.visible=pov.third;p.v=crouch?1:run?4.5:2.2;pov.crouch=crouch;anim(p,dt,moving,{carry:p.carry,run,crouch,air:pov.y>.02});return nearDoor(g)}
 function povCam(){const g=pov.p.f.g,sc=g.scale.y||1,fx=Math.sin(pov.yaw),fz=Math.cos(pov.yaw),cp=Math.cos(pov.pitch);
- const eye=new THREE.Vector3(g.position.x+fx*.14,(pov.crouch?1.12:1.55)*sc+g.position.y,g.position.z+fz*.14),look=new THREE.Vector3(fx*cp,Math.sin(pov.pitch),fz*cp);
+ const k=window.Ride&&Ride.on?-.3:.14,eye=new THREE.Vector3(g.position.x+fx*k,(pov.crouch?1.12:1.55)*sc+g.position.y,g.position.z+fz*k),look=new THREE.Vector3(fx*cp,Math.sin(pov.pitch),fz*cp);
  if(pov.third){const d=pov.dist,tgt=new THREE.Vector3(g.position.x,1.45*sc+g.position.y,g.position.z);let back=tgt.clone().addScaledVector(look,-d);back.y+=.35;
   /* อย่าให้กล้องทะลุผนัง/เพดาน */
   if(g.position.z>-4.85&&Math.abs(g.position.x)<6.2){back.x=clamp(back.x,-5.6,5.6);back.z=clamp(back.z,-4.7,3.95);back.y=clamp(back.y,.4,3.6)}else{back.y=Math.max(.4+(window.Park?Park.height(back.x,back.z):0),back.y);
@@ -1224,6 +1225,7 @@ function update(dt,T){
  for(const c of cars){if(tunnelWait(c,cars,Math.sign(c.v),dt))continue;const dir=Math.sign(c.v),front=c.g.position.x+dir*1.45,stopX=XW.stop[dir>0?0:1],dist=(stopX-front)*dir;if(c.sp==null)c.sp=Math.abs(c.v);
   let want=Math.abs(c.v);if(SIG.st!='car'&&dist>-.2&&dist<12&&!(SIG.st=='yellow'&&dist<1.2))want=Math.max(0,Math.min(want,(dist-.1)*1.3));
   for(const o of cars){if(o===c||Math.sign(o.v)!==dir)continue;const gap=(o.g.position.x-c.g.position.x)*dir;if(gap>0&&gap<9)want=Math.min(want,Math.max(0,(gap-3.6)*1.1))}   /* keep a gap to the car ahead */
+  if(window.Ride&&Ride.on&&pov){const q=pov.p.f.g.position,gap=(q.x-c.g.position.x)*dir;if(Math.abs(q.z-c.g.position.z)<1.4&&gap>0&&gap<11)want=Math.min(want,Math.max(0,(gap-4.2)*1.1))}   /* and to a bicycle */
   c.sp+=(want-c.sp)*Math.min(1,dt*(want<c.sp?3.5:1.2));c.g.position.x+=dir*c.sp*dt;const W=c.g.children[0].userData.wheels;if(W)for(const w of W)w.rotation.z-=c.sp*dt/.3;if(Math.abs(c.g.position.x)>56){c.g.position.x=-dir*56;c.wait=restTime()}}   /* wraps inside the dark end tunnels */
 
  if((cullT-=dt)<=0){cullT=.3;const c=camera.position;ZONES.forEach(z=>{z.g.visible=Math.hypot(c.x-z.x,c.z-z.fz)<27});KEEPERS.forEach(k=>{k.f.g.visible=k.ctl||!(k.day&&isNight())&&k.f.g.position.distanceTo(c)<22});DIST.forEach(o=>{o.visible=Math.hypot(c.x-o.position.x,c.z-o.position.z)<36});people.forEach(p=>{if(p.kind=='walk'&&!p.ctl)p.f.g.visible=Math.hypot(c.x-p.f.g.position.x,c.z-p.f.g.position.z)<45})}   /* far shops: skip their insides and staff (fog hides them anyway) */

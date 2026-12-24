@@ -107,4 +107,4 @@ function loop(now){requestAnimationFrame(loop);dynRes(now);const dt=Math.min(.05
  if(typeof s=='undefined'||s.view!='shop'||document.hidden)return;const T=now/1000;
  weather();birds(dt,T);steam(dt);skyBirds(dt,T);rainTick(dt);shopTick(dt);signTick(T)}
 requestAnimationFrame(loop);
-return{pruned,addSteam,get flock(){return flock},get movers(){return shoppers.map(p=>p.f.g)},get shoppers(){return shoppers.map(p=>[+p.f.g.position.x.toFixed(1),+p.f.g.position.z.toFixed(1),p.path.length?'walk':'shop'])},dynRes,get scale(){return scale},get raining(){return raining},set raining(v){raining=!!v;rain.visible=raining}}})();
+return{pruned,addSteam,get flock(){return flock},extra:[],get movers(){return[...shoppers.map(p=>p.f.g),...this.extra]},get shoppers(){return shoppers.map(p=>[+p.f.g.position.x.toFixed(1),+p.f.g.position.z.toFixed(1),p.path.length?'walk':'shop'])},dynRes,get scale(){return scale},get raining(){return raining},set raining(v){raining=!!v;rain.visible=raining}}})();
