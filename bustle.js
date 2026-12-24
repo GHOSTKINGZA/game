@@ -104,7 +104,7 @@ if(t!='ผลไม้'&&typeof Life!='undefined'&&Life.addSteam)Life.addSteam(x
 
 (Shop.zones||[]).forEach(front);parkBikes();
 /* people sitting outside: noodles at the plastic tables, coffee under the umbrellas */
-SEATS.filter((q,i)=>(typeof Settings=='undefined'||Settings.st.q!='low'||i%2==0)).forEach(([x,z,ry,kind,hip,top],i)=>{let lk;do lk=Object.assign(Shop.randomLook(),{cane:0,handbag:0,noPack:1,bag:null});while(/kid|pet|witch|mystery|angel|demon|soldier/.test(lk.role)||lk.wings);const f=Shop.figure(lk),h=f.g.scale.y||1,L_=i%3==1,s=L_?-1:1;f.g.position.set(x,0,z);f.g.rotation.y=ry;S.add(f.g);
+SEATS.filter((q,i)=>(typeof Settings=='undefined'||Settings.st.q!='low'||i%2==0)).forEach(([x,z,ry,kind,hip,top],i)=>{let lk;do lk=Object.assign(Shop.randomLook(),{cane:0,handbag:0,noPack:1,acc2:0});while(/kid|pet|witch|mystery|angel|demon|soldier/.test(lk.role)||lk.wings);const f=Shop.figure(lk),h=f.g.scale.y||1,L_=i%3==1,s=L_?-1:1;f.g.position.set(x,0,z);f.g.rotation.y=ry;S.add(f.g);
  people.push({f,t:R(0,5),speed:1,seed:R(0,9),act:null,day:kind=='coffee'||i%2,do:{seat:hip,eat:{kind,hand:L_?0:1,plate:[s*.02/h,top/h,.37/h],cup:kind=='coffee'?[-s*.10/h,top/h,.34/h]:[-s*.18/h,top/h,.34/h],other:[-s*(kind=='coffee'?.17:.13)/h,(top+.02)/h,(kind=='coffee'?.26:.31)/h],mug:kind=='coffee',table:1,ware:1}}})});
 [ST,S].forEach(par=>par.children.slice().forEach(o=>{if(o.position.x>FAR/2)par.remove(o)}));   /* drop display items that found no free spot */
 

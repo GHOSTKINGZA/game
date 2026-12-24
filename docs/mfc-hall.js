@@ -112,7 +112,7 @@ const fan=new T3.Group();fan.position.set(CX,H-.42,1.35);{const m=new T3.MeshSta
 {const t=cv(64,256,(c,w,h)=>{const q=c.createLinearGradient(0,0,0,h);q.addColorStop(0,'#c9c4c8');q.addColorStop(.62,'#bdb6bd');q.addColorStop(.66,'#8d6f86');q.addColorStop(1,'#76586f');c.fillStyle=q;c.fillRect(0,0,w,h)});[[OP[0]+.17,1],[OP[1]-.17,-1]].forEach(([z,s])=>{const q=new T3.PlaneGeometry(.42,2.42,18,8),p=q.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getX(i)*46)*.045);q.computeVertexNormals();const m=new T3.Mesh(q,new T3.MeshStandardMaterial({map:t,side:T3.DoubleSide,roughness:.9,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.35}));m.position.set(32.75,1.24,z);m.rotation.y=Math.PI/2;g.add(m)});const rod=new T3.Mesh(new T3.CylinderGeometry(.018,.018,OP[1]-OP[0]+.2,10).rotateX(Math.PI/2),new T3.MeshStandardMaterial({color:0x30281f,roughness:.4}));rod.position.set(32.75,2.47,(OP[0]+OP[1])/2);g.add(rod)}
 
 /* ---------- people ---------- */
-const plain={tie:0,cane:0,shades:0,crown:0,camo:0,ears:0,bow:0,num:0,band:0,tails:false,animal:null,wings:null,horns:0,halo:0,noPack:1,bag:null,hat:null,apron:0,skirt:false,coat:null};
+const plain={tie:0,cane:0,acc2:0,handbag:0,shades:0,crown:0,camo:0,ears:0,bow:0,num:0,band:0,tails:false,animal:null,wings:null,horns:0,halo:0,noPack:1,bag:null,hat:null,apron:0,skirt:false,coat:null};
 const person=k=>{const L=window.Look,f=L&&L.fest;if(f)L.fest=false;const q=Shop.figure(Object.assign(Shop.randomLook(!!k.female),plain,k));if(f)L.fest=true;g.add(q.g);return q};
 /* customers: come along the pavement, down the soi and into the hall, sit and eat, then walk back out the same way */
 const mix=(a,b,w)=>a+(b-a)*w,ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},rnd2=(a,b)=>a+Math.random()*(b-a);
