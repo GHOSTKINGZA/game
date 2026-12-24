@@ -100,7 +100,7 @@ CARTS.filter(c=>c[0]!=FAR).forEach(([x,z,t,p,col,side])=>{const g=new THREE.Grou
  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(255,236,170,.9)');gr.addColorStop(1,'rgba(255,236,170,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));halo.scale.set(.9,.9,1);halo.position.copy(bulb.position);g.add(halo);
 if(t!='ผลไม้'&&typeof Life!='undefined'&&Life.addSteam)Life.addSteam(x,1.3,z);
  /* แม่ค้าหลังรถเข็น + ลูกค้ายืนรอหน้ารถเข็น */
- [[-.62,0],[.95,Math.PI]].forEach(([dz,ry],k)=>{let lk;do lk=Object.assign(Shop.randomLook(),{cane:0,handbag:0});while(lk.role=='kid'||lk.wings);const f=Shop.figure(lk);const v=new THREE.Vector3(0,0,dz).applyAxisAngle(new THREE.Vector3(0,1,0),g.rotation.y);f.g.position.set(x+v.x,0,z+v.z);f.g.rotation.y=g.rotation.y+ry;S.add(f.g);people.push({f,t:R(0,5),speed:1,seed:R(0,9),vendor:!k,do:k?{eat:{kind:{'หมูปิ้ง':'skewer','ไก่ทอด':'drum','ผลไม้':'melon'}[t],plate:[.10,1.0,.50]}}:{cook:{at:[0,1.0,.60],fan:t=='หมูปิ้ง',knife:t=='ผลไม้'}}})})});
+ [[-.62,0],[.95,Math.PI]].forEach(([dz,ry],k)=>{let lk;do lk=Object.assign(Shop.randomLook(),{cane:0,handbag:0});while(/kid|witch|mystery|angel|demon|soldier/.test(lk.role)||lk.wings);const f=Shop.figure(lk);const v=new THREE.Vector3(0,0,dz).applyAxisAngle(new THREE.Vector3(0,1,0),g.rotation.y);f.g.position.set(x+v.x,0,z+v.z);f.g.rotation.y=g.rotation.y+ry;S.add(f.g);people.push({f,t:R(0,5),speed:1,seed:R(0,9),vendor:!k,do:k?{eat:{kind:{'หมูปิ้ง':'skewer','ไก่ทอด':'drum','ผลไม้':'melon'}[t],plate:[.10,1.0,.50]}}:{cook:{at:[0,1.0,.60],fan:t=='หมูปิ้ง',knife:t=='ผลไม้'}}})})});
 
 (Shop.zones||[]).forEach(front);parkBikes();
 /* people sitting outside: noodles at the plastic tables, coffee under the umbrellas */
@@ -145,7 +145,7 @@ const BAR=new THREE.Vector3(),BD=[-1,1].map(q=>Acts.V(q*.05,-.62,.78)),BZ=[-1,1]
 Shop.bake(ST);
 let prev=performance.now(),cull=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-prev)/1000);prev=now;if(typeof s=='undefined'||s.view!='shop'||document.hidden)return;
- const c=Shop.camera.position;if((cull-=dt)<=0){cull=.4;const low=typeof Settings!='undefined'&&Settings.st.q=='low';people.forEach(p=>p.f.g.visible=!(p.day&&Shop.isNight())&&Math.hypot(c.x-p.f.g.position.x,c.z-p.f.g.position.z)<(low&&p.do.seat?13:22));riders.forEach((r,i)=>r.g.visible=Math.hypot(c.x-r.g.position.x,c.z-r.g.position.z)<36)}
+ const c=Shop.camera.position;if((cull-=dt)<=0){cull=.4;const low=typeof Settings!='undefined'&&Settings.st.q=='low';people.forEach(p=>p.f.g.visible=!(p.day&&Shop.isNight())&&Math.hypot(c.x-p.f.g.position.x,c.z-p.f.g.position.z)<(p.do.seat?low?13:16:22));riders.forEach((r,i)=>r.g.visible=Math.hypot(c.x-r.g.position.x,c.z-r.g.position.z)<36)}
  people.forEach(p=>{if(!p.f.g.visible)return;p.t+=dt;if(p.do.seat){p.act=null;p.at=9}Shop.anim(p,dt,false,{});if(p.do.seat)Acts.seat(p.f,p.do.seat);if(p.do.eat)Acts.eat(p,dt,p.do.eat);else Acts.cook(p,dt,p.do.cook)});
  rideTick(dt)}
 requestAnimationFrame(loop);
