@@ -834,22 +834,29 @@ function shirtTex(k){if(k.jersey)return jerseyTex(k);return ctex(256,128,(x,w,h)
  noise(x,w,h,.06)},1)}
 function faceTex(k,closed,mood='smile'){return ctex(512,256,(x)=>{x.scale(2,2);const w=256,h=128;x.fillStyle=css(k.skin);x.fillRect(0,0,w,h);
  const g=x.createRadialGradient(64,70,4,64,70,70);g.addColorStop(0,'rgba(255,255,255,.08)');g.addColorStop(1,'rgba(0,0,0,.08)');x.fillStyle=g;x.fillRect(0,0,w,h);
- const cx=64,ey=60;x.fillStyle='rgba(255,110,120,.4)';[-21,21].forEach(d=>{x.beginPath();x.ellipse(cx+d,ey+16,7.5,4.2,0,0,7);x.fill()});
+ const cx=64,ey=60;x.fillStyle=k.lines?'rgba(200,90,80,.2)':'rgba(255,110,120,.4)';[-21,21].forEach(d=>{x.beginPath();x.ellipse(cx+d,ey+16,7.5,4.2,0,0,7);x.fill()});
  const iris=k.iris||(k.iris=pick(['#2f7fd1','#3b9b6a','#8a5a2b','#6b4fb3','#b0562f','#3a2418']));
- const bu=mood=='surprised'?-4:mood=='happy'?-1.5:0,bt=mood=='annoyed'?4:mood=='sad'?-3.5:0;   /* brow lift; tilt >0 frowns toward the nose */
+ if(k.lines){const ln=(a,b,c,d,e,f)=>{x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(c,d,e,f);x.stroke()};x.lineCap='round';x.strokeStyle='rgba(92,48,30,.36)';x.lineWidth=1.1;[[-19,15],[-23,13],[-27,10]].forEach(([y,q])=>ln(cx-q,ey+y,cx,ey+y-2.5,cx+q,ey+y));
+  [-1,1].forEach(g=>{const e=cx+g*13;ln(e-g*7,ey+11,e,ey+14.5,e+g*7,ey+10.5);ln(e+g*9,ey+1,e+g*12,ey,e+g*14.5,ey-2.5);ln(e+g*9,ey+4,e+g*12.5,ey+4.5,e+g*15,ey+4);ln(cx+g*7,ey+11,cx+g*11,ey+15,cx+g*11,ey+22)})}
+ if(k.stub){x.fillStyle='rgba(120,118,115,.5)';for(let i=0;i<150;i++){const a=(i*.618%1)*2-1,b=(i*.414%1),q=ey+15+b*15;if(Math.abs(a)*24<8&&q<ey+21)continue;x.fillRect(cx+a*24,q,.9,1.3)}}
+ const bu={surprised:-4,happy:-1.5,scared:-4.5,touched:-2,hope:-2.5,tired:1.5,asleep:1}[mood]||0,bt={annoyed:4,sad:-3.5,scared:-4,touched:-3.5,hope:-2.5,tired:-2,asleep:-1}[mood]||0,arc=mood=='happy'||mood=='touched',ry=mood=='scared'?9.2:mood=='hope'?8.8:8.2;   /* brow lift; tilt >0 frowns toward the nose */
  x.strokeStyle=shade(k.hair,-.2);x.lineWidth=2.2;x.lineCap='round';[-1,1].forEach(sg=>{x.beginPath();x.moveTo(cx+sg*6,ey-12+bu+bt);x.quadraticCurveTo(cx+sg*13,ey-15.5+bu,cx+sg*20,ey-11.5+bu-bt*.6);x.stroke()});
  [-1,1].forEach(sg=>{const ex=cx+sg*13;
-  if(mood=='happy'){x.strokeStyle='#241611';x.lineWidth=2.6;x.beginPath();x.moveTo(ex-6.5,ey+3);x.quadraticCurveTo(ex,ey-6,ex+6.5,ey+3);x.stroke();return}
-  if(!closed){x.save();x.beginPath();x.ellipse(ex,ey+1,6.6,8.2,0,0,7);x.fillStyle='#fff';x.fill();x.clip();
-   const ig=x.createLinearGradient(0,ey-7,0,ey+9);ig.addColorStop(0,'#160e12');ig.addColorStop(.45,iris);ig.addColorStop(1,'#eaf6ff');x.fillStyle=ig;x.beginPath();x.ellipse(ex,ey+1.8,5.4,7,0,0,7);x.fill();
-   x.fillStyle='#120b08';x.beginPath();x.ellipse(ex,ey+1.6,2.4,3.4,0,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(ex+2.2,ey-2.2,2.2,0,7);x.fill();x.beginPath();x.arc(ex-2,ey+4.6,1.1,0,7);x.fill();x.restore()}
+  if(arc){if(mood=='touched'){x.fillStyle='#9fd6f5';x.beginPath();x.ellipse(ex+sg*4,ey+9.5,1.7,2.9,0,0,7);x.fill();x.fillStyle='#fff';x.fillRect(ex+sg*4-.8,ey+8.4,.9,1.3)}x.strokeStyle='#241611';x.lineWidth=2.6;x.beginPath();x.moveTo(ex-6.5,ey+3);x.quadraticCurveTo(ex,ey-6,ex+6.5,ey+3);x.stroke();return}
+  if(!closed){x.save();x.beginPath();x.ellipse(ex,ey+1,6.6,ry,0,0,7);x.fillStyle='#fff';x.fill();x.clip();
+   const ig=x.createLinearGradient(0,ey-7,0,ey+9);ig.addColorStop(0,'#160e12');ig.addColorStop(.45,iris);ig.addColorStop(1,'#eaf6ff');x.fillStyle=ig;x.beginPath();if(mood=='scared')x.ellipse(ex,ey+1.4,3.5,4.4,0,0,7);else x.ellipse(ex,ey+1.8,5.4,7,0,0,7);x.fill();
+   x.fillStyle='#120b08';x.beginPath();x.ellipse(ex,ey+1.6,2.4,3.4,0,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(ex+2.2,ey-2.2,2.2,0,7);x.fill();x.beginPath();x.arc(ex-2,ey+4.6,mood=='hope'?1.7:1.1,0,7);x.fill();if(mood=='tired'){x.fillStyle=css(k.skin);x.fillRect(ex-8,ey-9,16,8.2);x.fillStyle='rgba(60,30,20,.16)';x.fillRect(ex-8,ey-9,16,8.2)}x.restore()}
   /* upper lash line (also the closed-eye curve when blinking) */
-  x.strokeStyle='#241611';x.lineWidth=k.female?2.8:2.2;x.beginPath();x.moveTo(ex-7,ey+(closed?1:-3));x.quadraticCurveTo(ex,ey+(closed?4:-10),ex+7,ey+(closed?1:-3));x.stroke();
+  x.strokeStyle='#241611';x.lineWidth=k.female?2.8:2.2;x.beginPath();if(mood=='tired'&&!closed){x.moveTo(ex-7,ey-.2);x.quadraticCurveTo(ex,ey-1.6,ex+7,ey+.4)}else{x.moveTo(ex-7,ey+(closed?1:-3));x.quadraticCurveTo(ex,ey+(closed?4:-1.8-ry),ex+7,ey+(closed?1:-3))}x.stroke();
   if(k.female){x.lineWidth=1.6;x.beginPath();x.moveTo(ex+sg*6.4,ey+(closed?1.5:-3.6));x.lineTo(ex+sg*9.6,ey+(closed?0:-6));x.stroke()}});
  x.strokeStyle=shade(k.skin,-.28);x.lineWidth=1.3;x.beginPath();x.moveTo(cx-1,ey+12);x.lineTo(cx+1.2,ey+12.6);x.stroke();
  x.strokeStyle=k.female?'#c2416b':'#8a3b3b';x.lineWidth=2;x.fillStyle='#fff';x.beginPath();const my=ey+17.5;
  if(mood=='neutral'){x.moveTo(cx-4.5,my+.5);x.quadraticCurveTo(cx,my+1.8,cx+4.5,my+.5);x.stroke()}
  else if(mood=='surprised'){x.fillStyle='#5a2430';x.ellipse(cx,my+1.5,3,4,0,0,7);x.fill();x.stroke()}
+ else if(mood=='tired'){x.moveTo(cx-4.5,my+1.6);x.quadraticCurveTo(cx,my+.2,cx+4.5,my+1.8);x.stroke()}
+ else if(mood=='asleep'){x.fillStyle='#5a2430';x.ellipse(cx,my+1,1.9,1.5,0,0,7);x.fill();x.stroke()}
+ else if(mood=='scared'){x.moveTo(cx-6,my+3);[[-4,.4],[-2,2.6],[0,.4],[2,2.6],[4,.4],[6,3]].forEach(([a,b])=>x.lineTo(cx+a,my+b));x.stroke()}
+ else if(mood=='touched'||mood=='hope'){x.moveTo(cx-5,my-.2);x.quadraticCurveTo(cx,my+4,cx+5,my-.2);x.stroke()}
  else if(mood=='annoyed'||mood=='sad'){x.moveTo(cx-5,my+2.5);x.quadraticCurveTo(cx,my-1.5,cx+5,my+2.5);x.stroke()}
  else if(mood=='happy'){x.fillStyle='#5a2430';x.moveTo(cx-7,my-.5);x.quadraticCurveTo(cx,my+1,cx+7,my-.5);x.quadraticCurveTo(cx,my+10,cx-7,my-.5);x.fill();x.stroke()}
  else{x.moveTo(cx-5.5,my);x.quadraticCurveTo(cx,my+1.5,cx+5.5,my);x.quadraticCurveTo(cx,my+7,cx-5.5,my);x.fill();x.stroke()}})}
@@ -863,7 +870,7 @@ function figure(k){if(k&&typeof k.skin=='number'&&!k.hero){const c=new THREE.Col
 k=Object.assign({style:0,print:0,shoe:0xffffff,acc:1,acc2:1,bag:0x334155},k);if(k.coat&&k.acc2>.7)k.acc2=.5;   /* a backpack's straps cut through a coat */
  const HQ=!(window.Settings&&Settings.st&&Settings.st.q=='low');   /* smoother bodies unless the player picked Low quality */
  {let hm=null;try{hm=!k.noModel&&typeof Hum!='undefined'&&Hum.make(k)}catch(e){console.warn('human make',e)}if(hm)return hm}
- if(k.hs==null)k.hs=k.female?pick([2,3,4,0]):pick([0,1,5,0,1]);if(k.skirt==null)k.skirt=k.female&&Math.random()<.4;if(window.Look&&Look.fest&&!k.hat&&!k.hero&&!k.animal&&!k.ears&&!k.horns&&!k.halo&&!k.crown&&!k.jersey&&Math.random()<.32){k.hat='santa';k.hatC=0xc62632}if(k.hat&&k.hs==1)k.hs=0;
+ if(k.hs==null)k.hs=k.female?pick([2,3,4,0]):pick([0,1,5,0,1]);if(k.skirt==null)k.skirt=k.female&&Math.random()<.4;if(window.Look&&Look.fest&&!k.plain&&!k.hat&&!k.hero&&!k.animal&&!k.ears&&!k.horns&&!k.halo&&!k.crown&&!k.jersey&&Math.random()<.32){k.hat='santa';k.hatC=0xc62632}if(k.hat&&k.hs==1)k.hs=0;
  /* body, clothes and hair: folk.js, one skin over a real skeleton. Below: rigid extras hung on the head and chest bones */
  const open=faceTex(k,false),closed=faceTex(k,true),F=Folk.build(k,{shirt:shirtTex(k),face:open},HQ),{g,legs,knees,arms,head,hips,fm}=F,body=F.back;
  const skin=mt(k.skin,{roughness:.58}),hair=mt(k.hair,{roughness:.8});
@@ -908,7 +915,7 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const _lodV=new THREE.Vector3();
 const _v3=new THREE.Vector3();
 function setMood(f,mood){const F=f.face;if(!F||!F.k)return;if(F.open!==F.o0){F.open.dispose();F.closed.dispose()}
- if(mood=='smile'){F.open=F.o0;F.closed=F.c0}else{F.open=faceTex(F.k,false,mood);F.closed=mood=='happy'?F.open:faceTex(F.k,true,mood)}F.m.map=F.open;if(F.m.emissiveMap)F.m.emissiveMap=F.open;F.m.needsUpdate=true}
+ if(mood=='smile'){F.open=F.o0;F.closed=F.c0}else{F.open=faceTex(F.k,false,mood);F.closed=mood=='happy'||mood=='touched'?F.open:faceTex(F.k,true,mood);if(mood=='asleep'){F.open.dispose();F.open=F.closed}}F.m.map=F.open;if(F.m.emissiveMap)F.m.emissiveMap=F.open;F.m.needsUpdate=true}
 function anim(p,dt,moving,o={}){if(unseen(p))return;if(p.f.hero){if(typeof Hero!='undefined')Hero.anim(p,dt,moving,o);return}if(p.f.lod&&(p.lodT=(p.lodT||Math.random()*.5)-dt)<=0){p.lodT=.5;const hi=p.f.g.getWorldPosition(_lodV).distanceTo(camera.position)<(Settings.st.q=='high'?7.5:Settings.st.q=='low'?0:4.5);if(hi!==p.f.hi){p.f.hi=hi;p.f.lod.forEach(([m,lo,h])=>m.geometry=hi?h:lo)}}   /* detailed bodies only near the camera */if(p.f.model){try{return Hum.anim(p,dt,moving,o)}catch(e){console.warn('human anim',e);const old=p.f;p.f=figure(Object.assign({},p.look||randomLook(),{noModel:1}));p.f.g.position.copy(old.g.position);p.f.g.rotation.copy(old.g.rotation);scene.remove(old.g);scene.add(p.f.g);return}}const f=p.f,g=f.g;if(p.seed==null)p.seed=Math.random()*10;
  p.wb=lerp(p.wb||0,moving?1:0,Math.min(1,dt*5));const w=p.wb;
  const bl=(n,t,r)=>{p[n]=lerp(p[n]||0,t?1:0,Math.min(1,dt*r));return p[n]};
@@ -1236,7 +1243,7 @@ function povCam(){const g=pov.p.f.g,sc=g.scale.y||1,fx=Math.sin(pov.yaw),fz=Math
  else{camera.position.copy(eye);camera.lookAt(eye.add(look))}
  if(camera.fov!=70){camera.fov=70;camera.updateProjectionMatrix()}}
 cv.addEventListener('dblclick',e=>{if(s.view!='shop'||Aim.locked)return;clearTimeout(clickT);const r=ray(e,camera);let best=null,bd=1e9;
- for(const p of [...people.filter(p=>!p.gone),sellerP,...KEEPERS]){if(pov&&pov.p===p)continue;const h=r.intersectObject(p.f.g,true)[0];if(h&&h.distance<bd){bd=h.distance;best=p}}
+ for(const p of [...people.filter(p=>!p.gone&&!p.stay),sellerP,...KEEPERS]){if(pov&&pov.p===p)continue;const h=r.intersectObject(p.f.g,true)[0];if(h&&h.distance<bd){bd=h.distance;best=p}}
  if(best)enterPOV(best)});
 /* ---------- อัปเดต ---------- */
 let firstCust=true,tCust=1.2,tWalk=.5,tLook=8,doorOpen=0,clkT=0,cullT=0;const v=new THREE.Vector3();
@@ -1289,7 +1296,7 @@ function bubbles(){const on=s.view=='shop',w=cvW,h=cvH,placed=[];
   if(!on||!html||(view=='outside'&&p.f.g.position.z>-5&&p.kind!='soi')||pov&&pov.p.f.g.position.distanceTo(p.f.g.position)>12){   /* out for a walk: only the talk of people close by */if(p.bubble)p.bubble.style.display='none';continue}
   if(!p.bubble){p.bubble=document.createElement('div');p.bubble.onclick=()=>{if(p.kind=='cust'&&p.ready)talk(p)};layer().appendChild(p.bubble)}
   const b=p.bubble,cls='bubble'+(p.kind=='cust'?' ask':'')+(p.kind=='cust'&&p.ready&&p.pat!=null&&p.pat<25?' urgent':'');if(b.className!=cls)b.className=cls;if(b._h!==html){b._h=html;b.innerHTML=html}
-  v.set(p.f.g.position.x,2.12*p.f.g.scale.y,p.f.g.position.z).project(camera);let x=(v.x+1)/2*w,y=(1-v.y)/2*h;const vis=v.z<1&&x>0&&x<w&&y>0;b.style.display=vis?'block':'none';if(!vis)continue;
+  v.set(p.f.g.position.x,(p.top||2.12)*p.f.g.scale.y,p.f.g.position.z).project(camera);let x=(v.x+1)/2*w,y=(1-v.y)/2*h;const vis=v.z<1&&x>0&&x<w&&y>0;b.style.display=vis?'block':'none';if(!vis)continue;
   const bw=b.offsetWidth,bh=b.offsetHeight;x=clamp(x,bw/2+4,w-bw/2-4);y=Math.max(y,bh+4);
   for(let n=0;n<6;n++){const hit=placed.find(r=>Math.abs(r.x-x)<(r.w+bw)/2&&y>r.y-r.h-4&&y-bh<r.y+4);if(!hit)break;
    if(hit.y-hit.h-8-bh>0)y=hit.y-hit.h-8;else x=clamp(x<hit.x?hit.x-(hit.w+bw)/2-6:hit.x+(hit.w+bw)/2+6,bw/2+4,w-bw/2-4)}
