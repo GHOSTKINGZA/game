@@ -33,7 +33,7 @@ const KEEP=[];   /* u, v, radius: ground already used, so planting stays off it 
 const curve=(pts,closed,step=.6)=>{const c=new T.CatmullRomCurve3(pts.map(([u,v])=>V(u,0,v)),closed,'centripetal'),n=Math.max(8,Math.round(c.getLength()/step));return c.getSpacedPoints(n).map(p=>[p.x,p.z])};
 const off=(L_,d,closed)=>L_.map((p,i)=>{const n=L_.length,a=L_[i?i-1:closed?n-2:0],b=L_[i<n-1?i+1:closed?1:n-1],x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y)||1;return[p[0]-y/l*d,p[1]+x/l*d]});
 const band=(b,A,B,y,k)=>{for(let i=0;i<A.length-1;i++){const [a,c,d,e]=[A[i],A[i+1],B[i+1],B[i]].map(([u,v])=>{const [x,z]=W(u,v);return[x,y,z]});tri(b,a,c,d,k,'up');tri(b,a,d,e,k,'up')}};
-const path=(pts,w,y,k,closed,edge)=>{const L_=curve(pts,closed);band(FLAT,off(L_,w/2,closed),off(L_,-w/2,closed),y,k);if(edge)[1,-1].forEach(s=>band(FLAT,off(L_,s*(w/2-.02),closed),off(L_,s*(w/2-.14),closed),y+.006,edge));for(let i=0;i<L_.length;i+=2)KEEP.push([...L_[i],w/2+.3]);L_.forEach(p=>WALK.push([...p,w/2]));return L_},WALK=[];
+const path=(pts,w,y,k,closed,edge)=>{const L_=curve(pts,closed);band(FLAT,off(L_,w/2,closed),off(L_,-w/2,closed),y,k);if(edge)[1,-1].forEach(s=>band(FLAT,off(L_,s*w/2,closed),off(L_,s*(w/2-.13),closed),y+.006,edge));for(let i=0;i<L_.length;i+=2)KEEP.push([...L_[i],w/2+.3]);L_.forEach(p=>WALK.push([...p,w/2]));return L_},WALK=[];
 const poly=(b,pts,y,k)=>{const P=pts.map(([u,v])=>new T.Vector2(u,v));T.ShapeUtils.triangulateShape(P,[]).forEach(f=>tri(b,...f.map(i=>{const [x,z]=W(pts[i][0],pts[i][1]);return[x,y,z]}),k,'up'))};
 const disc=(u,v,r,y,k,n=40,ru=r)=>poly(FLAT,[...Array(n)].map((_,i)=>[u+Math.cos(i/n*2*PI)*ru,v+Math.sin(i/n*2*PI)*r]),y,k);
 const ringB=(b,u,v,r0,r1,y,k,a0=0,a1=2*PI,n=48)=>{const at=r=>[...Array(n+1)].map((_,i)=>{const a=a0+(a1-a0)*i/n;return[u+Math.cos(a)*r,v+Math.sin(a)*r]});band(b,at(r0),at(r1),y,k)};
@@ -72,6 +72,7 @@ function fl(u,v){let h=land(u,v);if(u>7&&u<22&&v>39&&v<54){h=Math.max(h,mound(u,
 /* ---------- ground: lawns, paths, courts, oval ---------- */
 function ground(){
  disc(8,9.5,6.4,.026,'#d9d2c3',56);[[5.9,5.6,'#b3a48c'],[4.6,4.35,'#c96f4a'],[3.1,2.9,'#b3a48c']].forEach(([a,b,k],i)=>ringB(FLAT,8,9.5,b,a,i==1?.038:.033,k));for(let i=0;i<12;i++){const a=i*PI/6;band(FLAT,[[8+Math.cos(a-.05)*3.1,9.5+Math.sin(a-.05)*3.1],[8+Math.cos(a-.018)*5.6,9.5+Math.sin(a-.018)*5.6]],[[8+Math.cos(a+.05)*3.1,9.5+Math.sin(a+.05)*3.1],[8+Math.cos(a+.018)*5.6,9.5+Math.sin(a+.018)*5.6]],.033,'#b3a48c')}KEEP.push([8,9.5,6.8]);
+ /* a raised kerb closes the plaza, so the paths end at it instead of disappearing under it */ringB(FLAT,8,9.5,6.32,6.60,.044,'#efe8d8',0,2*PI,96);ringB(FLAT,8,9.5,6.60,6.66,.036,'#a2967f',0,2*PI,96);ringB(FLAT,8,9.5,6.27,6.32,.036,'#b3a48c',0,2*PI,96);
  poly(FLAT,[[5.3,-1],[9.4,-1],[10.2,5],[4.6,5]],.022,'#d9d2c3');poly(FLAT,[[9.3,1.55],[10.85,1.55],[10.85,4.85],[9.3,4.85]],.021,'#d9d2c3');   /* the way in, and a paved bay for the map */
  KEEP.push([7.35,1,2.6],[7.35,3.6,2.8],[...MAPB.slice(0,2),2.3]);
  path(LOOP,2.2,.018,'#5d636b',true,'#eef1f4');path(RED,1.6,.012,'#c2543a',true,'#f2d9c9');
@@ -201,10 +202,13 @@ function entrance(){/* fountain bowl */
  const [x,z]=W(8,9.5);put(SOLID,new T.CylinderGeometry(1.75,1.85,.45,40,1,true),'#cfc6b4',x,.225,z);put(SOLID,new T.RingGeometry(1.5,1.78,40).rotateX(-PI/2),'#e6dfd0',x,.455,z);put(SOLID,new T.CylinderGeometry(1.5,1.5,.45,40,1,true).scale(-1,1,1),'#b8ae9a',x,.225,z);cyl(SOLID,.14,.24,.95,'#cfc6b4',8,0,9.5,16);put(SOLID,new T.CylinderGeometry(.62,.12,.2,28),'#e6dfd0',x,1.0,z);
  /* gate across the soi: white posts and a curved beam */
  [-1,1].forEach(s=>{box(SOLID,.46,3.2,.46,'#f4f1ea',7.35+s*1.95,1.6,.55);box(SOLID,.56,.12,.56,'#c2563a',7.35+s*1.95,3.26,.55);cyl(GLOW,.13,.13,.22,'#ffe0a0',7.35+s*1.95,3.32,.55,14)});for(let i=0;i<14;i++){const t=(i+.5)/14*2-1;box(SHELL,.32,.2,.5,'#ffffff',7.35+t*2.05,3.55+.55*(1-t*t),.55,0,0,-t*.5)}
- box(SOLID,.9,.5,2.6,'#cfc6b4',4.2,.25,3.4);
+
+ /* a stone trough on each side of the way in, along the edge of the paving: the clipped hedges grow in them */
+ TROUGH.forEach(([u0,v0,u1,v1])=>{const l=Math.hypot(u1-u0,v1-v0),u=(u0+u1)/2,v=(v0+v1)/2,a=Math.atan2(u1-u0,-(v1-v0)),B=(w,h,d,k,y)=>box(SOLID,w,h,d,k,u,y,v,a);B(.60,.36,l,'#c4bba9',.18);B(.68,.06,l+.08,'#ddd5c4',.38);B(.64,.05,l+.04,'#a69c89',.025);B(.50,.02,l-.10,'#5a4a34',.415)});
  /* map board: two posts, one panel, a plain cap */
  {const [x,z]=W(...MAPB),k=kit(SOLID,x,0,z,MAPB[2]),B=T.HardBox||T.BoxGeometry,wd='#9a6a3c',dk='#7a5230';
   [-1,1].forEach(s=>{k(new B(.11,2.24,.11),wd,s*1.27,1.12,0);k(new B(.22,.10,.22),'#b9b4a8',s*1.27,.05,0)});k(new B(2.44,1.40,.05),dk,0,1.42,0);k(new B(2.36,1.32,.012),'#2f6b55',0,1.42,-.03);k(new B(2.80,.06,.24),wd,0,2.26,0)}}
+const TROUGH=[[4.86,1.0,4.38,4.75],[11.3,1.0,11.3,4.75]];
 const MAPB=[10.55,3.2,-PI/2];   /* u, v, turn: beside the way in and parallel to it, off every path */
 /* a small thing too near a path is moved to d metres beside it */
 const aside=(u,v,d)=>{let e=d,m=null;for(const w of WALK){const q=Math.hypot(u-w[0],v-w[1])-w[2];if(q<e){e=q;m=w}}if(!m)return[u,v];const l=Math.hypot(u-m[0],v-m[1])||1,k=(m[2]+d)/l;return[m[0]+(u-m[0])*k,m[1]+(v-m[1])*k]},inShell=(u,v,m=0)=>SHELLS.some(([a,b,p,q])=>((u-a)/(p+m))**2+((v-b)/(q+m))**2<1);
@@ -220,14 +224,14 @@ const LAMPS=()=>{const L_=curve(LOOP,true,1),o=[];for(let i=0;i<L_.length-4;i+=M
 const pix=(w,h,f,tone)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');f(x,w,h);const d=x.getImageData(0,0,w,h),a=d.data;for(let i=0;i<a.length;i+=4)if(a[i+3]<8){a[i]=a[i+1]=a[i+2]=tone;a[i+3]=0}   /* clear pixels keep a leaf tone, so edges never turn black in the distance */const e=new T.DataTexture(new Uint8Array(a.buffer.slice(0)),w,h,T.RGBAFormat);e.magFilter=T.LinearFilter;e.minFilter=T.LinearMipmapLinearFilter;e.generateMipmaps=true;e.anisotropy=4;e.needsUpdate=true;return e};
 const blade=(x,X,Y,a,L_,w,v)=>{x.save();x.translate(X,Y);x.rotate(a);const c=(q,al=1)=>`rgba(${q|0},${q|0},${q|0},${al})`;x.fillStyle=c(v);x.beginPath();x.moveTo(0,0);x.bezierCurveTo(L_*.2,-w,L_*.65,-w*.9,L_,0);x.bezierCurveTo(L_*.65,w*.9,L_*.2,w,0,0);x.fill();x.fillStyle=c(v*.80);x.beginPath();x.moveTo(0,0);x.bezierCurveTo(L_*.2,w,L_*.65,w*.9,L_,0);x.lineTo(0,0);x.fill();x.strokeStyle=c(Math.min(255,v*1.12),.8);x.lineWidth=1.6;x.beginPath();x.moveTo(L_*.05,0);x.lineTo(L_*.9,0);x.stroke();x.restore()};
 const uD={value:0},uR={value:new T.Vector2(1,1)},uG={value:.2};
-/* what stands between the camera and you melts into dots instead of hiding you */
-const MELT=`{float z=vZ,n=fract(sin(dot(floor(gl_FragCoord.xy),vec2(12.9898,78.233)))*43758.5453);vec2 c=gl_FragCoord.xy/uR-.5;c.x*=uR.x/uR.y;float keep=smoothstep(NEAR);if(uD>0.)keep=min(keep,max(smoothstep(.20,.42,length(c+vec2(0.,.04))),smoothstep(uD*.86,uD*1.02,z)));if(keep<.999&&n>keep)discard;}`;
+/* what stands between the camera and you melts away instead of hiding you: an even pattern, not grains of noise, and only right in front of the lens */
+const MELT=`{float z=vZ,n=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));vec2 c=gl_FragCoord.xy/uR-.5;c.x*=uR.x/uR.y;float keep=smoothstep(NEAR);if(uD>0.)keep=min(keep,max(smoothstep(.20,.42,length(c+vec2(0.,.04))),smoothstep(uD*.86,uD*1.02,z)));if(keep<.999&&n>keep)discard;}`;
 /* Plants, bark and stones: light worked out per corner instead of per pixel (half the cost), plus an even glow uG that stands in for the
    sky light and for light coming through leaves. near: distance over which it melts in front of the lens; sway: moves in the wind. */
 function soft(o={},near,sway){const m=new T.MeshLambertMaterial(Object.assign({vertexColors:true},o));m.onBeforeCompile=q=>{q.uniforms.uT=uT;q.uniforms.uD=uD;q.uniforms.uR=uR;q.uniforms.uG=uG;
   q.vertexShader='uniform float uT;varying float vZ;\n'+q.vertexShader.replace('#include <project_vertex>',(sway?'#ifdef USE_INSTANCING\n{float k=instanceMatrix[3].x*.4+instanceMatrix[3].z*.3,h=max(0.,position.y-.4);transformed.x+=(sin(uT*1.25+k)*.018+sin(uT*2.9+k+position.y*2.+position.z*3.)*.008)*h;transformed.z+=(cos(uT*1.05+k)*.014+sin(uT*3.3+k+position.x*3.)*.007)*h;}\n#endif\n':'')+'#include <project_vertex>\nvZ=-mvPosition.z;');
   q.fragmentShader='uniform float uD,uG;uniform vec2 uR;varying float vZ;\n'+q.fragmentShader.replace('#include <alphatest_fragment>','#include <alphatest_fragment>'+(near?'\n'+MELT.replace('NEAR',near+',z'):'')).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uG;').replace('( gl_FrontFacing ) ? vLightFront : vLightBack','vLightFront').replace('( gl_FrontFacing ) ? vIndirectFront : vIndirectBack','vIndirectFront')};m.customProgramCacheKey=()=>'soft'+near+!!sway;return m}
-const leafy=(map,o={})=>soft(Object.assign({map,alphaTest:.42},o),'.9,2.1',1);
+const leafy=(map,o={})=>soft(Object.assign({map,alphaTest:.42},o),'.45,1.05',1);
 /* L_: lumps [x,y,z,r] · nc: cards on each · det: smoothness of the cores */
 function crown(L_,nc,det,big=1){const P=[],N=[],C=[],U=[],y0=Math.min(...L_.map(l=>l[1]-l[3])),y1=Math.max(...L_.map(l=>l[1]+l[3])),mid=V(L_.reduce((a,l)=>a+l[0],0)/L_.length,(y0*1.15+y1*.85)/2,L_.reduce((a,l)=>a+l[2],0)/L_.length),tone=y=>.60+.46*Math.pow(Math.max(0,(y-y0)/(y1-y0)),.8);
  const pt=(p,d,k,u,v)=>{const n=d.clone().multiplyScalar(.55).add(p.clone().sub(mid).normalize().multiplyScalar(.6));n.y+=.18;n.normalize();P.push(p.x,p.y,p.z);N.push(n.x,n.y,n.z);C.push(k,k,k);U.push(u,v)};
@@ -282,7 +286,7 @@ function plants(){const far=(u,v,r)=>KEEP.every(k=>Math.hypot(u-k[0],v-k[1])>k[2
  for(let i=0;i<1700&&bush.length<(LOW?60:125);i++){const u=rr(1,69),v=rr(1.2,62);if(far(u,v,.35)&&!near(u,v,-.35)){shrub(u,v,1+(rnd()*3|0));KEEP.push([u,v,.7])}}
  for(let i=0;i<900&&i<(LOW?200:900);i++){const u=rr(-9,79),v=rr(1,72),d=outside(u,v);if(d>2.4&&d<13&&rnd()<.12&&!near(u,v,-.4))shrub(u,v,1+(rnd()*2|0))}
  /* flowering shrubs down both sides of the steps */[-1,1].forEach(s=>{for(let k=1;k<NS;k+=2)shrub(HILL.u+s*(stairW+.75+rr(0,.2)),STEP[k]+.1,1)});
- for(let i=0;i<26;i++){const q=i/25;[[5.0,.9+q*3.6],[11.25,.9+q*3.9]].forEach(([u,v])=>{const [x,z]=W(u,v);bush.push({x,y:.60,z,s:.27,ry:rnd()*6,c:'#5f9f3a'})})}
+ TROUGH.forEach(([u0,v0,u1,v1])=>{for(let i=0;i<22;i++){const q=.045+i/21*.91,[x,z]=W(u0+(u1-u0)*q,v0+(v1-v0)*q);bush.push({x,y:.60,z,s:.26,ry:rnd()*6,c:i%3?'#5f9f3a':'#6bab42'})}});
  inst(crown([[0,0,0,1]],LOW?14:26,1,.92),LM,bush.concat(tuft).map(q=>({...q,sy:q.s*.86})));inst(new T.IcosahedronGeometry(1,1),green({roughness:.85}),peb);if(!LOW)inst(new T.IcosahedronGeometry(1,0),DM,bush.map(q=>({...q,sy:q.s*.8,c:null})),{castShadow:true});{const b=bag();for(let i=0;i<5;i++){const a=i*1.2566,c=Math.cos(a),n=Math.sin(a),q=(r,w,y)=>[c*r-n*w,y,n*r+c*w],A=q(.18,0,.02),B=q(.8,.52,.34),C=q(1.25,0,.42),E=q(.8,-.52,.34);tri(b,A,B,C,'#ffffff','up');tri(b,A,C,E,'#ececec','up')}for(let i=0;i<5;i++){const a=i*1.2566,e=a+1.2566;tri(b,[0,.3,0],[Math.cos(a)*.3,.12,Math.sin(a)*.3],[Math.cos(e)*.3,.12,Math.sin(e)*.3],'#ffd45a','up')}tri(b,[-.06,0,0],[.06,0,0],[0,-2.4,0],'#5f9a3f');tri(b,[.06,0,0],[-.06,0,0],[0,-2.4,0],'#5f9a3f');
   const q=new T.BufferGeometry();[['position',b.P],['normal',b.N],['color',b.C]].forEach(([n,a])=>q.setAttribute(n,new T.Float32BufferAttribute(a,3)));inst(q,green({vertexColors:true,roughness:.7,side:T.DoubleSide}),fl_.map(p=>({...p,ry:rnd()*6,rx:rr(-.25,.25)})))}
  /* meadow flowers in drifts, boulders and grass on the slopes */

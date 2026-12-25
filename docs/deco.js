@@ -1,5 +1,5 @@
 /* deco.js — ของตกแต่ง + ลูกเล่นหลังร้าน (ห้องช่าง)
-   ตุ๊กตามาสคอตกะดึก (ออกแบบเอง) · ตู้เย็นเครื่องดื่ม · แมวบนโต๊ะ · พัดลม · นาฬิกา · ตู้เซิร์ฟเวอร์ · ป้ายนีออน · ต้นไม้ */
+   ตุ๊กตามาสคอตกะดึก (ออกแบบเอง) · แมวบนโต๊ะ · พัดลม · นาฬิกา · ตู้เซิร์ฟเวอร์ · ป้ายนีออน · ต้นไม้ */
 const Deco=(()=>{
 const TOP=-2.78,F=-7,items={},clickers=[];
 const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:.05},o));
@@ -46,17 +46,6 @@ function poke(m){m.hop=.7;const night=!!s.dim;
  if(night){m.flare=1.2;if(typeof FX!='undefined'&&FX.hiss){m.o.kind=='cat'?(FX.hiss(),setTimeout(FX.meow,520)):FX.hiss()}else[180,140,110].forEach((f,i)=>tone(f,.18,'sawtooth',.06,i*.08));say2('👀 '+m.name+' จ้องมองคุณในความมืด…','👀 '+(m.name)+' is staring at you in the dark…');
   if(Settings.st.fx){const f=$('flash');if(f){f.className='on';setTimeout(()=>f.className='',120)}}}
  else{[900,1200].forEach((f,i)=>tone(f,.06,'square',.04,i*.07));const l=m.lines[Math.random()*m.lines.length|0];say2('🧸 '+l[0],'🧸 '+l[1])}}
-
-/* ---------- ตู้เย็นเครื่องดื่ม (คลิกเพื่อดื่ม: ขันสกรูเร็วขึ้น) ---------- */
-let fridgeOpen=0,drinkCD=0,drinkT=0;
-{const g=items.fridge=grp(13.2,F,-7.2,-.5);const body=mat(0xe11d48,{roughness:.35,metalness:.3});B(g,0,1.9,0,2.4,3.8,2.2,body);
- B(g,0,1.9,1.05,2.1,3.5,.1,mat(0x111827));const cans=[0x22c55e,0x3b82f6,0xf59e0b,0xa855f7,0xef4444].map(c=>mat(c)),rack=mat(0xdbe3ea),in_=[];for(let r=0;r<3;r++){in_.push(B(g,0,.8+r*1.05,.36,2,.06,1.36,rack));for(let i=0;i<5;i++){const cn=C(g,-.8+i*.4,1.08+r*1.05,.5,.13,.13,.5,cans[(i+r)%5]);cn.castShadow=false;in_.push(cn)}}weld(g,in_);
- const lightIn=B(g,0,3.55,.5,1.8,.05,1.4,glow(0xeaf6ff));
- const door=new THREE.Group();door.position.set(1.2,0,1.12);g.add(door);const dm=mat(0xe11d48,{roughness:.35,metalness:.3});B(door,-1.2,1.9,.06,2.4,3.8,.14,dm);B(door,-2.2,2.2,.18,.1,1.4,.1,mat(0xd1d5db,{metalness:.8}));
- const lg=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.6),new THREE.MeshBasicMaterial({map:ctex(256,96,(c,w,h)=>{c.fillStyle='#fff';c.font='900 52px "Sign Mitr",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('⚡ VOLT',w/2,h/2)}),transparent:true}));lg.position.set(-1.2,2.9,.14);door.add(lg);
- items.fridge.userData={door,lightIn};g.traverse(x=>x.userData.click=drink);clickers.push(g)}
-function drink(){fridgeOpen=2.2;if(drinkCD>0){say2(`🥤 ดื่มไปแล้ว รออีก ${Math.ceil(drinkCD)} วินาที`,`🥤 Already had one — wait ${Math.ceil(drinkCD)}s`);tone(220,.08);return}
- drinkCD=45;drinkT=15;window.screwBoost=Math.max(window.screwBoost||1,1.8);[520,660,880].forEach((f,i)=>tone(f,.08,'square',.05,i*.07));say2('🥤 ซ่า! เครื่องดื่มชูกำลัง ขันสกรูเร็วขึ้น 15 วินาที','🥤 Fizz! Energy drink: faster screws for 15s')}
 
 /* ---------- แมวนอนบนโต๊ะ (ลูบได้) ---------- */
 let pet=0;const hearts=[];
@@ -143,9 +132,6 @@ function frame(dt,T){const night=!!s.dim;if(window.Den)Den.tick();camKeys(dt);tr
  /* กะดึก: ตัวส้มแอบหันไปทางอื่นตอนไม่มีใครสังเกต */
  if(night&&!PC.isOpen){if((creepT-=dt)<=0){creepT=14+Math.random()*16;bigTurn=(bigTurn+1)%BIG_TURN.length;big.g.rotation.y=BIG_TURN[bigTurn];if(typeof FX!='undefined'&&FX.meow)FX.meow();else tone(60,.6,'sine',.06)}}
  else if(bigTurn){bigTurn=0;big.g.rotation.y=BIG_TURN[0]}
- /* ตู้เย็น */
- const fu=items.fridge.userData;if(fridgeOpen>0)fridgeOpen-=dt;fu.door.rotation.y+=((fridgeOpen>0?-1.6:0)-fu.door.rotation.y)*Math.min(1,dt*6);fu.lightIn.material.color.setHex(fridgeOpen>0?0xeaf6ff:0x64748b);
- if(drinkCD>0)drinkCD-=dt;if(drinkT>0){drinkT-=dt;if(drinkT<=0&&window.screwBoost===1.8){window.screwBoost=1;say2('🥤 หมดฤทธิ์เครื่องดื่มแล้ว','🥤 The drink wore off')}}
  {const du=items.door.userData;du.view.material.color.setScalar(night?.55:1);const op=(walk.on&&du.near)||performance.now()<(du.until||0);du.hinge.rotation.y+=((op?-1.1:0)-du.hinge.rotation.y)*Math.min(1,dt*5);du.hinge.visible=!walk.on||Math.hypot(cam.position.x+21.2,cam.position.z+11.75)>1.2;if(!walk.on)du.near=false}   /* the walk starts in this doorway: the open door must not hang in front of the camera */
  /* แมว */
  const cu=items.cat.userData;cu.tail.rotation.y=Math.sin(T*(pet>0?6:1.2))*.16;cu.b.scale.y=1+Math.sin(T*(pet>0?3:1.5))*.03;if(pet>0)pet-=dt;
@@ -205,4 +191,4 @@ function idleTick(dt){if(walk.on||s.view!='bench'){if(idleT)idleT.f.g.visible=fa
  if(idleT&&!idleT.f.hero&&typeof Hero!='undefined'&&Hero.ready){sc.remove(idleT.f.g);idleT=null}
  if(!idleT){const f=(typeof Hero!='undefined'&&Hero.ready&&Hero.make())||Shop.figure({female:false,skin:0xe0ac84,shirt:0xb3121f,pants:0x222222,hair:0x14100e,acc:1,acc2:1,h:1,noModel:1});f.g.scale.multiplyScalar(W_SC);f.g.position.set(-11.2,F,-2.2);f.g.rotation.y=Math.PI/2-.25;sc.add(f.g);Ahead.ask([f.g],sc,cam);idleT={f,t:0,speed:1,seed:1,v:1.2}}
  idleT.f.g.visible=true;idleT.t+=dt;Shop.anim(idleT,dt,false,{wave:idleT.t%14>11.5})}
-return{get drink15(){return drinkT},_w:walk,nav:WN,can:wCan,frame,mascots,drink,petCat,walkStart,walkStop,get walking(){return walk.on}}})();
+return{_w:walk,nav:WN,can:wCan,frame,mascots,petCat,walkStart,walkStop,get walking(){return walk.on}}})();

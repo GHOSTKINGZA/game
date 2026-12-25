@@ -363,8 +363,17 @@ const oppH={};for(let i=0;i<10;i++){const x=-27+i*6;oppH[x]=occ(()=>house(x,-21,
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   const at=tex(4,64,(c,w,h)=>{const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.5)');c.fillStyle=gr;c.fillRect(0,0,w,h)});
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:at,transparent:true,depthWrite:false,side:THREE.DoubleSide}));m.renderOrder=1;scene.add(m)}
- /* ปลายถนน: ตึกคร่อมถนนมีอุโมงค์ให้รถลอด (รถวนกลับในความมืดของอุโมงค์) */
- const gm=mt(0xffffff,{map:rep(facade('#9aa3ad','#4f5f72','','#6b7280'),1,2),roughness:.9}),dark=new THREE.MeshBasicMaterial({color:0x07080a});
+ /* ปลายถนน: ตึกคร่อมถนนมีอุโมงค์ให้รถลอด (รถวนกลับในความมืดท้ายอุโมงค์ ที่ ±75) */
+ const gm=mt(0xffffff,{map:rep(facade('#9aa3ad','#4f5f72','','#6b7280'),1,2),roughness:.9});
+ /* inside the tunnel, 22 m deep: tiled walls, a striped guard line, lamps with their light on wall and road (painted, so it costs one draw call). Veils one behind the other take the light away, and with it the place where traffic turns round */
+ const tun=new THREE.MeshBasicMaterial({map:tex(1024,860,(c,w,h)=>{const M=w/22,L_=[2.2,6.6,11,15.4,19.8].map(x=>x*M),part=(y,H,k,f)=>{c.save();c.beginPath();c.rect(0,y,w,H);c.clip();c.translate(0,y);c.fillStyle=k;c.fillRect(0,0,w,H);f(H);c.restore()},pool=(x,y,r,a,sy=1)=>{c.save();c.translate(x,y);c.scale(1,sy);const g=c.createRadialGradient(0,0,4,0,0,r);g.addColorStop(0,`rgba(255,222,168,${a})`);g.addColorStop(.5,`rgba(255,206,140,${a*.42})`);g.addColorStop(1,'rgba(255,190,110,0)');c.fillStyle=g;c.fillRect(-r,-r,r*2,r*2);c.restore()};
+   part(0,214,'#41474e',H=>{c.fillStyle='#27424b';c.fillRect(0,H-1.35*M,w,1.35*M);c.fillStyle='rgba(10,14,18,.30)';for(let x=0;x<w;x+=M*.6)c.fillRect(x,0,1.5,H);for(let y=H;y>0;y-=M*.3)c.fillRect(0,y,w,1.5);for(let i=0;i<26;i++){c.fillStyle='rgba(12,14,16,.12)';c.fillRect(Math.random()*w,0,4+Math.random()*16,H*(.3+Math.random()*.6))}
+    for(let x=-20;x<w;x+=28){c.fillStyle='#d9a520';c.beginPath();c.moveTo(x,H-1.30*M);c.lineTo(x+14,H-1.30*M);c.lineTo(x+6,H-1.08*M);c.lineTo(x-8,H-1.08*M);c.fill()}L_.forEach(x=>pool(x,6,170,.62,1.15));[4.4,13.2].forEach(x=>{c.fillStyle='#1f7a4c';c.fillRect(x*M-14,H-2.35*M,28,20);c.fillStyle='#eafff2';c.fillRect(x*M-2,H-2.35*M+4,4,12);c.fillRect(x*M-6,H-2.35*M+8,12,4)})});
+   part(220,316,'#2c3036',H=>{c.fillStyle='rgba(8,10,12,.35)';for(let x=0;x<w;x+=M*2.2)c.fillRect(x,0,3,H);[.24,.76].forEach(q=>L_.forEach(x=>{pool(x,H*q,130,.5,.8);c.fillStyle='#fff4d8';c.fillRect(x-.8*M,H*q-6,1.6*M,12)}));c.fillStyle='#4b525b';c.fillRect(0,H/2-7,w,14)});
+   part(542,316,'#26292e',H=>{for(let i=0;i<900;i++){c.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'255,255,255'},.05)`;c.fillRect(Math.random()*w,Math.random()*H,3,3)}[.27,.73].forEach(q=>{c.fillStyle='rgba(8,9,11,.25)';c.fillRect(0,H*q-34,w,18);c.fillRect(0,H*q+16,w,18)});L_.forEach(x=>pool(x,H/2,200,.42,.8));c.fillStyle='#d8b13a';for(let x=20;x<w;x+=M*2.4)c.fillRect(x,H/2-3,M*1.2,6);c.fillStyle='rgba(230,232,236,.8)';[10,H-15].forEach(y=>c.fillRect(0,y,w,5))})}),fog:false,side:THREE.DoubleSide});
+ {const P=[],U=[],V=[],q=(a,b,c,d,u0,u1,v0,v1)=>{for(const [p,u,v] of [[a,u0,v0],[b,u1,v0],[c,u1,v1],[a,u0,v0],[c,u1,v1],[d,u0,v1]]){P.push(...p);U.push(u,v)}},A=y=>1-y/860,z0=-14.8,z1=-8;[-1,1].forEach(s_=>{const X=s_*54.9,E=s_*76.9;[z0,z1].forEach(z=>q([X,-.04,z],[E,-.04,z],[E,4.6,z],[X,4.6,z],0,1,A(213),A(1)));q([X,4.6,z0],[E,4.6,z0],[E,4.6,z1],[X,4.6,z1],0,1,A(221),A(535));/* and the ceiling under the building in front of it */q([s_*49.02,4.585,z0],[X,4.585,z0],[X,4.585,z1],[s_*49.02,4.585,z1],.733,1,A(221),A(535));q([X,-.028,z0],[E,-.028,z0],[E,-.028,z1],[X,-.028,z1],0,1,A(543),A(857));[[59,.16],[63,.24],[67,.34],[71,.46],[74.4,.62],[76.8,1]].forEach(([x,a])=>V.push([s_*x,a]))});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));const m=new THREE.Mesh(g,tun);m.userData.live=1;scene.add(m);
+  V.forEach(([x,a],i)=>{const v=new THREE.Mesh(new THREE.PlaneGeometry(6.8,4.64),new THREE.MeshBasicMaterial({color:0x06070a,transparent:a<1,opacity:a,depthWrite:a==1,fog:false,side:THREE.DoubleSide}));v.position.set(x,2.28,-11.4);v.rotation.y=Math.PI/2;v.renderOrder=3;v.userData.live=1;scene.add(v)})}
  [-1,1].forEach(sg=>occ(()=>{const x=sg*52;box(x,6,-5.25,6,12,5.5,gm,scene,false);box(x,6,-17.6,6,12,5.6,gm,scene,false);box(x,8.3,-11.4,6,7.4,6.8,gm,scene,false);
   {const col='#aab3bd',g=new THREE.Group();g.position.set(x-sg*3,0,-11.4);g.rotation.y=-sg*Math.PI/2;scene.add(g);const R=relief(0,0,1);   /* ledges, ribs and window hoods facing the street */
    for(let y=4.9;y<12;y+=1.5){R(0,y,.12,12.4,.14,.24,col);[-5.6,-4.4,-3.2,-2,-.8,.4,1.6,2.8,4,5.2].forEach(q=>R(q+.2,y-.34,.1,.86,.06,.2,'#d5dbe2'))}[-6.1,-3.6,3.6,6.1].forEach(q=>R(q,Math.abs(q)<4?6:6,.16,.36,12,.32,'#8e98a4'));R(0,4.72,.3,7.2,.3,.6,'#6b7280');R(0,12,.22,12.8,.3,.44,'#6b7280');R.done(g)}
@@ -372,7 +381,6 @@ const oppH={};for(let i=0;i<10;i++){const x=-27+i*6;oppH[x]=occ(()=>house(x,-21,
    [-2.9,-1.48,0,1.48,2.9].forEach(q=>R(q,2.3,.08,.16,4.6,.16,'#8e98a4'));R(0,.14,.1,6,.28,.2,'#5f6873');R(0,1.42,.09,6,.12,.18,'#aab3bd');R.done().castShadow=false});
   [[-2.5,4.5],[-24.25,-20.4]].forEach(([a,b])=>{const H=9.4;const g=new THREE.Group();g.position.set(sg*48.9,0,(a+b)/2);g.rotation.y=-sg*Math.PI/2;scene.add(g);const R=relief(0,0,1),L=b-a,o={base:'#b9ad9c',trim:'#6d5f4e',shopCol:'#8a4a3a',iron:'#2f3b45'};R(0,H/2,-2.8,L,H,5.6,'#9c9286',{back:1});   /* the building behind the outer wall of the soi */
    [4.9,7.4].forEach((y,k)=>{const n=Math.max(1,Math.round(L/2.4));for(let i=0;i<n;i++){const q=-L/2+(i+.5)*L/n;R(q,y,.012,1.1,1.05,.02,(i+k)%3?'#33475a':'#e9cf8f');windowKit(R,q,y,1.1,1.05,k?3:2,o)}});[3.72,6.2,8.9].forEach(y=>R(0,y,.09,L,.16,.18,'#8d8172'));R(0,9.44,.14,L+.1,.14,.34,'#7a7062');[-1,1].forEach(e=>R(e*(L/2-.14),6.6,.07,.26,5.6,.14,'#a39785'));R.done(g)});
-  plane(x+sg*2.9,2.3,-11.4,6.8,4.6,dark,-sg*Math.PI/2);
   sign(x-sg*3.02,5.1,-11.4,5.2,.8,-sg*Math.PI/2,text('#1f2937','#facc15',sg<0?'← ตัวเมือง':'ทางด่วน →',80))}))}
 /* เมืองไกลๆ (ตึกสูงเป็นฉากหลัง) */
 {const wt=tex(64,128,(c,w,h)=>{c.fillStyle='#7d8a99';c.fillRect(0,0,w,h);for(let y=4;y<h;y+=10)for(let x=4;x<w;x+=10){c.fillStyle=Math.random()<.2?'#f6e3a8':'#4f5f72';c.fillRect(x,y,6,6)}});wt.wrapS=wt.wrapT=THREE.RepeatWrapping;
@@ -480,11 +488,13 @@ occ(()=>billboard(-15,oppH[-15],-21.5,7,3.2,0,(c,w,h)=>{const g=c.createLinearGr
  c.fillStyle='#fff';c.font=`bold 66px ${World.FT}`;c.textAlign='center';c.fillText('ZAPNET',w/2,82);c.font=`bold 32px ${World.FT}`;c.fillText('เน็ตบ้าน 1 Gbps · เล่นเกมลื่น',w/2,132);c.fillStyle='#1f2937';c.fillRect(w/2-120,152,240,54);c.fillStyle='#facc15';c.font=`bold 36px ${World.FT}`;c.fillText('599.- /เดือน',w/2,192)}));
 occ(()=>billboard(9,oppH[9],-21.5,6,2.8,0,(c,w,h)=>{c.fillStyle='#b3121f';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font=`bold 80px ${World.FT}`;c.textAlign='center';c.fillText('.COM',w/2,96);c.font=`bold 30px ${World.FT}`;c.fillText('ประกอบคอมตามงบ ฝั่งตรงข้ามนี่เอง!',w/2,146);c.fillStyle='#facc15';c.font=`bold 34px ${World.FT}`;c.fillText('ลด 10% ทั้งร้าน',w/2,196)}));
 /* --- โปรโมชั่นหน้าร้าน --- */
-{const af=new THREE.Group(),chalk=tex(256,340,(c,w,h)=>{c.fillStyle='#6b4a2b';c.fillRect(0,0,w,h);c.fillStyle='#1f2a24';c.fillRect(12,12,w-24,h-24);c.textAlign='center';
-  c.fillStyle='#fde047';c.font=`bold 30px ${World.FT}`;c.fillText('โปรวันนี้!',w/2,52);c.fillStyle='#fff';c.font=`22px ${World.FT}`;
-  ['🖥 ประกอบฟรี ไม่มีค่าแรง','💸 ลด 10% ครบ 30,000','🎮 ทดลองเล่นเกมได้','🛠 ตรวจเช็กเครื่องฟรี'].forEach((t,i)=>c.fillText(t,w/2,104+i*46));c.fillStyle='#f472b6';c.font=`bold 24px ${World.FT}`;c.fillText('.COM ♥',w/2,h-34)});
- [-1,1].forEach(sg=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(.62,.95),mt(0xffffff,{map:chalk,roughness:.9,side:THREE.DoubleSide}));p.position.set(0,.47,sg*.17);p.rotation.x=sg*-.33;p.rotation.y=sg<0?Math.PI:0;af.add(p)});
- af.position.set(-4.4,0,-5.6);scene.add(af)}
+{const FT='"Sign Itim","Sign Mitr",sans-serif',chalk=tex(384,560,(c,w,h)=>{c.fillStyle='#263029';c.fillRect(0,0,w,h);for(let i=0;i<70;i++){c.fillStyle=`rgba(236,240,230,${.01+Math.random()*.025})`;c.beginPath();c.ellipse(Math.random()*w,Math.random()*h,30+Math.random()*90,8+Math.random()*22,Math.random()*.6-.3,0,7);c.fill()}
+  const T_=(t,x,y,z,k,al='left')=>{c.font=`${z}px ${FT}`;c.textAlign=al;c.fillStyle=k;c.globalAlpha=.94;c.fillText(t,x,y);c.globalAlpha=1};c.lineCap=c.lineJoin='round';c.textBaseline='middle';
+  T_('โปรวันนี้',w/2,70,76,'#ffdf6b','center');c.strokeStyle='#ffdf6b';c.lineWidth=5;c.beginPath();c.moveTo(74,122);c.quadraticCurveTo(w/2,110,w-74,124);c.stroke();
+  /* four small drawings in chalk */const ic=[()=>{c.strokeRect(-19,-15,38,25);c.moveTo(0,10);c.lineTo(0,18);c.moveTo(-11,18);c.lineTo(11,18)},()=>{c.arc(0,0,18,0,7);c.moveTo(-8,9);c.lineTo(9,-9);c.moveTo(-4,-7);c.arc(-7,-7,3,0,7);c.moveTo(10,7);c.arc(7,7,3,0,7)},()=>{c.moveTo(-14,-9);c.lineTo(14,-9);c.quadraticCurveTo(24,4,18,13);c.lineTo(9,5);c.lineTo(-9,5);c.lineTo(-18,13);c.quadraticCurveTo(-24,4,-14,-9);c.moveTo(-11,-3);c.lineTo(-4,-3);c.moveTo(-7.5,-6);c.lineTo(-7.5,1);c.moveTo(9,-2);c.arc(7,-2,2,0,7)},()=>{c.moveTo(-15,15);c.lineTo(3,-3);c.moveTo(16,-10);c.arc(9,-9,9,.1,4.4)}];
+  [['ประกอบฟรี ไม่มีค่าแรง','#8fd3ff'],['ลด 10% ครบ 30,000','#ffb3a7'],['ลองเล่นเกมในร้านได้','#b6f0a8'],['ตรวจเช็กเครื่องฟรี','#ffd9a0']].forEach(([t,k],i)=>{const y=172+i*72;c.save();c.translate(44,y);c.strokeStyle=k;c.lineWidth=4;c.beginPath();ic[i]();c.stroke();c.restore();T_(t,82,y,32,'#f2efe4')});
+  c.strokeStyle='rgba(242,239,228,.45)';c.lineWidth=3;c.setLineDash([9,9]);c.beginPath();c.moveTo(36,452);c.lineTo(w-36,452);c.stroke();c.setLineDash([]);T_('.COM  เชิญข้างในครับ',w/2,502,34,'#ffdf6b','center')});
+ const af=Props.aBoard(mt(0xffffff,{map:chalk,roughness:.95}));af.position.set(-4.4,0,-5.68);af.rotation.y=.12;scene.add(af)}
 /* a thin sheet with writing that people pass on both sides: its back gets the picture turned round, so the words are never reversed.
    The back shares the front's points, so a waving flag waves on both sides */
 const twoFaced=m=>{const g=m.geometry,b=new THREE.BufferGeometry(),n=g.attributes.normal.clone(),u=g.attributes.uv.clone(),ix=[...g.index.array];for(let i=0;i<n.array.length;i++)n.array[i]*=-1;for(let i=0;i<u.count;i++)u.setX(i,1-u.getX(i));for(let i=0;i<ix.length;i+=3)[ix[i],ix[i+1]]=[ix[i+1],ix[i]];
@@ -691,7 +701,7 @@ function pack(g){PACK.forEach((mat,metal)=>{const P=[],N=[],C=[];g.children.filt
  if(!P.length)return;const geo=new THREE.BufferGeometry();[['position',P],['normal',N],['color',C]].forEach(([n,a])=>geo.setAttribute(n,new THREE.Float32BufferAttribute(a,3)));const m=new THREE.Mesh(geo,mat);m.castShadow=m.receiveShadow=true;g.add(m)})}
 function table(x,z,w,d){box(x,.72,z,w,.08,d,World.mats.counter);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>box(x+a*(w/2-.1),.34,z+b*(d/2-.1),.09,.68,.09,0x2d3038))}
 table(-3.4,-4.2,2.6,.8);table(3.4,-4.2,2.6,.8);[-4.1,-2.7,2.7,4.1].forEach((x,i)=>showPC(x,.76,-4.2,-Math.PI/2));
-table(-2.9,1.1,1.8,1);showPC(-3.35,.76,1.1,.7);
+table(-2.9,1.1,1.8,1);showPC(-3.36,.76,1.06,-1.18);   /* its glass side looks at whoever tries it out */
 /* what the displays play: a round of a shooting game, drawn live. Everything in it is made up here: a small ray-cast arena, training drones, a player that never tires */
 const CLIP=(()=>{const W=384,H=216,cv=document.createElement('canvas');cv.width=W;cv.height=H;const t=new THREE.CanvasTexture(cv);t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;const c=cv.getContext('2d'),LOW=Settings.st.q=='low',NC=LOW?64:128,FOV=1.15,PI=Math.PI;
  /* 1 concrete · 2 teal light strip · 3 crates · 4 orange doors */
@@ -735,16 +745,7 @@ const CLIP=(()=>{const W=384,H=216,cv=document.createElement('canvas');cv.width=
   if(time>87){c.fillStyle='rgba(10,14,22,.62)';c.fillRect(X-64,H*.36-24,128,32);text(L(['รอบที่ ','ROUND '])+round,X,H*.36,22,'#ffd166','center')}t.needsUpdate=true}
  return{t,draw}})();
 const dscr=(x,y,z,w,h,ry)=>plane(x,y,z,w,h,new THREE.MeshBasicMaterial({map:CLIP.t,toneMapped:false}),ry);
-const scr=(x,y,z,w,h,ry,a,b,label)=>sign(x,y,z,w,h,ry,(c,cw,ch)=>{const g=c.createLinearGradient(0,0,cw,ch);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,cw,ch);
- /* realistic display content: glow, benchmark HUD, product title, scanline/glare */
- const rg=c.createRadialGradient(cw*.7,ch*.35,5,cw*.7,ch*.35,cw*.6);rg.addColorStop(0,'rgba(255,255,255,.35)');rg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=rg;c.fillRect(0,0,cw,ch);
- c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.moveTo(0,ch);c.lineTo(0,ch*.72);for(let i=0;i<=12;i++)c.lineTo(i*cw/12,ch*(.62+.1*Math.sin(i*1.3)));c.lineTo(cw,ch);c.fill();
- c.fillStyle='#fff';c.textAlign='center';c.font=`bold 44px ${World.FT}`;c.shadowColor='rgba(0,0,0,.5)';c.shadowBlur=8;c.fillText(label,cw/2,ch/2+10);c.shadowBlur=0;
- c.textAlign='left';c.font='bold 13px "Sign Mitr",system-ui';c.fillStyle='rgba(255,255,255,.9)';c.fillText('FPS 144',12,22);c.fillStyle='rgba(255,255,255,.55)';c.fillText('GPU 62°C  4K ULTRA',12,38);
- c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;c.beginPath();for(let i=0;i<=20;i++){const y=ch-18-8*Math.sin(i*.9)-3*Math.sin(i*2.3);i?c.lineTo(cw-96+i*4,y):c.moveTo(cw-96,y)}c.stroke();
- c.fillStyle='rgba(0,0,0,.08)';for(let y=0;y<ch;y+=3)c.fillRect(0,y,cw,1);
- const gl=c.createLinearGradient(0,0,cw,ch);gl.addColorStop(0,'rgba(255,255,255,.18)');gl.addColorStop(.35,'rgba(255,255,255,0)');c.fillStyle=gl;c.fillRect(0,0,cw,ch)},384,224);
-box(-2.45,.81,.9,.4,.04,.25,0x222222);box(-2.45,.94,.88,.06,.22,.06,0x222222);box(-2.45,1.3,.9,.9,.56,.05,0x0c0d10);dscr(-2.45,1.3,.929,.84,.5,0);   /* neck stops below the panel (it poked through the screen) */
+add(Props.screenBody(.86,.484,.44),-2.5,.76,.86);dscr(-2.5,1.2,.8815,.86,.484,0);add(Props.deskSet(),-2.56,.76,1.31);
 /* ชั้นวางสินค้าซ้าย */
 /* ชั้นวางหน้าร้าน: ล่าง PSU · กลาง การ์ดจอ · บน CPU/แรม พร้อมป้ายหมวด */
 /* two bays per shelf (split by the upright at z -1.4): boxes fill each bay, one label per bay so the upright never cuts a label */
@@ -762,7 +763,11 @@ sign(5.96,2.95,-1.4,3.4,.5,-Math.PI/2,text('#14181f','#fff','จอ · เคร
 /* เคาน์เตอร์ */
 box(2.4,.5,1.75,3.2,1,.7,0x242936);box(2.4,1.04,1.75,3.4,.08,.86,World.mats.counter);box(2.4,.5,1.39,3,.08,.02,new THREE.MeshBasicMaterial({color:0x4fd1c5}),scene,false);
 sign(2.4,.72,1.385,2.2,.32,Math.PI,plate('เคาน์เตอร์ · COUNTER',70),1024,150);
-box(3.35,1.28,1.8,.62,.4,.06,0x111318);box(3.35,1.1,1.8,.1,.08,.1,0x111318);scr(3.35,1.28,1.76,.56,.34,Math.PI,'#0b486b','#3b8d99','POS');
+/* what the customer sees of the till: what is on the bill, and how to pay */{const t=Props.screenBody(.56,.34,.24);t.rotation.y=Math.PI;add(t,3.35,1.08,1.79);const F_='"Sign Mitr",system-ui';sign(3.35,1.32,1.7685,.56,.34,Math.PI,(c,w,h)=>{const T_=(t,x,y,z,k,al='left',b=500)=>{c.font=`${b} ${z}px ${F_}`;c.fillStyle=k;c.textAlign=al;c.fillText(t,x,y)},R_=(x,y,a,b,k,q=10)=>{c.fillStyle=k;c.beginPath();c.moveTo(x+q,y);c.arcTo(x+a,y,x+a,y+b,q);c.arcTo(x+a,y+b,x,y+b,q);c.arcTo(x,y+b,x,y,q);c.arcTo(x,y,x+a,y,q);c.fill()};
+ c.textBaseline='middle';c.fillStyle='#f4efe4';c.fillRect(0,0,w,h);c.fillStyle='#1f5c45';c.fillRect(0,0,w,64);T_('.COM',24,34,36,'#fff','left',700);T_('รายการของคุณ · YOUR BILL',w-24,34,24,'#d6ebdf','right');
+ [['การ์ดจอ XG-7800','16 GB','18,900'],['แรม DDR5 6000','32 GB','3,490'],['SSD NV-4000','1 TB','2,290'],['ค่าประกอบ · Build','','ฟรี']].forEach(([a,b,p],i)=>{const y=100+i*50;if(i%2==0){c.fillStyle='#eae2d1';c.fillRect(0,y-25,w,50)}T_(a,24,y,25,'#33302a');T_(b,372,y,21,'#8b8371');T_(p,w-24,y,26,i==3?'#1f7a4c':'#33302a','right',600)});
+ R_(16,288,w-32,58,'#23352d');T_('รวม · TOTAL',36,318,25,'#cfe3d8');T_('฿24,680',w-36,318,38,'#ffd97a','right',700);
+ [['เงินสด · CASH','#e3d9c4','#33302a'],['QR พร้อมจ่าย','#2f8a5a','#fff'],['บัตร · CARD','#e3d9c4','#33302a']].forEach(([t,k,f],i)=>{const a=(w-32-20)/3,x=16+i*(a+10);R_(x,356,a,50,k);T_(t,x+a/2,382,21,f,'center',600)})},688,418)}
 
 
 /* ---------- คน ---------- */
@@ -927,8 +932,8 @@ function anim(p,dt,moving,o={}){if(unseen(p))return;if(p.f.hero){if(typeof Hero!
 /* ---------- ระบบลูกค้า ---------- */
 const people=[],SLOTS=[[1.55,.7],[.15,.25],[-1.15,-.55]],ENTER=[[-.4,-5.9],[-.4,-4.1]],EXIT=[[.4,-4.1],[.4,-5.9]];   /* the door has two lanes, keep right: those who come in and those who go out never need the same spot */
 /* traffic leaving by one tunnel rests in the dark before it returns: gaps of random length, longer at night */
-const restTime=()=>{const h=s.clock%24;return RR(3,12)*(h>=20||h<6?2.5:1)};
-function tunnelWait(c,all,dir,dt){if(!(c.wait>0))return false;c.wait-=dt;if(c.wait<=0&&all.some(o=>o!==c&&!(o.wait>0)&&(o.d||Math.sign(o.v))===dir&&Math.abs(o.g.position.x-c.g.position.x)<9))c.wait=1;return c.wait>0}
+const restTime=()=>{const h=s.clock%24;return RR(1,8)*(h>=20||h<6?2.5:1)};
+function tunnelWait(c,all,dir,dt){if(!(c.wait>0))return false;c.g.visible=c.wait-dt<=0;c.wait-=dt;if(c.wait<=0&&all.some(o=>o!==c&&!(o.wait>0)&&(o.d||Math.sign(o.v))===dir&&Math.abs(o.g.position.x-c.g.position.x)<9))c.wait=1;return c.wait>0}
 /* people come from, and go back to, a real place on their side of the street (a shop door, or an alley: not Soi 1 with the MFC stall nor Soi 8, the way into the park), one the camera is not looking at when there is a choice */
 const frus=new THREE.Frustum(),frM=new THREE.Matrix4();
 const seen=(x,z)=>{frus.setFromProjectionMatrix(frM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));return Math.hypot(camera.position.x-x,camera.position.z-z)<30&&frus.containsPoint(new THREE.Vector3(x,1,z))};
@@ -1269,7 +1274,7 @@ function update(dt,T){
   let want=Math.abs(c.v);if(SIG.st!='car'&&dist>-.2&&dist<12&&!(SIG.st=='yellow'&&dist<1.2))want=Math.max(0,Math.min(want,(dist-.1)*1.3));
   for(const o of cars){if(o===c||Math.sign(o.v)!==dir)continue;const gap=(o.g.position.x-c.g.position.x)*dir;if(gap>0&&gap<9)want=Math.min(want,Math.max(0,(gap-3.6)*1.1))}   /* keep a gap to the car ahead */
   if(pov&&!pov.dead){const q=pov.p.f.g.position,gap=(q.x-c.g.position.x)*dir;if(Math.abs(q.z-c.g.position.z)<1.4&&gap>-1.6&&gap<11)want=Math.min(want,Math.max(0,(gap-4.2)*1.1))}   /* and to the player in the lane, on foot or on a bicycle. Only stepping out right under the bumper still ends in a crash */
-  c.sp+=(want-c.sp)*Math.min(1,dt*(want<c.sp?3.5:1.2));c.g.position.x+=dir*c.sp*dt;const W=c.g.children[0].userData.wheels;if(W)for(const w of W)w.rotation.z-=c.sp*dt/.3;if(Math.abs(c.g.position.x)>56){c.g.position.x=-dir*56;c.wait=restTime()}}   /* wraps inside the dark end tunnels */
+  c.sp+=(want-c.sp)*Math.min(1,dt*(want<c.sp?3.5:1.2));c.g.position.x+=dir*c.sp*dt;const W=c.g.children[0].userData.wheels;if(W)for(const w of W)w.rotation.z-=c.sp*dt/.3;if(Math.abs(c.g.position.x)>75){c.g.position.x=-dir*75;c.wait=restTime()}}   /* wraps inside the dark end tunnels */
 
  if((cullT-=dt)<=0){cullT=.3;const c=camera.position;ZONES.forEach(z=>{z.g.visible=Math.hypot(c.x-z.x,c.z-z.fz)<27});KEEPERS.forEach(k=>{k.f.g.visible=k.ctl||!(k.day&&isNight())&&k.f.g.position.distanceTo(c)<22});DIST.forEach(o=>{o.visible=Math.hypot(c.x-o.position.x,c.z-o.position.z)<36});people.forEach(p=>{if(p.kind=='walk'&&!p.ctl)p.f.g.visible=Math.hypot(c.x-p.f.g.position.x,c.z-p.f.g.position.z)<45})}   /* far shops: skip their insides and staff (fog hides them anyway) */
  KEEPERS.forEach(k=>{if(k.ctl||!k.f.g.visible)return;k.t+=dt;anim(k,dt,false,k.o||{})});

@@ -58,7 +58,8 @@ const cvs={};let wallImg=null;
 function canvasFor(theme,kind){const key=theme+kind;if(!cvs[key]){const [fn,cols]=THEMES[theme][kind],S=THEMES[theme].res||512;let c=document.createElement("canvas");c.width=c.height=S;seed=key.length*977+key.charCodeAt(0);const x=c.getContext('2d');if(Look.small&&S>512){c.width=c.height=512;x.scale(512/S,512/S);few=.35}DRAW[fn](x,S,S,cols);few=1;cvs[key]=c}return cvs[key]}
 function applyTheme(){try{if(!localStorage.getItem('pcsim_garage')){localStorage.setItem('pcsim_garage','1');if(s.theme=='wood')s.theme='garage'}}catch(e){}   /* old default 'wood' moves to the new garage look once */
  const th=THEMES[s.theme]?s.theme:'wood';for(const k in SURF){const [kind,rx,ry]=SURF[k],m=mats[k],custom=kind=='wall'&&wallImg;const t=new THREE.Texture(custom?wallImg:canvasFor(th,kind));
- if(!custom){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry)}else{t.minFilter=THREE.LinearFilter;t.generateMipmaps=false}t.anisotropy=8;t.needsUpdate=true;if(m.map)m.map.dispose();m.map=t;
+ if(!custom){t.wrapT=THREE.RepeatWrapping;t.wrapS=kind=='top'?THREE.MirroredRepeatWrapping:THREE.RepeatWrapping;t.repeat.set(rx,ry)}   /* a table top is turned round at every repeat, so no seam shows in the middle of a desk */
+ else{t.minFilter=THREE.LinearFilter;t.generateMipmaps=false}t.anisotropy=8;t.needsUpdate=true;if(m.map)m.map.dispose();m.map=t;
   m.bumpMap=custom||LOWQ?null:t;m.bumpScale={wall:.012,floor:.02,top:.03}[kind]||.015;if(kind=='top')m.roughness=th=='garage'?.55:.7;if(kind=='floor'&&k=='benchFloor')m.roughness=th=='garage'?.6:.85;m.needsUpdate=true}
  if(mats.wain)mats.wain.color.set({garage:0x5f8479,wood:0x66877a,brick:0x6b9386,gamer:0x2d3654,modern:0x5f6d76}[th])}
 /* รูปผนังของผู้เล่นเอง (dataURL) */

@@ -55,7 +55,6 @@ const HOUR=30,OPEN_H=8,CLOSE_H=20;
 function boosts(){const M=typeof Meta!='undefined'?Meta.state:{},b=M.buff&&M.buff.day===s.day?M.buff:{},left=Math.max(0,(CLOSE_H-s.clock)*HOUR),f=left/((CLOSE_H-OPEN_H)*HOUR),o=[],pc=v=>Math.round(v*100)+'%',day=(ic,n)=>o.push({ic,n:L(n),t:left>0?mmss(left):L(['ถึงเช้า','till morning']),f:left>0?f:1});
  if(b.xp)day('⭐',['XP ×'+b.xp,'XP ×'+b.xp]);if(b.tip)day('💰',['ทิป +'+pc(b.tip),'Tips +'+pc(b.tip)]);if(b.pat)day('😌',['ลูกค้าใจเย็น ×'+b.pat,'Patience ×'+b.pat]);if(b.special)day('👑',['ลูกค้าพิเศษ ×'+b.special,'Special customers ×'+b.special]);
  if(Bench.boost>0)o.push({ic:'☕',n:L(['ขันน็อตไว ×2','Fast screws ×2']),t:mmss(Bench.boost),f:Bench.boost/20});
- if(typeof Deco!='undefined'&&Deco.drink15>0)o.push({ic:'🥤',n:L(['ขันน็อตไว','Fast screws']),t:mmss(Deco.drink15),f:Deco.drink15/15});
  if(s.hurt)o.push({bad:1,ic:'🤕',n:L(['บาดเจ็บ เดินช้า','Hurt: slow']),t:L(['หาหมอ','see a doctor']),f:1});
  if(typeof Surv!='undefined'&&Surv.food<25)o.push({bad:1,ic:'🍗',n:L(['หิว เดินช้า','Hungry: slow']),t:Math.round(Surv.food)+'',f:Surv.food/100});return o}
 function drawTop(){const left=(CLOSE_H-s.clock)*HOUR,late=s.open&&left<60&&left>0;
