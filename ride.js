@@ -48,7 +48,7 @@ const signT=(()=>{const c=document.createElement('canvas');c.width=256;c.height=
  x.lineWidth=9;x.lineCap=x.lineJoin='round';x.beginPath();x.arc(78,150,36,0,7);x.moveTo(214,150);x.arc(178,150,36,0,7);x.moveTo(78,150);x.lineTo(108,92);x.lineTo(160,92);x.lineTo(178,150);x.moveTo(108,92);x.lineTo(132,150);x.lineTo(78,150);x.moveTo(132,150);x.lineTo(160,92);x.lineTo(154,72);x.lineTo(174,68);x.moveTo(94,78);x.lineTo(120,78);x.stroke();
  x.fillStyle='#fdf6e6';x.textAlign='center';x.font='700 42px "Sign Mitr",sans-serif';x.fillText('จักรยานเมือง',128,238);x.font='700 27px "Sign Mitr",sans-serif';x.fillText('CITY BIKE',128,278);const t=new T.CanvasTexture(c);t.anisotropy=4;return t})();
 const plate=new T.MeshStandardMaterial({map:signT,roughness:.6,transparent:true,alphaTest:.5}),floor=new T.MeshStandardMaterial({color:0x5fae97,roughness:.9});
-const ST=[[4.7,-8.15,1],[-42,-8.15,1],[39,-8.15,-1],[12,-14.9,-1]].map(([x0,z,d])=>{let x=x0;for(let i=0;i<40&&!clear(x,z);i++)x=x0+(i%2?-1:1)*(1+(i>>1))*.25;
+const ST=[[4.7,-8.15,1],[-42,-8.15,1],[39,-8.15,-1],[10.4,-14.9,-1]].map(([x0,z,d])=>{let x=x0;for(let i=0;i<40&&!clear(x,z);i++)x=x0+(i%2?-1:1)*(1+(i>>1))*.25;
  const out=z>-11?-1:1,q=Folk.solid([[tube([[x-.27,0,z+out*.2],[x-.27,.42,z+out*.2],[x,.62,z+out*.2],[x+.27,.42,z+out*.2],[x+.27,0,z+out*.2]],.02,24),STEEL],[bar([x-d*.95,0,z+out*.2],[x-d*.95,1.95,z+out*.2],.024),DARK],[new T.CylinderGeometry(.09,.1,.03,18).translate(x-d*.95,.015,z+out*.2),DARK]]);q.userData.live=0;S.add(q);
  [1,-1].forEach(k=>{const p=new T.Mesh(new T.PlaneGeometry(.44,.55),plate);p.position.set(x-d*.95+k*.03,1.66,z+out*.2);p.rotation.y=k*PI/2;S.add(p)});
  const f=new T.Mesh(new T.PlaneGeometry(1.75,.62).rotateX(-PI/2),floor);f.position.set(x,.024,z);f.receiveShadow=true;S.add(f);
