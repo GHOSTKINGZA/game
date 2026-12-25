@@ -31,7 +31,9 @@ const solid=(x,z)=>{if(!ready)return false;const k=at(x,z);return k>=0&&fat[k]==
 /* for the player, who can jump: the height (m) of the low thing under a body at x,z, and whether feet at height up get past here */
 const B_=Math.round(.18/C),climb=(x,z)=>under(x,z)[0],under=(x,z)=>{const i=ix(x),j=iz(z);let m=0,wall=false;for(let b=-B_;b<=B_;b++)for(let a=-B_;a<=B_;a++){const p=i+a,q=j+b;if(a*a+b*b>B_*B_||p<0||q<0||p>=W||q>=H)continue;const k=q*W+p;if(raw[k]){if(top[k]>UP)wall=true;else if(top[k]>m)m=top[k]}}return[m/100,wall]};
 const open=(x,z,up,close)=>{if(!ready)return true;const k=at(x,z);if(k<0)return true;const [h,wall]=under(x,z);return h<=up+.12&&!(close||up>.2?wall:tall[k])};   /* off the ground (or close) the shoulders may come nearer: a bench seat is only 40 cm deep in front of its back */
-const clear=(a,b)=>{const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(C*.6));for(let t=0;t<=n;t++)if(solid(a[0]+(b[0]-a[0])*t/(n||1),a[1]+(b[1]-a[1])*t/(n||1)))return false;return true};
+/* every cell the line from a to b touches is open. Exact: a missed corner used to make people plan the same blocked line again and again, twitching on the spot */
+const clear=(a,b)=>{let i=ix(a[0]),j=iz(a[1]);const dx=b[0]-a[0],dz=b[1]-a[1],si=dx>0?1:-1,sj=dz>0?1:-1,ex=dx?C/Math.abs(dx):1/0,ez=dz?C/Math.abs(dz):1/0;let tx=dx?(X0+(i+(dx>0?1:0))*C-a[0])/dx:1/0,tz=dz?(Z0+(j+(dz>0?1:0))*C-a[1])/dz:1/0;
+ for(let n=Math.abs(ix(b[0])-i)+Math.abs(iz(b[1])-j);;n--){if(solid(cx(i),cz(j)))return false;if(n<=0)return true;if(tx<tz){tx+=ex;i+=si}else{tz+=ez;j+=sj}}};
 function free(x,z,rmax=1.6){if(!solid(x,z))return[x,z];for(let r=C;r<=rmax;r+=C)for(let k=0;k<16;k++){const a=k*Math.PI/8,p=[x+Math.cos(a)*r,z+Math.sin(a)*r];if(!solid(p[0],p[1]))return p}return null}
 const road=j=>{const z=cz(j);return z<-8.1&&z>-15.1};
 /* A* from a to b; returns the corner points after a (b last), or null when there is no way */

@@ -78,16 +78,16 @@ function rainTick(dt){if(!raining)return;const c=Shop.camera.position;for(let i=
 /* ---------- ลูกค้าของร้านข้างทาง: เดินเข้าร้าน ยืนซื้อของ แล้วเดินออก ---------- */
 const ZN=Shop.zones||[],shoppers=[];let tShop=3;
 const inObst=(z,x,q)=>z.obst.some(([ox,oz,hw,hd])=>Math.abs(x-ox)<hw+.35&&Math.abs(q-oz)<hd+.35);
-function newShopper(){const z=ZN[Math.floor(Math.random()*ZN.length)];if(!z)return;const sg=z.face<0?1:-1,walk=z.fz-sg*1.4,opp=z.fz<-11,A=Shop.port(opp,z.x,5,24),B=Shop.port(opp,z.x,5,24);
+function newShopper(){const z=ZN[Math.floor(Math.random()*ZN.length)];if(!z)return;const sg=z.face<0?1:-1,walk=z.fz-sg*1.4,opp=z.fz<-11,A=Shop.port(opp,z.x,5,24,-1),B=Shop.port(opp,z.x,5,24);
  let tx=z.x,tz=z.fz+sg*1.6;for(let i=0;i<8;i++){const x=z.x+R(-z.w/2+.8,z.w/2-.8),q=z.fz+sg*R(1.2,2.6);if(!inObst(z,x,q)&&!(Shop.sob||[]).some(([ox,oz,r])=>Math.hypot(x-ox,q-oz)<r+.4)){tx=x;tz=q;break}}
  const f=Shop.figure(Shop.randomLook());f.g.position.set(A.x,0,A.z);S.add(f.g);{const k=new Set();f.g.traverse(o=>k.add(o));pruneShadows(f.g,k)}
- const sx0=A.x,ex=B.x;shoppers.push({f,t:0,speed:R(1.1,1.4),path:Nav.trip([A.x,A.z],[[sx0,walk],[z.x,walk],[z.x,z.fz-sg*.3],[z.x,z.fz+sg*.6],[tx,tz]]),after:[[z.x,z.fz+sg*.6],[z.x,z.fz-sg*.3],[z.x,walk],[ex,walk],[ex,B.z]],wait:R(5,11),face:sg>0?0:Math.PI,text:''})}
+ const sx0=A.x,ex=B.x;shoppers.push({f,t:0,speed:R(1.1,1.4),path:Nav.trip([A.x,A.z],[[sx0,walk],[z.x-sg*.36,walk],[z.x-sg*.36,z.fz-sg*.3],[z.x-sg*.36,z.fz+sg*.6],[tx,tz]]),after:[[z.x+sg*.36,z.fz+sg*.6],[z.x+sg*.36,z.fz-sg*.3],[z.x+sg*.36,walk],[ex,walk],[ex,B.z]],wait:R(5,11),face:sg>0?0:Math.PI,text:''})}
 function dropShopper(p){if(p.f.free)p.f.free();S.remove(p.f.g);if(Shop.unglow)Shop.unglow(p.f.g);p.f.g.traverse(o=>{if(o.geometry&&!o.geometry.userData.shared)o.geometry.dispose();if(o.material)[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})});shoppers.splice(shoppers.indexOf(p),1)}
 function shopTick(dt){if((tShop-=dt)<=0){const hr=(typeof s!='undefined'?s.clock:12)%24,night=hr>=22||hr<6,eve=hr>=19||hr<7;tShop=R(5,9)*(night?3:eve?1.6:1);if(shoppers.length<(night?1:eve?2:4))newShopper()}
  shoppers.slice().forEach(p=>{p.t+=dt;const g=p.f.g;let moving=false;
   if(p.path.length){const [x,z]=p.path[0],dx=x-g.position.x,dz=z-g.position.z,d=Math.hypot(dx,dz);
-   if(d<.06){p.path.shift();if(!p.path.length){if(p.after){g.rotation.y=p.face;p.hold=p.wait}else{dropShopper(p);return}}}
-   else{const st=Math.min(d,p.speed*dt);if(Shop.strayed(p,g,dx/d*st,dz/d*st,p.t))return;g.position.x+=dx/d*st;g.position.z+=dz/d*st;if(p.path.length>1)Shop.giveWay(g,dt,Shop.bodies(),p);g.rotation.y=Math.atan2(dx,dz);moving=true}}
+   const all=Shop.bodies();if(d<.06||Shop.corner(p,g,d,all)){p.path.shift();if(!p.path.length){if(p.after){g.rotation.y=p.face;p.hold=p.wait}else{dropShopper(p);return}}}
+   else{const st=Math.min(d,p.speed*dt);if(Shop.strayed(p,g,dx/d*st,dz/d*st,p.t))return;g.rotation.y=Shop.stride(p,g,dx,dz,d,st,dt,all);if(p.path.length>1)Shop.giveWay(g,dt,all,p);moving=true}}
   else if(p.hold>0){p.hold-=dt;if(p.hold<=0){p.path=Nav.trip([g.position.x,g.position.z],p.after);p.after=null}}
   Shop.anim(p,dt,moving)})}
 

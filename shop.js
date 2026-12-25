@@ -903,14 +903,15 @@ function anim(p,dt,moving,o={}){if(unseen(p))return;if(p.f.hero){if(typeof Hero!
  {const q=Math.min(1,dt*3.5),lx=f.body.rotation.x+f.chest.rotation.x;p.hy=lerp(p.hy||0,hy,q);p.hxx=lerp(p.hxx||0,hx,q);const yy=p.hy-cyaw;f.neck.rotation.set(p.hxx*.4-lx*.45,yy*.4,-f.chest.rotation.z*.4);f.head.rotation.set(p.hxx*.6-lx*.45,yy*.6,Math.sin(p.t*.6+p.seed)*.03*(1-w)+p.hy*.05)}
  p.bl=(p.bl==null?1+Math.random()*3:p.bl)-dt;const want=p.bl<0?f.face.closed:f.face.open;if(f.face.m.map!==want){f.face.m.map=want;f.face.m.needsUpdate=true}if(p.bl<-.13)p.bl=1.8+Math.random()*3.5}
 /* ---------- ระบบลูกค้า ---------- */
-const people=[],SLOTS=[[1.55,.7],[.15,.25],[-1.15,-.55]],DOOR_IN=[0,-4.1],DOOR_OUT=[0,-5.9];
+const people=[],SLOTS=[[1.55,.7],[.15,.25],[-1.15,-.55]],ENTER=[[-.4,-5.9],[-.4,-4.1]],EXIT=[[.4,-4.1],[.4,-5.9]];   /* the door has two lanes, keep right: those who come in and those who go out never need the same spot */
 /* traffic leaving by one tunnel rests in the dark before it returns: gaps of random length, longer at night */
 const restTime=()=>{const h=s.clock%24;return RR(3,12)*(h>=20||h<6?2.5:1)};
 function tunnelWait(c,all,dir,dt){if(!(c.wait>0))return false;c.wait-=dt;if(c.wait<=0&&all.some(o=>o!==c&&!(o.wait>0)&&(o.d||Math.sign(o.v))===dir&&Math.abs(o.g.position.x-c.g.position.x)<9))c.wait=1;return c.wait>0}
 /* people come from, and go back to, a real place on their side of the street (a shop door, or an alley: not Soi 1 with the MFC stall nor Soi 8, the way into the park), one the camera is not looking at when there is a choice */
 const frus=new THREE.Frustum(),frM=new THREE.Matrix4();
 const seen=(x,z)=>{frus.setFromProjectionMatrix(frM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));return Math.hypot(camera.position.x-x,camera.position.z-z)<30&&frus.containsPoint(new THREE.Vector3(x,1,z))};
-function port(opp,x0,lo,hi){const all=[...ALLEYS.slice(1,-1).filter(a=>!people.some(p=>p.kind=='soi'&&p.f.g.position.x>a.x0-.5&&p.f.g.position.x<a.x1+.5)).map(a=>({x:(a.x0+a.x1)/2-.15,z:a.zA+a.dir*3.4})),...ZONES.map(z=>({x:z.x,z:z.fz-z.face*.9}))].filter(p=>p.z<-11===opp),
+/* way: 1 = the lane for going in there, -1 = for coming out; people keep right in every door */
+function port(opp,x0,lo,hi,way=1){const all=[...ALLEYS.slice(1,-1).filter(a=>!people.some(p=>p.kind=='soi'&&p.f.g.position.x>a.x0-.5&&p.f.g.position.x<a.x1+.5)).map(a=>({x:(a.x0+a.x1)/2-.15-a.dir*way*.4,z:a.zA+a.dir*3.4})),...ZONES.map(z=>({x:z.x+z.face*way*.36,z:z.fz-z.face*.9}))].filter(p=>p.z<-11===opp),
   near=all.filter(p=>Math.abs(p.x-x0)>=lo&&Math.abs(p.x-x0)<=hi),l=near.length?near:all,hid=l.filter(p=>!seen(p.x,p.z)),q=hid.length?hid:l;return q[(Math.random()*q.length)|0]}
 const layer=()=>$('bubbles');
 function spawn(kind,x,z,look){look=look||randomLook();const f=figure(look),p={kind,f,look,path:[],t:Math.random()*9,speed:1.25+Math.random()*.35,bubble:null,text:'',done:null,face:null,hold:0,gone:false,box:null};f.g.position.set(x,0,z);scene.add(f.g);if(typeof Ahead!='undefined')Ahead.ask([f.g],scene,camera);people.push(p);return p}
@@ -919,17 +920,17 @@ function remove(p){p.gone=true;if(typeof Acts!='undefined')Acts.stop(p);if(p.f.f
 const go=(p,path,done)=>{const g=p.f&&p.f.g;p.path=g?Nav.trip([g.position.x,g.position.z],path):path.map(a=>a.slice());p.done=done||null;p.face=null};
 const side=()=>Math.random()<.5?-1:1;
 const queue=()=>people.filter(p=>p.kind=='cust');
-function arrive(){if(!s.open){toast('🔒 '+L(['ร้านปิดอยู่ — เปิดร้านก่อนถึงจะมีลูกค้า','The shop is closed — open it to get customers']));return false}const q=queue();if(q.length>=SLOTS.length)return false;const cu=K.customer(s.money,q.map(p=>p.cu.name[0])),look=cu.look||randomLook(cu.female),from=firstCust?port(false,0,0,10):port(false,side()*16,0,8),sg=Math.sign(from.x),p=spawn('cust',from.x,from.z,look);firstCust=false;cu.limit=cu.limit||Math.round((300+Math.random()*180)/30)*30;p.cu=cu;p.look=look;p.ready=false;const slot=SLOTS[q.length];
- go(p,[[from.x,-6.3],[sg*1.2,-6.1],DOOR_OUT,DOOR_IN,slot],()=>{p.ready=true;p.face=0;p.pat=p.patMax=110+Math.random()*80;chime();if(s.started){say([`${cu.name[0]}เข้าร้านแล้ว! คลิกที่ลูกค้าเพื่อคุย`,`${cu.name[1]} is waiting — click to talk`]);toast(L([`🔔 ${cu.name[0]}รออยู่ที่เคาน์เตอร์`,`🔔 ${cu.name[1]} is at the counter`]))}ui()});ui();return true}
+function arrive(){if(!s.open){toast('🔒 '+L(['ร้านปิดอยู่ — เปิดร้านก่อนถึงจะมีลูกค้า','The shop is closed — open it to get customers']));return false}const q=queue();if(q.length>=SLOTS.length)return false;const cu=K.customer(s.money,q.map(p=>p.cu.name[0])),look=cu.look||randomLook(cu.female),from=firstCust?port(false,0,0,10,-1):port(false,side()*16,0,8,-1),sg=Math.sign(from.x),p=spawn('cust',from.x,from.z,look);firstCust=false;cu.limit=cu.limit||Math.round((300+Math.random()*180)/30)*30;p.cu=cu;p.look=look;p.ready=false;const slot=SLOTS[q.length];
+ go(p,[[from.x,-6.3],[sg*1.2,-6.1],...ENTER,slot],()=>{p.ready=true;p.face=0;p.pat=p.patMax=110+Math.random()*80;chime();if(s.started){say([`${cu.name[0]}เข้าร้านแล้ว! คลิกที่ลูกค้าเพื่อคุย`,`${cu.name[1]} is waiting — click to talk`]);toast(L([`🔔 ${cu.name[0]}รออยู่ที่เคาน์เตอร์`,`🔔 ${cu.name[1]} is at the counter`]))}ui()});ui();return true}
 const chime=()=>{tone(988,.18,'sine',.05);tone(784,.3,'sine',.05,.16)};
 function reslot(){queue().forEach((p,i)=>{const to=SLOTS[i],end=p.path.length?p.path[p.path.length-1]:null;if(end){p.path=Nav.trip([p.f.g.position.x,p.f.g.position.z],[...p.path.slice(0,-1),to])}else if(Math.hypot(p.f.g.position.x-to[0],p.f.g.position.z-to[1])>.05){p.ready=false;go(p,[to],()=>{p.ready=true;p.face=0;ui()})}})}
-function leave(p,msg){const z=p.f.g.position.z,to=port(false,side()*16,0,8),out=[DOOR_OUT,[Math.sign(to.x)*1.5,-6.3],[to.x,-6.4],[to.x,to.z]];p.kind='leaving';p.text=msg||'';p.hold=msg?2.4:0;go(p,z>-4.6?[DOOR_IN,...out]:out.slice(1),()=>remove(p));reslot();ui()}
+function leave(p,msg){const z=p.f.g.position.z,to=port(false,side()*16,0,8),out=[EXIT[1],[Math.sign(to.x)*1.5,-6.3],[to.x,-6.4],[to.x,to.z]];p.kind='leaving';p.text=msg||'';p.hold=msg?2.4:0;go(p,z>-4.6?[EXIT[0],...out]:out.slice(1),()=>remove(p));reslot();ui()}
 const accept=p=>leave(p,L([p.cu.female?'ขอบคุณค่ะ เดี๋ยวกลับมารับนะคะ':'ขอบคุณครับ เดี๋ยวกลับมารับนะครับ','Thanks! I\'ll be back to pick it up']));
 const decline=p=>leave(p,L(['ไม่เป็นไร ไว้โอกาสหน้า 😢','Oh well, maybe next time 😢']));
 /* ลูกค้ากลับมารับเครื่อง */
-function deliver(cu,look,done){const from=port(false,0,0,10),p=spawn('pickup',from.x,from.z,look||randomLook(cu.female));p.speed=2.6;p.cu=cu;
+function deliver(cu,look,done){const from=port(false,0,0,10,-1),p=spawn('pickup',from.x,from.z,look||randomLook(cu.female));p.speed=2.6;p.cu=cu;
  const pc=showPC(2.75,1.08,1.68,-Math.PI/2);p.box=pc;
- go(p,[[from.x,-6.3],DOOR_OUT,DOOR_IN,[2.6,-1],[3.35,.7]],()=>{p.face=0;chime();p.text=L([p.cu.female?'ว้าว สวยมากค่ะ! ขอบคุณค่ะ ❤':'ว้าว สวยมากครับ! ขอบคุณครับ ❤','Wow, it looks great! Thank you ❤']);p.cheer=3;setTimeout(done,0);
+ go(p,[[from.x,-6.3],...ENTER,[2.6,-1],[3.35,.7]],()=>{p.face=0;chime();p.text=L([p.cu.female?'ว้าว สวยมากค่ะ! ขอบคุณค่ะ ❤':'ว้าว สวยมากครับ! ขอบคุณครับ ❤','Wow, it looks great! Thank you ❤']);p.cheer=3;setTimeout(done,0);
   p.wait=3.2;p.after=()=>{scene.remove(pc);pc.position.set(0,.82,.36);pc.rotation.y=-Math.PI/2;pc.userData.pc=1;p.f.g.add(pc);p.carry=true;leave(p,L(['บ๊ายบาย 👋','Bye 👋']));p.hold=0}})}
 function clear(){while(people.length){const p=people[0];if(p.box&&!p.carry)scene.remove(p.box);remove(p)}tCust=1.2}
 /* พนักงานในร้านอื่น ๆ */
@@ -949,7 +950,9 @@ if(typeof Hum!='undefined')Hum.onReady(()=>{
 /* ---------- กล้อง + คลิก ---------- */
 const VIEWS={inside:{t:[0,1,-1.1],r:9.4,th:.28,ph:1.16,lim:[-1.1,1.1,.55,1.45,4,14],pan:[[-5,5],[.3,4],[-4.5,3.5]]},outside:{t:[0,3.4,-5],r:10.5,th:Math.PI,ph:1.4,lim:[Math.PI-1.1,Math.PI+1.1,.85,1.58,6,10.6],pan:[[-16,16],[.8,9],[-7,-3]]}};
 let view='inside',cur={t:[0,1,-1.1],r:9.4,th:.28,ph:1.16},goal=JSON.parse(JSON.stringify(VIEWS.inside)),drag=null;
-const setView=v=>{if(pov)exitPOV();view=v;goal=JSON.parse(JSON.stringify(VIEWS[v]));upper.visible=v=='outside'};
+const setView=v=>{if(pov)exitPOV();view=v;goal=JSON.parse(JSON.stringify(VIEWS[v]));roof()};
+/* ceiling, lamps and the walls that stand between the camera and the shop: only for whoever walks inside, or looks from the street */
+const roof=()=>{ceil.visible=!!pov;inLights.forEach(o=>o.b.visible=!!pov);upper.visible=!!pov||view=='outside'};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* เลื่อนกล้อง (แกน X/Y): คลิกขวาลาก · Shift+ลาก · ลากสองนิ้ว · ปุ่ม WASD/ลูกศร */
 function pan(dx,dy){const P=goal.pan;if(!P)return;const k=goal.r*.0016;const rx=Math.cos(cur.th),rz=-Math.sin(cur.th);
@@ -992,13 +995,13 @@ function partInfo(k){const d=PARTINFO[k%PARTINFO.length];if(!d||typeof modal!='f
 const BROWSE=[{via:[[-2.4,-3]],at:[-4.7,-2.9],face:-Math.PI/2,k:[4,0,1]},{via:[[-2.4,-3]],at:[-4.7,-1.4],face:-Math.PI/2,k:[4,0,2]},{via:[[-2.4,-3],[-2.4,-.3]],at:[-4.7,.2],face:-Math.PI/2,k:[4,0,2]},
  {via:[[-2.4,-3],[-2.3,2.2]],at:[-3.3,3.3],face:0,k:[4,0,1,2]},{via:[],at:[2.0,-1.9],face:Math.PI/2,k:null}];
 let browseGeo=null;
-function browse(){const from=port(false,side()*16,0,8),sg=Math.sign(from.x),p=spawn('look',from.x,from.z),out=()=>{const to=port(false,-sg*16,0,8);return [DOOR_IN,DOOR_OUT,[to.x,-6.4],[to.x,to.z]]};let left=Math.random()<.45?2:1,prev=null;
- const visit=()=>{if(!s.open){go(p,out(),()=>remove(p));return}let b;do{b=BROWSE[(Math.random()*BROWSE.length)|0]}while(b===prev&&BROWSE.length>1);const back=prev?prev.via.slice().reverse():[];prev=b;
+function browse(){const from=port(false,side()*16,0,8,-1),sg=Math.sign(from.x),p=spawn('look',from.x,from.z),out=()=>{const to=port(false,-sg*16,0,8);return [...EXIT,[to.x,-6.4],[to.x,to.z]]};let left=Math.random()<.45?2:1,prev=null;
+ const visit=()=>{if(!s.open){go(p,out(),()=>remove(p));return}const open=BROWSE.filter(b=>b!==prev&&!people.some(o=>o!==p&&o.spot===b)),b=open[(Math.random()*open.length)|0],back=prev?prev.via.slice().reverse():[];prev=p.spot=b;   /* one visitor to a shelf */
   go(p,[...back,...b.via,b.at],()=>{if(!s.open){go(p,[...b.via.slice().reverse(),...out()],()=>remove(p));return}p.face=b.face;let box=null;
    if(b.k&&typeof World!='undefined'&&World.productMats){browseGeo=browseGeo||new THREE.BoxGeometry(.3,.2,.24);browseGeo.userData.shared=1;box=new THREE.Mesh(browseGeo,World.productMats(b.k[(Math.random()*b.k.length)|0],'+x'));box.position.set(0,.98,.3);box.rotation.y=Math.PI/2;p.f.g.add(box);p.carry=true}
    p.mood=Math.random()<.6?'happy':'neutral';setMood(p.f,p.mood);p.mt=6;p.text=b.k?(Math.random()<.5?'🤔':'😍'):'🤩';p.wait=4+Math.random()*3;
    p.after=()=>{if(box){p.f.g.remove(box);p.carry=false}p.text='';if(!s.open)left=0;if(--left>0)visit();else go(p,[...b.via.slice().reverse(),...out()],()=>remove(p))}})};
- go(p,[[from.x,-6.3],[sg,-6.2],DOOR_OUT],visit)}
+ go(p,[[from.x,-6.3],[sg,-6.2],ENTER[0]],visit)}
 function infoBox(m,k){m.userData.pk=k;(infoBox.l||(infoBox.l=[])).push(m);return m}   /* hoisted: the shelves call it before this line runs */
 addEventListener('pointercancel',()=>drag=null);
 cv.addEventListener('wheel',e=>{if(s.view!='shop')return;e.preventDefault();if(pov){pov.dist=clamp((pov.dist||2.6)*(e.deltaY>0?1.12:.89),1.2,6);if(e.deltaY>0&&!pov.third)pov.third=true;else if(e.deltaY<0&&pov.dist<=1.25)pov.third=false;return}goal.r=clamp(goal.r*(e.deltaY>0?1.1:.9),goal.lim[4],goal.lim[5])},{passive:false});
@@ -1103,10 +1106,24 @@ function navTick(){if(!navDirty||typeof Life=='undefined')return;navDirty=false;
 /* people give way: a walker is pushed off anyone nearer than two shoulders, leaning to its right so two who meet head-on pass each other */
 const bodies=()=>[sellerP.f.g,...people.filter(p=>!p.gone).map(p=>p.f.g),...(typeof Life!='undefined'&&Life.movers||[]),...KEEPERS.filter(k=>k.f.g.visible).map(k=>k.f.g),...(window.MFC&&MFC.waiter?[MFC.waiter.g]:[]),...(window.Cone&&Cone.g?[Cone.g]:[])];
 /* pushed off course so the next step would enter an object → plan again from here (at most twice a second) */
-function strayed(p,g,sx,sz,T){if(!Nav.solid(g.position.x+sx,g.position.z+sz)||Nav.solid(g.position.x,g.position.z)||T-(p.rr||-9)<.5)return false;p.rr=T;p.path=Nav.trip([g.position.x,g.position.z],p.path);return true}
-function giveWay(g,dt,all,p){if((p.sq=(p.sq||0)-dt)>0)return;   /* boxed in for .8 s: slip past for a moment instead of standing there */
- const ox=g.position.x,oz=g.position.z;for(const o of all){if(o===g)continue;let dx=g.position.x-o.position.x,dz=g.position.z-o.position.z;const d=Math.hypot(dx,dz);if(d>.56||d<1e-4)continue;const k=Math.min(.56-d,dt*1.3)/d,x=g.position.x+(dx-dz*.7)*k,z=g.position.z+(dz+dx*.7)*k;if(!Nav.solid(x,z)&&rules(x,z)){g.position.x=x;g.position.z=z}}
- const h=p.hold0||(p.hold0=[ox,oz,0]);if(Math.hypot(h[0]-ox,h[1]-oz)>.35){h[0]=ox;h[1]=oz;h[2]=0}else if((h[2]+=dt)>.8){h[2]=0;p.sq=1.2}}
+const graze=(x,z,sx,sz)=>{const k=.2*Math.hypot(sx,sz);return Math.abs(sx)>k&&!Nav.solid(x+sx,z)?1:Math.abs(sz)>k&&!Nav.solid(x,z+sz)?2:0};   /* only the corner of something is in the way: along which axis one can slip past it */
+function strayed(p,g,sx,sz,T){if(!Nav.solid(g.position.x+sx,g.position.z+sz)||Nav.solid(g.position.x,g.position.z)||T-(p.rr||-9)<.5||graze(g.position.x,g.position.z,sx,sz))return false;p.rr=T;p.path=Nav.trip([g.position.x,g.position.z],p.path);return true}
+function giveWay(g,dt,all,p){if((p.sq=(p.sq||0)-dt)>0)return;   /* boxed in for 1.6 s: slip past for a moment instead of standing there */
+ const ox=g.position.x,oz=g.position.z;for(const o of all){if(o===g)continue;let dx=g.position.x-o.position.x,dz=g.position.z-o.position.z;const d=Math.hypot(dx,dz);if(d>.52||d<1e-4)continue;const k=Math.min(.52-d,dt*1.3)/d,x=g.position.x+(dx-dz*.7)*k,z=g.position.z+(dz+dx*.7)*k;if(!Nav.solid(x,z)&&rules(x,z)){g.position.x=x;g.position.z=z}}
+ const h=p.hold0||(p.hold0=[ox,oz,0]);if(Math.hypot(h[0]-ox,h[1]-oz)>.35){h[0]=ox;h[1]=oz;h[2]=0}else if((h[2]+=dt)>1.6){h[2]=0;p.sq=1.2}}
+/* one step on foot towards (dx,dz), d away. Whoever is in the way is walked round: those who come towards you on the right, those who stand on the nearer side; behind somebody going the same way you slow down */
+let stepN=0;
+function stride(p,g,dx,dz,d,step,dt,all){let ux=dx/d,uz=dz/d;const X=g.position.x,Z=g.position.z;
+ if(!(p.sq>0)){const rx=-uz,rz=ux;let o=null,ahead=Math.min(1.5,d+.2),lat=0;   /* r = right-hand side */
+  for(const q of all){if(q===g)continue;const ox=q.position.x-X,oz=q.position.z-Z,a=ox*ux+oz*uz,l=ox*rx+oz*rz;if(a>.02&&a<ahead&&Math.abs(l)<.54){o=q;ahead=a;lat=l}}
+  if(o){const w=o.userData.wk,m=w&&stepN-w[2]<3?w[0]*ux+w[1]*uz:0;
+   if(m>.5&&ahead>.3)step*=clamp((ahead-.6)/.4,.15,1);
+   else{const want=o===p.rd?p.rs:m<-.3?(lat>.3?-1:1):lat>0?-1:1,ok=e=>{const k=.45,f=Math.min(ahead,.4),x=X+rx*e*k+ux*f,z=Z+rz*e*k+uz*f;return!Nav.solid(x,z)&&rules(x,z)},e=ok(want)?want:ok(-want)?-want:0;p.rd=o;p.rs=e||want;
+    if(e){const k=Math.min(1.8,(.56+e*lat)/Math.max(ahead,.3)),vx=ux+rx*e*k,vz=uz+rz*e*k,n=Math.hypot(vx,vz),x=X+vx/n*step,z=Z+vz/n*step;if(!Nav.solid(x,z)&&rules(x,z)){ux=vx/n;uz=vz/n}}
+    else step*=clamp((ahead-.45)/.4,0,1)}}}
+ const w=g.userData.wk||(g.userData.wk=[0,0,0]);w[0]=ux;w[1]=uz;w[2]=stepN;const sx=ux*step,sz=uz*step,e=Nav.solid(X+sx,Z+sz)&&!Nav.solid(X,Z)?graze(X,Z,sx,sz):0;if(e!=2)g.position.x=X+sx;if(e!=1)g.position.z=Z+sz;return Math.atan2(ux,uz)}
+/* a corner of the route where somebody stands counts as reached from a short way off, when the next leg is open from here */
+const corner=(p,g,d,all)=>{if(p.path.length<2||d>.55)return false;const [x,z]=p.path[0];return all.some(o=>o!==g&&Math.hypot(o.position.x-x,o.position.z-z)<.6)&&Nav.clear([g.position.x,g.position.z],p.path[1])};
 function rules(x,z,up,close){const R=.24;if(window.MFC&&MFC.room&&MFC.room(x,z))return true;if(z<-22.9&&window.Park&&Park.room(x,z,up,close))return true;
  if(x<-5.3&&x>-6.6&&Math.abs(z-BDOOR.z)<.42&&z>-4)return true;
  for(const Z of [SHOPZ,...ZONES]){if(Math.abs(x-Z.x)>Z.w/2)continue;const dz=(z-Z.fz)*-Z.face;if(dz<=-(.15+R))continue;
@@ -1118,10 +1135,10 @@ function rules(x,z,up,close){const R=.24;if(window.MFC&&MFC.room&&MFC.room(x,z))
  return Math.abs(x)<48.75&&z<-5.03-R&&z>-17.98+R}
 function enterPOV(p){if(!p||p.gone)return;if(pov)exitPOV();if(p!==sellerP)sellerP.path=[];
  pov={p,yaw:p.f.g.rotation.y,pitch:-.08,third:false,dist:2.6,saved:{path:p.path||[],done:p.done||null,ready:p.ready}};
- p.path=[];p.done=null;p.ctl=true;ceil.visible=true;inLights.forEach(o=>o.b.visible=true);upper.visible=true;
+ p.path=[];p.done=null;p.ctl=true;roof();
  toast('🎮 '+L(['เดินเองได้แล้ว','You are walking now']));if(typeof ui=='function')ui()}
-function bridge(p,pts){if(!pts.length)return pts;const inP=p.f.g.position.z>-5,inT=pts[0][1]>-5;return inP==inT?pts:inP?[DOOR_IN,DOOR_OUT,...pts]:[[clamp(p.f.g.position.x,-1,1)*.5,-6],DOOR_OUT,DOOR_IN,...pts]}
-function exitPOV(){if(!pov)return;const {p,saved}=pov;p.f.g.position.y-=(pov.y||0)+(pov.on||0);pov=null;p.ctl=false;p.f.g.visible=true;ceil.visible=false;inLights.forEach(o=>o.b.visible=false);upper.visible=view=='outside';
+function bridge(p,pts){if(!pts.length)return pts;const inP=p.f.g.position.z>-5,inT=pts[0][1]>-5;return inP==inT?pts:inP?[...EXIT,...pts]:[[clamp(p.f.g.position.x,-1,1)*.5,-6],...ENTER,...pts]}
+function exitPOV(){if(!pov)return;const {p,saved}=pov;p.f.g.position.y-=(pov.y||0)+(pov.on||0);pov=null;p.ctl=false;p.f.g.visible=true;roof();
  if(!p.gone){if(p===sellerP){sellerP.path=Nav.trip([p.f.g.position.x,p.f.g.position.z],bridge(p,[[4.45,.9],[4.45,2.65],SELL_HOME]))}
   else if(saved.path.length)go(p,bridge(p,saved.path),saved.done);
   else if(p.kind=='cust'&&saved.ready){const i=queue().indexOf(p),sl=SLOTS[Math.max(0,i)];p.ready=false;go(p,bridge(p,[sl]),()=>{p.ready=true;p.face=0;if(typeof ui=='function')ui()})}
@@ -1209,12 +1226,12 @@ function update(dt,T){
   const b=document.getElementById('opn');if(b){const t=s.open?'🔓 '+L(['เปิดอยู่','Open']):'🔒 '+L(['ปิดอยู่','Closed']);if(b._t!==t){b._t=t;b.textContent=t;b.className=s.open?'opn on':'opn off'}}}
  if((tWalk-=dt)<=0){tWalk=1.2+Math.random()*2.5;const hr=s.clock%24,crowd=hr>=22||hr<6?.2:hr>=19||hr<7?.5:1;   /* fewer people out at night: 20% late night, half in the evening/early morning */
   {const W=people.filter(p=>p.kind=='walk'),cap=Math.max(1,Math.round((typeof Settings!='undefined'&&Settings.st.q=='low'?5:9)*crowd));if(W.length>cap){const far=W.map(p=>[p,p.f.g.position.distanceTo(camera.position)]).filter(a=>a[1]>16&&!seen(a[0].f.g.position.x,a[0].f.g.position.z)).sort((a,b)=>b[1]-a[1])[0];if(far)remove(far[0])}}   /* as night falls, quietly drop walkers far from view */
-  if(people.filter(p=>p.kind=='walk').length<Math.max(1,Math.round((typeof Settings!='undefined'&&Settings.st.q=='low'?5:9)*crowd))){const opp=Math.random()<.45,z=opp?-16.95-Math.random()*.3:-6.25-Math.random()*.4,   /* middle of each pavement, clear of shop fronts and the kerb line */from=port(opp,RR(-40,40),0,14),to=port(opp,from.x,9,45),p=spawn('walk',from.x,from.z);go(p,[[from.x,z],[to.x,z],[to.x,to.z]],()=>remove(p))}}
+  if(people.filter(p=>p.kind=='walk').length<Math.max(1,Math.round((typeof Settings!='undefined'&&Settings.st.q=='low'?5:9)*crowd))){const opp=Math.random()<.45,z=opp?-16.95-Math.random()*.3:-6.25-Math.random()*.4,   /* middle of each pavement, clear of shop fronts and the kerb line */from=port(opp,RR(-40,40),0,14,-1),to=port(opp,from.x,9,45),p=spawn('walk',from.x,from.z);go(p,[[from.x,z],[to.x,z],[to.x,to.z]],()=>remove(p))}}
  if((tLook-=dt)<=0){tLook=10+Math.random()*14;if(s.open&&people.filter(p=>p.kind=='look').length<2)browse()}
- let near=false;const BOD=bodies();
+ let near=false;const BOD=bodies();stepN++;
  for(const p of people.slice()){if(p.gone)continue;const g=p.f.g;p.t+=dt;let moving=false;if(p.ctl){if(nearDoor(g))near=true;continue}
   if(p.path.length){const [tx,tz]=p.path[0],dx=tx-g.position.x,dz=tz-g.position.z,d=Math.hypot(dx,dz);p.v=lerp(p.v==null?p.speed*.4:p.v,p.speed*(p.path.length==1&&p.kind!='walk'?Math.max(.35,Math.min(1,d/.8)):1),Math.min(1,dt*3));const step=p.v*dt;
-   if(d<=step){g.position.x=tx;g.position.z=tz;p.path.shift();if(!p.path.length){p.v=p.speed*.4;const f=p.done;p.done=null;f&&f();if(p.gone)continue}}else{if(strayed(p,g,dx/d*step,dz/d*step,T))continue;g.position.x+=dx/d*step;g.position.z+=dz/d*step;moving=true;turn(g,Math.atan2(dx,dz),dt);if(p.path.length>1||d>.7)giveWay(g,dt,BOD,p)}}
+   if(d<=step||corner(p,g,d,BOD)){if(d<=step){g.position.x=tx;g.position.z=tz}p.path.shift();if(!p.path.length){p.v=p.speed*.4;const f=p.done;p.done=null;f&&f();if(p.gone)continue}}else{if(strayed(p,g,dx/d*step,dz/d*step,T))continue;moving=true;turn(g,stride(p,g,dx,dz,d,step,dt,BOD),dt);if(p.path.length>1||d>.7)giveWay(g,dt,BOD,p)}}
   if(!moving&&p.face!==null)turn(g,p.face,dt);
   if(p.cheer>0)p.cheer-=dt;
   anim(p,dt,moving,{carry:p.carry,run:p.run,cheer:p.cheer>0,wave:(p.wave||p.kind=='cust'&&p.ready)&&!moving});
@@ -1258,7 +1275,8 @@ const VF=new THREE.Frustum(),VM=new THREE.Matrix4(),VS=new THREE.Sphere(new THRE
 const unseen=p=>{if(!pov||p.ctl||!p.f.skinned)return false;const q=p.f.g.position,c=camera.position;if(Math.hypot(q.x-c.x,q.z-c.z)<7)return false;VS.center.set(q.x,q.y+1,q.z);return!VF.intersectsSphere(VS)};
 /* the shadow pass redraws most of the street: refresh it every 3rd frame */
 function draw(){camera.updateMatrixWorld();faceClouds(camera);VF.setFromProjectionMatrix(VM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));ren.shadowMap.autoUpdate=false;ren.shadowMap.needsUpdate=shadowTick++%Shop.shadowEvery==0;shadeM.visible=ren.shadowMap.enabled;if(Shop.joined)Shop.joined(VF,ren.shadowMap.enabled&&ren.shadowMap.needsUpdate);ren.render(scene,camera);ren.shadowMap.autoUpdate=true}
-function frame(){if(pov&&s.view=='shop'){povCam();draw();return}if(camera.fov!=42){camera.fov=42;camera.updateProjectionMatrix()}for(const k of ['r','th','ph'])cur[k]+=(goal[k]-cur[k])*.1;for(let i=0;i<3;i++)cur.t[i]+=(goal.t[i]-cur.t[i])*.1;
+function frame(){if(pov&&s.view=='shop'){povCam();draw();return}roof();   /* every time: the park hides the street and brings all of it back, also when the walk ended in there */
+ if(camera.fov!=42){camera.fov=42;camera.updateProjectionMatrix()}for(const k of ['r','th','ph'])cur[k]+=(goal[k]-cur[k])*.1;for(let i=0;i<3;i++)cur.t[i]+=(goal.t[i]-cur.t[i])*.1;
  const tall=view=='inside'?Math.max(0,.8-camera.aspect):0,rr=cur.r*Math.max(1,tall?Math.min(1.7,1.35/camera.aspect):1.35/camera.aspect),ph=cur.ph-tall*1.1,sp=Math.sin(ph);   /* a tall phone picture looks down more, so the shop fills it and not the lawn behind */
  camera.position.set(cur.t[0]+rr*sp*Math.sin(cur.th),cur.t[1]+rr*Math.cos(ph),cur.t[2]+rr*sp*Math.cos(cur.th));camera.lookAt(cur.t[0],cur.t[1],cur.t[2]);draw()}
 /* draw-call saver: static boxes/planes/wires that look identical become one mesh. Set userData.live on any mesh that changes later.
@@ -1270,4 +1288,4 @@ function bake(par,same){const by=new Map();par.children.slice().forEach(o=>{cons
 [scene,upper,...ZONES.map(z=>z.g)].forEach(p=>bake(p));
 /* upload every shader and texture once (behind the menu) instead of freezing the first time something comes into view */
 function warm(then){faceClouds(camera);Ahead.ask([scene],scene,camera,()=>{if(Perf.cull)Perf.cull.reset();const off=[],up=upper.visible;upper.visible=true;scene.traverse(o=>{if(o.frustumCulled){o.frustumCulled=false;off.push(o)}});ren.render(scene,camera);off.forEach(o=>o.frustumCulled=true);upper.visible=up;then&&then()})}
-return{ownObst:OBST,jerseyTex,twoFaced,lamps,bake,PRODS,product,pcModel,canStand,giveWay,bodies,strayed,renav,port,tunnelWait,restTime,spawn,remove,animals,pigeons,get occ(){return OCC},intMats,houseMats,SWING,SWAY,DIST,trees,infoBoxes:()=>infoBox.l||[],shadowEvery:4,setMood,infoBox,browse,get cam(){return camera},unglow:g=>g.traverse(o=>{if(o.material)NPCM.delete(o.material)}),addObst:(x,z,r)=>SOB.push([x,z,r]),get sig(){return SIG.st},XW,get cars(){return cars},get sob(){return SOB},warm,anim,goWorkshop,fromWorkshop,respawn,pressCross,get nearBtn(){return !!nearBtn()},get nearPharm(){return !!nearPharm()},heal,hurtFX,figure,randomLook,get nearCab(){const c=nearCab();return c&&c.id},camBtn,enterPOV,exitPOV,togglePOV,get pov(){return pov},newDay,toggleOpen,closeShop,isNight,get hhmm(){return hhmm()},get everyone(){return[...people,sellerP,...KEEPERS]},scene,camera,update,frame,bubbles,queue,arrive,accept,decline,deliver,clear,setView,get view(){return view},people,get zones(){return ZONES},alleys:ALLEYS,door:BDOOR,home:SELL_HOME}})();
+return{ownObst:OBST,jerseyTex,twoFaced,lamps,bake,PRODS,product,pcModel,canStand,giveWay,stride,corner,bodies,strayed,renav,port,tunnelWait,restTime,spawn,remove,animals,pigeons,get occ(){return OCC},intMats,houseMats,SWING,SWAY,DIST,trees,infoBoxes:()=>infoBox.l||[],shadowEvery:4,setMood,infoBox,browse,get cam(){return camera},unglow:g=>g.traverse(o=>{if(o.material)NPCM.delete(o.material)}),addObst:(x,z,r)=>SOB.push([x,z,r]),get sig(){return SIG.st},XW,get cars(){return cars},get sob(){return SOB},warm,anim,goWorkshop,fromWorkshop,respawn,pressCross,get nearBtn(){return !!nearBtn()},get nearPharm(){return !!nearPharm()},heal,hurtFX,figure,randomLook,get nearCab(){const c=nearCab();return c&&c.id},camBtn,enterPOV,exitPOV,togglePOV,get pov(){return pov},newDay,toggleOpen,closeShop,isNight,get hhmm(){return hhmm()},get everyone(){return[...people,sellerP,...KEEPERS]},scene,camera,update,frame,bubbles,queue,arrive,accept,decline,deliver,clear,setView,get view(){return view},people,get zones(){return ZONES},alleys:ALLEYS,door:BDOOR,home:SELL_HOME}})();
