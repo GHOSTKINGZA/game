@@ -68,24 +68,23 @@ function setWall(url){if(!url){wallImg=null;applyTheme();return}const i=new Imag
 /* ---------- ห้องช่าง ---------- */
 const pn=(x,y,z,w,h,ry,m)=>{const mm=m&&m.isTexture?new THREE.MeshBasicMaterial({map:m}):m;const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mm);o.position.set(x,y,z);o.rotation.y=ry;o.receiveShadow=true;sc.add(o);return o};
 const bx=(x,y,z,w,h,d,c,par=sc)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c=='number'?M(c,0,{roughness:.8}):c);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;par.add(o);return o};
-/* retail-packaging look: dark body, accent swoosh, product illustration, model name, spec strip, barcode */
-const MODEL={GPU:['XG-7800','16GB GDDR7'],CPU:['Core Z9 7700','8C / 16T'],RAM:['DDR5 6000','32GB KIT'],SSD:['NV-4000','1TB NVMe'],PSU:['PRO 850W','80+ GOLD'],FAN:['AERO 120','ARGB'],RGB:['LUMA STRIP','5V ARGB']};
-const partTex=(label,face)=>{const t=new THREE.CanvasTexture(ProdArt.part(label,face,MODEL[label]));t.anisotropy=8;return t};   /* art lives in prodart.js */
-const PRODUCTS=[['GPU','#a3202a'],['CPU','#1f58b8'],['RAM','#242830'],['SSD','#c98b00'],['PSU','#1f8a4c'],['FAN','#6d3fa0'],['RGB','#0b7d86']];
-/* proper retail box: art on the front/back, branded side panels, dark lid; face = which side looks at the shopper ('+x','-x','+z','-z') */
-const boxSets={};const productMats=(i,face='+z')=>{const k=i%PRODUCTS.length,key=k+face;if(boxSets[key])return boxSets[key];const [lb]=PRODUCTS[k],sh=(m)=>new THREE.MeshStandardMaterial({map:m,roughness:.38,metalness:.08});
- const art=productMat(k),side=sh(partTex(lb,'side')),lid=sh(partTex(lb,'lid')),F={'+x':0,'-x':1,'+z':4,'-z':5}[face],B=F^1,arr=[side,side,lid,lid,side,side];arr[F]=art;arr[B]=art;return boxSets[key]=arr};
-let boxMats;const productMat=i=>{boxMats=boxMats||PRODUCTS.map(p=>new THREE.MeshStandardMaterial({map:partTex(p[0],'front'),roughness:.42,metalness:.08}));return boxMats[i%boxMats.length]};
+/* boxed parts for the shelves (art and names in prodart.js). goods(scope,[[kind,w,h,d,x,y,z,yaw],…]) → one mesh per picture sheet; no box is used twice within a scope.
+   userData.items[n] = [kind, number] of box n, twelve triangles each */
+const KC={GPU:'#a3202a',CPU:'#1f58b8',RAM:'#6d3fa0',SSD:'#c98b00',PSU:'#1f8a4c',FAN:'#8a3f86'},SHEET=[],used={};
+const sheet=k=>{const j=k=='SSD'||k=='FAN'?1:0;if(!SHEET[j]){const st=ProdArt.stock(j?['SSD','FAN']:['GPU','CPU','RAM','PSU'],j||/Android|iPhone|iPad/i.test(navigator.userAgent)||(navigator.deviceMemory||8)<=4?.5:1),t=new THREE.CanvasTexture(st.cv);t.anisotropy=8;SHEET[j]={st,m:new THREE.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.16,roughness:.45,metalness:.04})}}return SHEET[j]};
+const boxed=(k,i,w,h,d)=>{const q=sheet(k);return new THREE.Mesh(ProdArt.pack(q.st,k,i,w,h,d),q.m)};
+function goods(scope,list,par){const by=new Map();list.forEach(([k,w,h,d,x,y,z,ry=0])=>{const q=sheet(k),n=used[scope+k]=(used[scope+k]==null?-1:used[scope+k])+1,f=[1,.93,.97,.9,1.02][n%5];if(!by.has(q))by.set(q,{g:[],items:[]});const o=by.get(q);o.g.push(ProdArt.pack(q.st,k,n,w*f,h*f,d).rotateY(ry).translate(x,y+h*f/2,z));o.items.push([k,n])});
+ return[...by].map(([q,o])=>{const m=new THREE.Mesh(ProdArt.join(o.g),q.m);m.castShadow=m.receiveShadow=true;m.userData.items=o.items;par.add(m);return m})}
 {const fl=new THREE.Mesh(new THREE.PlaneGeometry(60,60),mats.benchFloor);fl.rotation.x=-Math.PI/2;fl.position.y=-7;fl.receiveShadow=true;sc.add(fl);
  pn(0,1,-12,44,18,0,mats.benchWall);pn(0,1,20,44,18,Math.PI,mats.benchWall);pn(-22,1,0,40,18,Math.PI/2,mats.benchWall);pn(22,1,0,40,18,-Math.PI/2,mats.benchWall);
  const ce=pn(0,9.5,0,44,40,0,M(0xe9e2d6,0,{roughness:1,metalness:0,emissive:0x6b5f50,emissiveIntensity:.45}));ce.rotation.x=Math.PI/2;
  bx(0,-2.93,-1,19,.3,9,mats.benchTop);[-8,-3,3,8].forEach(x=>bx(x,9.4,-2,5,.1,.5,new THREE.MeshBasicMaterial({color:0xffe9c6})));
  const mat=bx(0,-2.775,.4,8.2,.012,4.6,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,map:tex(512,288,(c,w,h)=>{c.fillStyle='#2c4a5e';c.fillRect(0,0,w,h);c.strokeStyle='rgba(255,255,255,.10)';for(let i=0;i<w;i+=32){c.beginPath();c.moveTo(i,0);c.lineTo(i,h);c.stroke()}for(let i=0;i<h;i+=32){c.beginPath();c.moveTo(0,i);c.lineTo(w,i);c.stroke()}c.fillStyle='rgba(255,255,255,.5)';c.font='bold 18px "Sign Mitr",system-ui';c.fillText('ESD SAFE · แผ่นกันไฟฟ้าสถิต',14,h-12)})}));mat.castShadow=false;
  /* ชั้นวางสินค้า: 1 ชั้น = 1 หมวด เรียงขนาดเท่ากัน + ป้ายหมวดที่ขอบชั้น */
- const CATS=[[0,'การ์ดจอ · GPU',[.95,.62,.95]],[1,'ซีพียู · CPU',[.62,.62,.62]],[2,'แรม · RAM',[.42,.78,.24]],[3,'SSD',[.62,.36,.62]],[4,'พาวเวอร์ซัพพลาย · PSU',[.92,.78,.92]],[5,'พัดลม · FAN',[.82,.82,.36]]];
- const goods=[];[-1,1].forEach((sg,u)=>[0,1,2].forEach(r=>{const y=-.2+r*2.3,[pi,name,[bw,bh,bd]]=CATS[u*3+r];
-  const gap=.1,n=Math.floor(8.6/(bw+gap)),x0=sg*7-((n-1)*(bw+gap))/2;for(let i=0;i<n;i++)goods.push(bx(x0+i*(bw+gap),y+.06+bh/2,-11.25,bw,bh,bd,productMat(pi)));
-  pn(sg*7,y-.03,-10.33,3.2,.36,0,tex(512,58,(c,w2,h2)=>{c.fillStyle=PRODUCTS[pi][1];c.fillRect(0,0,w2,h2);c.fillStyle='#fff';c.font='bold 36px '+FT;c.textAlign='center';c.textBaseline='middle';c.fillText(name,w2/2,h2/2+2)}))}));weld(sc,goods);
+ const CATS=[['GPU','การ์ดจอ · GPU',[1.04,.65,.8]],['CPU','ซีพียู · CPU',[.62,.68,.5]],['RAM','แรม · RAM',[.62,.68,.3]],['SSD','SSD',[.86,.54,.4]],['PSU','พาวเวอร์ซัพพลาย · PSU',[1.12,.70,.8]],['FAN','พัดลม · FAN',[.76,.83,.36]]];
+ const list=[];[-1,1].forEach((sg,u)=>[0,1,2].forEach(r=>{const y=-.2+r*2.3,[pi,name,[bw,bh,bd]]=CATS[u*3+r];
+  const gap=.1,n=Math.floor(8.6/(bw+gap)),x0=sg*7-((n-1)*(bw+gap))/2;for(let i=0;i<n;i++)list.push([pi,bw,bh,bd,x0+i*(bw+gap),y+.06,-11.25,(Math.random()-.5)*.08]);
+  pn(sg*7,y-.03,-10.33,3.2,.36,0,tex(512,58,(c,w2,h2)=>{c.fillStyle=KC[pi];c.fillRect(0,0,w2,h2);c.fillStyle='#fff';c.font='bold 36px '+FT;c.textAlign='center';c.textBaseline='middle';c.fillText(name,w2/2,h2/2+2)}))}));goods('bench',list,sc);
  }
 const roomLight=new THREE.PointLight(0xfff0d8,.25,40);roomLight.position.set(0,7,5);sc.add(roomLight);
 
@@ -125,4 +124,4 @@ function doorMat(label,ratio){const w=384,h=Math.round(w*ratio),c=document.creat
  bevel(46,h*.57,w-92,h*.29);bevel(76,h*.6,w-152,h*.23);
  x.fillStyle=grad(h*.89,h*.97,'#d9b35a','#8a6420');x.fillRect(30,h*.895,w-60,h*.07);x.fillStyle='#4a3208';for(const sx of [48,w-48])for(const sy of [h*.915,h*.945]){x.beginPath();x.arc(sx,sy,5,0,7);x.fill()}
  const map=new THREE.CanvasTexture(c);map.anisotropy=4;return new THREE.MeshStandardMaterial({map,roughness:.55,metalness:.05})}
-return{doorMat,THEMES,mats,applyTheme,setWall,applyDesk,update,hitMonitor,productMat,productMats,MODEL,canvasFor,FT}})();
+return{doorMat,THEMES,mats,applyTheme,setWall,applyDesk,update,hitMonitor,goods,boxed,canvasFor,FT}})();

@@ -45,12 +45,21 @@ const attach=(o,n,make,par)=>{const m=o[n]||(o[n]=make());if(m.parent!==par)par.
 
 /* ---------- the street sweeper: walks the longest clear stretch of kerb, back and forth ---------- */
 {const z=-15.38;let best=[0,0],from=null;for(let x=-43;x<=43;x+=.2){const ok=Bustle.free(x,z,.34);if(ok&&from==null)from=x;if(!ok||x+.2>43){if(from!=null&&x-from>best[1]-best[0])best=[from,x];from=null}}
- if(best[1]-best[0]>3){const [A,B]=[best[0]+.4,Math.min(best[1]-.4,best[0]+9)];
- const o=person('sweep',(A+B)/2,z,PI/2,[5.8,18.8],()=>look(false,{shirt:0x5f7f5a,style:6,long:true,coat:0xb6cf2e,jacket:1,pants:0x3f4a3c,hat:'straw',hatC:0xd9b878,hair:0x6b645c,hs:0,lines:1,h:.96,shoe:0x2c2a26}),(o,dt)=>{const p=o.p,f=p.f,g=f.g;o.t+=dt;const u=(o.t/1.7)%1,stop=o.dist<1.5||o.rest>0;o.rest=(o.rest||0)-dt;if(o.rest<-14)o.rest=3.5;
-  if(!stop){o.x+=o.dir*.26*dt;if(o.x>B||o.x<A){o.dir*=-1;o.x=cl(o.x,A,B)}}o.yaw=o.dir>0?PI/2:-PI/2;p.v=.3;p.act=null;p.at=9;g.position.set(o.x,0,o.z);let d=o.yaw-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*Math.min(1,dt*4);Shop.anim(p,dt,!stop,{});
-  const w=stop?.0:Math.sin(u*PI*2),b=attach(o,'broom',()=>solid([[cy(.013,.013,1.30,0,-.55,0,7),0xc79a5a],[cy(.035,.05,.14,0,-1.18,0,10),0x9a3b34],[new T.CylinderGeometry(.05,.17,.30,12).scale(1,1,.35).translate(0,-1.36,0),0xd9b45a]]),f.g),top=V(.05-w*.03,1.20,.24),low=V(-.02+w*.32,.02,.70);
-  const dn=low.clone().sub(top).normalize();b.position.copy(top);b.quaternion.setFromUnitVectors(V(0,-1,0),dn);const at=q=>top.clone().addScaledVector(dn,q);f.chest.rotation.y=-w*.16;if(!stop){f.body.rotation.x+=.10;f.head.rotation.x+=.18}
-  hand(o,1,K(at(.06).add(V(.06,-.02,-.06)),V(-.55,.2,.8),V(-dn.x,-dn.y,-dn.z),1),dt,16);hand(o,0,K(at(.46).add(V(-.07,-.01,-.05)),V(.55,.1,.8),V(-dn.x,-dn.y,-dn.z),1),dt,16)},[['กวาดเสร็จ หิมะก็ตกอีกแล้ว','I sweep, and it snows again'],['ถนนสะอาด คนเดินก็สบายใจ','A clean street makes a good walk']]);o.dir=1}}
+ if(best[1]-best[0]>3){const [A,B]=[best[0]+.4,Math.min(best[1]-.4,best[0]+9)],BL=1.30;
+ /* a bamboo handle and a bundle of coconut-leaf ribs, bound twice: origin where the upper hand holds, the ribs end BL below */
+ const broom=()=>solid([[cy(.0135,.0145,1.08,0,-.42,0,8),0xc9a05c],...[-.05,-.30,-.55,-.80].map(y=>[cy(.0165,.0165,.012,0,y,0,8),0xa67c3e]),[cy(.024,.034,.13,0,-.93,0,12),0xb98a45],[cy(.031,.032,.022,0,-.905,0,12),0xa8322c],[cy(.034,.035,.022,0,-.965,0,12),0xa8322c],
+  ...[...Array(34)].map((_,i)=>{const a=i*2.4,r=Math.sqrt((i+.5)/34),c=Math.cos(a)*r,q=Math.sin(a)*r;return[bar([c*.026,-.97,q*.022],[c*.115,-BL+.03*r*(i%3)*.5,q*.062],.0042,4),[0xc99a4a,0xb58338,0xd8b064][i%3]]})]);
+ /* a farmer's hat of woven bamboo */
+ const ngob=()=>solid([[new T.LatheGeometry([[0,.292],[.075,.284],[.14,.252],[.182,.190],[.200,.128],[.262,.100],[.330,.052],[.334,.040],[.262,.086],[.196,.108]].reverse().map(q=>new T.Vector2(...q)),30),0xd9b878],...[[.186,.180],[.203,.126],[.266,.098],[.331,.047]].map(([r,y])=>[new T.TorusGeometry(r,.0055,5,30).rotateX(PI/2).translate(0,y,0),0x9c7436])]);
+ /* the wrist that puts the closed palm of hand i on point q, fingers d, thumb th */
+ const hold=(i,q,d,th)=>{d.normalize();th=th.clone().addScaledVector(d,-th.dot(d)).normalize();return K(q.clone().addScaledVector(d,-.088).addScaledVector(d.clone().negate().cross(th),i?.026:-.026),d,th,1)};
+ const o=person('sweep',(A+B)/2,z,PI/2,[5.8,18.8],()=>look(false,{shirt:0x5f7f5a,style:6,long:true,coat:0xb6cf2e,jacket:1,pants:0x3f4a3c,hat:'knit',hair:0x6b645c,hs:0,lines:1,h:.96,shoe:0x2c2a26}),(o,dt)=>{const p=o.p,f=p.f,g=f.g;o.t+=dt;const stop=o.dist<1.5||o.rest>0;o.rest=(o.rest||0)-dt;if(o.rest<-14)o.rest=3.5;
+  if(!stop){o.x+=o.dir*.26*dt;if(o.x>B||o.x<A){o.dir*=-1;o.x=cl(o.x,A,B)}}o.yaw=o.dir>0?PI/2:-PI/2;p.v=.3;p.act=null;p.at=9;g.position.set(o.x,0,o.z);let d=o.yaw-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*Math.min(1,dt*4);Shop.anim(p,dt,!stop,{});attach(o,'hat',ngob,f.head);
+  const e=o.sw=lp(o.sw||0,stop?0:1,1-Math.exp(-dt*5)),w=Math.sin(o.t/1.7*PI*2)*e,b=attach(o,'broom',broom,g);
+  /* joints are set, never added to: Shop.anim eases from last frame's value, so a += grows with the frame rate */
+  f.body.rotation.x=.04+.12*e;f.chest.rotation.x=.03+.07*e;f.chest.rotation.y=w*.13;f.neck.rotation.x=.04+.10*e;f.head.rotation.x=.02+.20*e;f.neck.rotation.y*=1-e;f.head.rotation.y=lp(f.head.rotation.y,w*.16,e);
+  const top=V(.06+w*.02,1.15,.22+.03*e),R=Math.sqrt(BL*BL-top.y*top.y),dx=-.08+w*.36-top.x,tip=V(top.x+dx,0,top.z+Math.sqrt(Math.max(.01,R*R-dx*dx))),dn=tip.sub(top).normalize(),at=q=>top.clone().addScaledVector(dn,q),up=dn.clone().negate();b.position.copy(top);b.quaternion.setFromUnitVectors(V(0,-1,0),dn);
+  hand(o,1,hold(1,at(.0),V(-.80,.12,.55),up),dt,20);hand(o,0,hold(0,at(.21),V(.80,.05,.55),up),dt,20)},[['กวาดเสร็จ หิมะก็ตกอีกแล้ว','I sweep, and it snows again'],['ถนนสะอาด คนเดินก็สบายใจ','A clean street makes a good walk']]);o.dir=1}}
 
 /* ---------- an old couple on the bench by the pharmacy: he reads the paper, she watches the street ---------- */
 {const B=[16.8,-7.5],H=.45;let NEWS=null;const paper=()=>{NEWS=NEWS||words(256,180,(c,w,h,F)=>{c.fillStyle='#efe9db';c.fillRect(0,0,w,h);c.fillStyle='#2a2723';c.textAlign='center';[0,1].forEach(q=>{const X=q*128;c.font=`bold 19px ${F}`;c.fillText(q?'กีฬา':'ข่าวเช้า',X+64,26);c.fillRect(X+12,34,104,2);c.fillStyle='#8a8378';c.fillRect(X+12,44,q?104:48,q?44:52);c.fillStyle='#5a554c';for(let i=0;i<(q?9:6);i++)c.fillRect(X+(q?12:66),(q?98:46)+i*9,q?104-(i%3)*14:50-(i%3)*8,3);if(!q)for(let i=0;i<7;i++)c.fillRect(12,106+i*9,104-(i%3)*16,3);c.fillStyle='#2a2723'});c.fillStyle='rgba(0,0,0,.14)';c.fillRect(126,0,3,h)});
@@ -71,7 +80,7 @@ function birdTick(dt,now){const c=Shop.camera.position,on=!Shop.isNight()&&Math.
   else{b.hop=Math.max(0,b.hop-dt);if(Math.random()<dt*.25){b.hop=.22;b.a+=(Math.random()-.5)*1.1}b.p.copy(b.s);b.p.y+=Math.sin(b.hop/.22*PI)*.03;E.set(Math.sin(t*2+b.ph)*.10,b.a,0);SC.set(1.25,1.25,1.25);X.compose(b.p,Q.setFromEuler(E),SC)}flock[trip?1:0].setMatrixAt(i,X)});flock[trip?1:0].instanceMatrix.needsUpdate=true;if(trip){trip.t+=dt;if(trip.t>trip.T+N*.09+.1)trip=null}}
 
 /* ---------- loop ---------- */
-const show=(o,v)=>{if(v&&!o.p){o.p=Shop.spawn('stay',o.x,o.z,o.lk());Object.assign(o.p,{ctl:true,stay:true});o.p.f.g.rotation.y=o.yaw;o.hk=[]}else if(!v&&o.p){['gl','broom','news'].forEach(k=>o[k]&&o[k].parent&&o[k].parent.remove(o[k]));Shop.remove(o.p);o.p=null}};
+const show=(o,v)=>{if(v&&!o.p){o.p=Shop.spawn('stay',o.x,o.z,o.lk());Object.assign(o.p,{ctl:true,stay:true});o.p.f.g.rotation.y=o.yaw;o.hk=[]}else if(!v&&o.p){['gl','broom','news','hat'].forEach(k=>o[k]&&o[k].parent&&o[k].parent.remove(o[k]));Shop.remove(o.p);o.p=null}};
 let prev=performance.now(),cull=0;
 function frame(o,dt){const p=o.p,me=Shop.pov&&!Shop.pov.dead&&Shop.pov.p.f.g.position;p.t+=dt;o.dist=me?Math.hypot(me.x-o.x,me.z-o.z):99;if(o.id!='sweep')p.f.g.rotation.y=o.yaw;p.mt=Math.max(p.mt||0,.2);o.run(o,dt);
  if(o.dist<2.3&&!o.nr){o.nr=1;o.i=((o.i==null?(Math.random()*2)|0:o.i)+1)%o.say.length;p.text=L(o.say[o.i]);o.said=5}if(o.dist>4)o.nr=0;if(o.said>0&&(o.said-=dt)<=0)p.text=''}
