@@ -83,7 +83,7 @@ function parkBikes(){PARKED.forEach(([x0,z])=>{const x=spot(x0,z,.55,-3,3);if(x=
 const people=[];
 const CARTS=[[22.6,-7.7,'หมูปิ้ง','10 บาท','#b91c1c',-1],[-9.5,-16.8,'ไก่ทอด','20.-','#ea580c',1],[14,-16.8,'ผลไม้','20.-','#15803d',1]];
 const CARTFOOD={'หมูปิ้ง':[20,30,'🍢','Grilled pork'],'ไก่ทอด':[20,30,'🍗','Fried chicken'],'ผลไม้':[20,18,'🍉','Fruit']};
-CARTS.forEach(c=>{const x=spot(c[0],c[1],1.0,-5,5);if(x==null){c[0]=FAR;return}c[0]=x;claim(x,c[1],1.0)});
+CARTS.forEach(c=>{const x=spot(c[0],c[1],c[5]<0?1.6:1.0,-5,5);if(x==null){c[0]=FAR;return}c[0]=x;claim(x,c[1],1.0);if(c[5]<0)OCC.push([x,c[1],1.6])});   /* keeps shop-front displays, placed later, from closing the pavement beside the cart */
 CARTS.filter(c=>c[0]!=FAR).forEach(([x,z,t,p,col,side])=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=side>0?0:Math.PI;S.add(g);
  /* street cart you can read at a glance: brand-coloured body, lit glass case with real-looking food, sign on 4 sides, glowing bulb under the umbrella */
  const C=new THREE.Color(col),body=new THREE.MeshStandardMaterial({color:C,roughness:.5}),steel=m(0xd1d5db),dk=m(0x1f2937);
