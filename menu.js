@@ -15,6 +15,7 @@ function render(){let body;
  else if(page=='help'){const li=a=>`<li>${L(a)}</li>`;
   body=`<h2>❓ ${L(['วิธีเล่น','How to play'])}</h2><ol class="help">
   ${li(['รอลูกค้าเดินเข้าร้าน แล้วคลิกที่ตัวลูกค้าเพื่อคุยและรับงาน','Wait for customers to walk in, click one to take the job'])}
+  ${li(['กด ☰ เพื่อเดินเอง ขี่จักรยาน ดูหน้าร้าน เรียกลูกค้า หรือเปิดแผงร้าน','Press ☰ to walk, ride the bike, see the storefront, call a customer or open the shop panel'])}
   ${li(['จัดสเปคให้อยู่ในงบ และตรงค่ายที่ลูกค้าอยากได้ (Intel / AMD / NVIDIA / Radeon)','Pick parts within budget and the brands they want'])}
   ${li(['ที่โต๊ะประกอบ: ถอดแผงข้าง → คลิกชิ้นส่วนในถาด → คลิกกรอบที่เรืองแสงในเคส','At the bench: remove the panel → pick a part → click its glowing outline'])}
   ${li(['เลือกไขควง 🪛 แล้วกดค้างที่รูสกรู · เสียบสายไฟจากพอร์ตที่กะพริบ','Use the 🪛 and hold on screws · drag cables from the pulsing ports'])}

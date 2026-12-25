@@ -226,7 +226,7 @@ html #cz .lcd input::-webkit-inner-spin-button{display:none}html #cz .lcd input:
 html #cz .key.sm{padding:2px 4px 7px;border-radius:10px;font-size:15px;font-variant-numeric:tabular-nums}.key.sm .cap{min-height:32px;padding:3px 6px;border-radius:7px}.key.sm .e{font-size:16px}.key.sm .e .ic{width:17px;height:17px}
 .foot{display:flex;justify-content:center;gap:10px;margin-top:16px}html #cz .foot .key{width:auto;min-width:120px}
 html .mm.main .ver{margin-top:12px;color:var(--mu)}
-html body:has(#menu.on,.mn.open) #toast{top:auto;bottom:8px}
+html body:has(#menu.on,.mn.open,#more) #toast{top:auto;bottom:8px}
 @media(max-width:600px){.desk{margin:-10px 8px 0;padding:58px 12px 12px}.mn .desk{padding:26px 12px 12px}.tills{grid-template-columns:1fr;gap:14px;margin-bottom:16px}.pads{grid-template-columns:repeat(4,1fr);gap:8px 6px}html #cz .key.sm{font-size:13.5px;padding:2px 3px 7px}.key.sm .cap{padding:3px 2px;min-height:34px}
  .mn .keybd,.mn .keybd.two{grid-template-columns:1fr;gap:9px}.mn .keybd .key:not(.go) .cap{flex-direction:row;gap:9px;min-height:38px;padding:5px 8px}.mn .keybd .key:not(.go) .n{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:8px}
  html #cz .mn.open,html #menu .mm.main{padding:6px 4px 18px}html .keybd .key{font-size:15px}}
@@ -237,3 +237,15 @@ html body:has(#menu.on,.mn.open) #toast{top:auto;bottom:8px}
  .mn .board::before{display:none}.mn .board{padding:5px 16px 10px}.mn .desk{padding:18px 14px 8px}.till label{margin-bottom:3px;font-size:14px}.mn .keybd,.mn .keybd.two{grid-template-columns:1.5fr 1fr 1fr 1fr;gap:8px}.mn .keybd.two{grid-template-columns:1.4fr 1fr 1fr}.mn .keybd .go{grid-column:auto}.mn .keybd small{font-size:12px}.tills{margin-bottom:10px}.foot{margin-top:9px}}
 /* a phone on its side: the health bars used to lie on the step card */
 @media(max-height:480px) and (orientation:landscape){html body.vb #surv{left:auto;right:8px;top:44px;bottom:auto;align-items:flex-end}}
+
+/* ---------- the shop: only the picture. Its buttons live in the menu (shopMenu in main.js) and a folded panel leaves nothing behind ---------- */
+html body.vs #cams,html body.vs #side.fold{display:none}
+#more .shopm{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-bottom:8px;margin-bottom:2px;border-bottom:1px solid var(--bd)}
+html #more .shopm button{justify-content:flex-start;gap:7px;min-height:44px;padding:8px 10px;font-size:14.5px;text-align:left;line-height:1.2}
+#more .aimr{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--mu)}html #more .aimr button{min-height:32px;padding:2px 12px}
+html #more{width:min(330px,calc(100vw - 24px));max-height:calc(100dvh - 84px);overflow:hidden auto}
+@media(max-width:899px){html #more{left:6px;right:auto}   /* under its button, which is on the left here */
+ html body.vs .app:has(#side.fold){box-sizing:border-box;height:100vh;height:100dvh;grid-template-rows:auto minmax(0,1fr);align-items:stretch}
+ html body.vs .app:has(#side.fold) .main{display:flex;flex-direction:column;min-height:0}html body.vs .app:has(#side.fold) .stage{flex:1 1 auto;min-height:0}
+ html body.vs .app:has(#side.fold) #cv{height:100%;min-height:0;max-height:none;aspect-ratio:auto}}
+html body.vs #pad.on .pexit{display:block}   /* the bar held the button that ends the walk */

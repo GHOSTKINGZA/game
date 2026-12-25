@@ -108,7 +108,8 @@ const fold={vs:false,vb:true},FK={vs:'pcsim2_fold',vb:'pcsim2_foldb'},fv=()=>s.v
 function foldBtn(){const e=document.getElementById('side');if(!e||!e.childElementCount)return;e.classList.toggle('fold',fold[fv()]);
  if(e.querySelector(':scope>.sfold'))return;const b=document.createElement('button');b.type='button';b.className='sfold';
  const paint=()=>{const th=s.lang!='en',folded=fold[fv()];b.textContent=folded?(s.view=='bench'?(th?'📋 ข้อมูลงาน':'📋 Job info'):th?'▸ แสดงแผง':'▸ Show panel'):'▾';b.setAttribute('aria-label',folded?b.textContent:th?'ซ่อนแผง':'Hide panel');b.setAttribute('aria-expanded',!folded);swap(b)};
- b.onclick=()=>{const v=fv(),f=fold[v]=!fold[v];try{localStorage[FK[v]]=f?'1':'0'}catch(x){}e.classList.toggle('fold',f);paint()};paint();e.prepend(b)}
+ b.onclick=()=>{foldPanel();paint()};paint();e.prepend(b)}
+function foldPanel(){const v=fv(),f=fold[v]=!fold[v];try{localStorage[FK[v]]=f?'1':'0'}catch(x){}const e=document.getElementById('side');e.classList.toggle('fold',f);if(v=='vs'&&typeof ui=='function')ui();if(!f&&innerWidth<900)e.scrollIntoView({block:'nearest'})}   /* there it lies under the picture */
 let busy=false;const mo=new MutationObserver(ms=>{if(busy)return;busy=true;const seen=new Set();ms.forEach(m=>{const r=m.target.nodeType==1?m.target:m.target.parentNode;if(r&&!seen.has(r)){seen.add(r);swap(r)}});foldBtn();mo.takeRecords();busy=false});
 function watch(){ROOTS.forEach(id=>{const e=document.getElementById(id);if(e){swap(e);mo.observe(e,{childList:true,subtree:true,characterData:true})}});foldBtn()}
 /* ---- theme: auto | dark | light, saved; html[data-theme] holds the resolved value ---- */
@@ -134,4 +135,4 @@ addEventListener('keydown',e=>{if(e.key=='Escape'&&more)toggleMore(false)});
 const starsHTML=n=>`<div class="stars4" aria-label="+${n} stars">${Array.from({length:Math.max(3,n)},(_,i)=>`<span class="${i<n?'on':''}" style="animation-delay:${.25+i*.28}s">${svg('star')}</span>`).join('')}</div>`;
 function countUp(el,to,ms=900){if(!el)return;const t0=performance.now(),fmt=v=>typeof baht=='function'?baht(v):Math.round(v);const step=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=fmt(Math.round(to*e/10)*10||0);if(k<1)requestAnimationFrame(step);else{el.textContent=fmt(to);coin()}};requestAnimationFrame(step)}
 document.readyState=='loading'?addEventListener('DOMContentLoaded',watch):watch();
-return{svg,setTheme,themeHTML,toggleMore,get more(){return more},starsHTML,countUp,coin,fanfare,swap}})();
+return{svg,setTheme,themeHTML,toggleMore,foldPanel,get folded(){return fold[fv()]},get more(){return more},starsHTML,countUp,coin,fanfare,swap}})();
