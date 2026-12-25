@@ -1,0 +1,28 @@
+# Every push to the branch "web" puts the game on https://pc-build-3d.web.app (hosting only, never the database rules).
+name: Deploy to Firebase Hosting
+on:
+  push:
+    branches: [web]
+permissions:
+  contents: read
+concurrency:
+  group: hosting
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PC_BUILD_3D }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put the site together
+        run: bash .github/site.sh
+      - name: No key yet
+        if: env.KEY == ''
+        run: echo "::warning::FIREBASE_SERVICE_ACCOUNT_PC_BUILD_3D is not set, nothing was uploaded"
+      - uses: FirebaseExtended/action-hosting-deploy@0cbcac4740c2bfb00d632f0b863b57713124eb5a # v0.9.0
+        if: env.KEY != ''
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PC_BUILD_3D }}
+          projectId: pc-build-3d
+          channelId: live
