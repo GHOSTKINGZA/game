@@ -53,7 +53,7 @@ function html(tab){
   +`<label class="chk tog"><input type="checkbox" ${s.mute?'checked':''} onchange="s.mute=this.checked;Settings.apply();ui()"> 🔇 ${L(['ปิดเสียงทั้งหมด','Mute everything'])}</label>
   <div class="row2"><button onclick="tone(523,.15,'triangle',.07);tone(784,.2,'triangle',.07,.12)">🔔 ${L(['ทดสอบเสียง','Test sound'])}</button><button onclick="Music.toggle();Menu.refresh()">${Music.playing?'⏸ '+L(['หยุดเพลง','Pause music']):'▶ '+L(['เล่นเพลง','Play music'])}</button></div>
   <small class="mu">${L(['คีย์ลัด: กด - / + เพื่อลด/เพิ่มเสียงได้ทุกเวลา','Shortcut: press - / + any time to change volume'])}</small>`;
- if(tab=='general')return `${typeof UI4!='undefined'?UI4.themeHTML():''}${window.UI7?UI7.html():''}<label>🌐 ${L(['ภาษา','Language'])}<select onchange="s.lang=this.value;save();Menu.refresh();ui();renderDock()"><option value="th"${s.lang=='th'?' selected':''}>ภาษาไทย</option><option value="en"${s.lang=='en'?' selected':''}>English</option></select></label>
+ if(tab=='general')return `${typeof UI4!='undefined'?UI4.themeHTML():''}<label>🌐 ${L(['ภาษา','Language'])}<select onchange="s.lang=this.value;save();Menu.refresh();ui();renderDock()"><option value="th"${s.lang=='th'?' selected':''}>ภาษาไทย</option><option value="en"${s.lang=='en'?' selected':''}>English</option></select></label>
   <label class="vol">🖱️ ${L(['ความไวเมาส์ตอนเดินเอง','Mouse speed while walking'])} <b id="v_sens">${Math.round((st.sens||1)*100)}%</b><input type="range" min=".2" max="3" step=".1" value="${st.sens||1}" oninput="Settings.vol('sens',this.value)"></label>
   ${chk('look','🖱️ '+L(['หันตามเมาส์ทันที ไม่ต้องกดค้าง','Look by moving the mouse, no button held']))}
   ${chk('fps','📈 '+L(['แสดง FPS และความละเอียดที่วาดจริง','Show FPS and render resolution']))}

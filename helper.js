@@ -100,7 +100,7 @@ const _f=Shop.frame;let lt=0;Shop.frame=function(){const r=_f.apply(this,argumen
 /* ---------- the big "do the next step" button on the bench ---------- */
 let holding=false;
 const loose=()=>screws().filter(q=>(s.scr[q.k]||0)<100);
-function next(){if(s.view=='shop')return window.UI7&&UI7.on&&s.started&&!Shop.pov&&!busy()?UI7.next():null;if(s.view!='bench'||!s.job||!Guide.easy||busy()||(typeof Deco!='undefined'&&Deco.walking))return null;const r=Guide.info(),st=Guide.step;if(!r)return null;
+function next(){if(s.view!='bench'||!s.job||!Guide.easy||busy()||(typeof Deco!='undefined'&&Deco.walking))return null;const r=Guide.info(),st=Guide.step;if(!r)return null;
  if(s.booted)return{e:'📦',t:L(['ส่งมอบงาน','Hand it over']),sub:L(['คอมติดแล้ว เก่งมาก!','It works. Great job!']),f:()=>deliver()};
  if(r.i<0||st=='power'&&r.key!='driver')return{e:'⏻',t:L(['เปิดเครื่อง','Power on']),sub:L(['ใส่ครบแล้ว ลองเปิดดู','Everything is in. Try it']),f:()=>A('power')};
  if(s.panelOn)return{e:'🔓',t:L(['เปิดฝาข้างเคส','Open the case']),sub:L(['ก่อนใส่ชิ้นส่วน','before fitting parts']),f:()=>A('panel')};
@@ -118,9 +118,6 @@ function drawAct(){cur=next();act.style.display=cur?'flex':'none';if(!cur){holdi
 act.addEventListener('click',()=>{if(cur&&cur.f){cur.f();setTimeout(drawAct,60)}});
 act.addEventListener('pointerdown',e=>{if(!cur||!cur.hold)return;e.preventDefault();e.stopPropagation();holding=true;try{act.setPointerCapture(e.pointerId)}catch(_){}});
 const drop=()=>{if(holding){holding=false;s.hold=null;ui()}};['pointerup','pointercancel','lostpointercapture'].forEach(n=>act.addEventListener(n,drop));act.addEventListener('contextmenu',e=>e.preventDefault());
-/* F presses the big button too, as printed on it (keycap look) */
-addEventListener('keydown',e=>{if(e.code!='KeyF'||e.repeat||e.defaultPrevented||!cur||!(window.UI7&&UI7.on)||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const r=act.getBoundingClientRect();if(!r.width||!act.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))return;e.preventDefault();if(cur.hold)holding=true;else act.click()});
-addEventListener('keyup',e=>{if(e.code=='KeyF')drop()});addEventListener('blur',drop);
 /* holding the button turns the next loose screw; the screwdriver model follows it */
 const _b=window.benchFrame;window.benchFrame=function(dt,T){if(holding&&s.view=='bench'){const q=loose()[0];if(q){s.sel='driver';const r=cv.getBoundingClientRect(),p=V3(q.x,q.y,q.z).project(cam);s.pt={x:q.x,y:q.y,cx:r.left+(p.x+1)/2*r.width,cy:r.top+(1-p.y)/2*r.height};s.hold={screw:q};const g=act.querySelector('.g');if(g)g.style.width=(s.scr[q.k]||0)+'%'}else{holding=false;s.hold=null}}return _b.apply(this,arguments)};
 
@@ -137,6 +134,6 @@ function drawWarn(T){if(typeof Surv=='undefined')return;const hp=Surv.hp,fd=Surv
 warn.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.a)return;const a=b.dataset.a;if(a=='x')hush=performance.now()/1000+30;else if(a=='order'){const o=document.querySelector('#surv .order');if(o)o.click();hush=performance.now()/1000+20}else if(a.startsWith('eat'))Hotbar.use(+a.slice(3));else{hush=performance.now()/1000+45;Way.go(a)}});
 
 const st0_=document.getElementById('step');
-setInterval(()=>{const T=performance.now()/1000,on=s.started&&!(typeof Menu!='undefined'&&Menu.isOpen);hud.style.display=on?'':'none';if(on){drawTop();if(!goal)drawWay();const st=document.getElementById('step'),wide=innerWidth>820&&s.view=='bench'&&st&&st.style.display!='none';hud.style.right=wide?st.offsetWidth+22+'px':''}else act.style.display='none';if(on)drawAct();if(cur){const low=innerWidth<=820&&st0_.offsetParent&&!(window.UI7&&UI7.on);act.style.bottom=low?stage.clientHeight-st0_.offsetTop+8+'px':''}drawWarn(T)},250);
+setInterval(()=>{const T=performance.now()/1000,on=s.started&&!(typeof Menu!='undefined'&&Menu.isOpen);hud.style.display=on?'':'none';if(on){drawTop();if(!goal)drawWay();const st=document.getElementById('step'),wide=innerWidth>820&&s.view=='bench'&&st&&st.style.display!='none';hud.style.right=wide?st.offsetWidth+22+'px':''}else act.style.display='none';if(on)drawAct();if(cur){const low=innerWidth<=820&&st0_.offsetParent;act.style.bottom=low?stage.clientHeight-st0_.offsetTop+8+'px':''}drawWarn(T)},250);
 const _sv=window.setView;window.setView=function(){stop();return _sv.apply(this,arguments)};
 })();
