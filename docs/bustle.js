@@ -33,11 +33,18 @@ const FAR=9999;   /* an item with no free spot is built out of sight and removed
 
 /* ---------- ของโชว์หน้าร้าน ---------- */
 const COLS=[0xef4444,0x3b82f6,0xfacc15,0x22c55e,0xf472b6,0xa855f7,0xffffff,0xf97316];
+let FRIDGE=null;
 function front(z){if(z.type=='ร้านตู้เกม')return;const out=z.face<0?-1:1,fz=z.fz+out*.55,face=out<0?Math.PI:0,T=z.type,r=.75,pick=pref=>{const x=spot(pref,fz,r,z.x-z.w/2+r+.15-pref,z.x+z.w/2-r-.15-pref);if(x==null)return FAR;claim(x,fz,r);return x};
  const L=pick(z.x-(z.w/2-1.05)),Rx=pick(z.x+(z.w/2-1.05));
  const plant=x=>{const o=Folk.solid([[new THREE.CylinderGeometry(.21,.15,.4,16),PICK([0xb5643c,0xd9d3c7,0x4f6d7a])],[new THREE.TorusGeometry(.205,.025,7,18).rotateX(Math.PI/2).translate(0,.2,0),0x8a4b2a],...[[0,.42,0,.24],[.13,.33,.06,.17],[-.13,.34,-.04,.18],[.02,.34,.13,.16],[.0,.58,0,.15]].map(([a,b,c,r])=>[new THREE.IcosahedronGeometry(r,2).scale(1,.9,1).translate(a,b,c),PICK([0x2f8f45,0x3b9a4d,0x2a7d3c])]),...[0,1,2,3].map(i=>[new THREE.SphereGeometry(.035,7,5).translate(Math.cos(i*1.6)*.2,.45+.06*(i%2),Math.sin(i*1.6)*.2),PICK([0xef5f8a,0xffd23f,0xffffff])])]);o.position.set(x,.2,fz);ST.add(o);obst(x,fz,.26)};
- if(/มินิมาร์ท/.test(T)){bx(L,.85,fz+out*.05,.72,1.7,.6,0xf8fafc);pl(L,1.0,fz+out*.36,.6,1.3,label('COLD','#0ea5e9','#fff','เครื่องดื่มเย็น'),face);obst(L,fz,.45);
-  bx(Rx,.3,fz,.9,.6,.5,0x1d4ed8);bx(Rx,.62,fz,.92,.05,.52,0xdbeafe);obst(Rx,fz,.5)}
+ if(/มินิมาร์ท/.test(T)){/* a drinks fridge with its door shut and the shelves full, an ice chest, big water bottles (front = +z, then turned to the street) */
+  const G=THREE,b=(x,y,z,w,h,d)=>new G.BoxGeometry(w,h,d).translate(x,y,z),c=(a,e,h,x,y,z,n=9)=>new G.CylinderGeometry(a,e,h,n).translate(x,y,z),B_=[],V=[0xd23c34,0x3f9a4a,0xf0a02c,0x5fb4dc,0xf3efe4,0x7a4fb0];
+  B_.push([b(0,.86,-.26,.72,1.72,.05),0xe9edf0],[b(0,1.80,0,.74,.16,.58),0xc62f34],[b(0,.09,0,.72,.18,.55),0x3a4048],[b(0,1.70,.02,.62,.02,.46),0xfdf6dc,1.25]);[-1,1].forEach(q=>B_.push([b(q*.345,.94,0,.035,1.56,.55),0xdfe4e8],[b(q*.30,.94,.275,.05,1.52,.025),0x59636e]));[.20,1.69].forEach(y=>B_.push([b(0,y,.275,.62,.05,.025),0x59636e]));B_.push([b(.245,1.0,.305,.022,.42,.03),0xc7ced6]);
+  for(let r=0;r<4;r++){B_.push([b(0,.245+r*.36,.0,.62,.018,.46),0xc3ccd4]);for(let i=0;i<5;i++){const k=V[(i*2+r*3)%6],x=-.23+i*.115;B_.push([c(.042,.044,.17,x,.34+r*.36,.15),k],[c(.017,.036,.07,x,.46+r*.36,.15),k],[c(.018,.018,.02,x,.505+r*.36,.15),0xf4f4f0])}}
+  const f=Folk.solid(B_);f.position.set(L,0,fz+out*.02);f.rotation.y=face;ST.add(f);pl(L,1.80,fz+out*(.02+.297),.70,.14,FRIDGE||(FRIDGE=new THREE.MeshStandardMaterial({map:cv(320,64,(c,w,h)=>{c.fillStyle='#c62f34';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font=`bold 38px ${FT}`;c.fillText('เครื่องดื่มเย็น',w/2,h/2+2)}),roughness:.7})),face);obst(L,fz,.45);
+  const I=[[b(0,.33,0,.92,.50,.52),0x2f66b8],[b(0,.05,0,.86,.10,.46),0x24282e],[b(0,.60,0,.95,.05,.55),0xe6ebef],[b(-.2,.635,0,.44,.03,.46),0xf6f8fa],[b(-.2,.665,.2,.16,.02,.03),0x59636e],[b(.36,.17,.262,.12,.05,.01),0x24282e]];
+  [[.62,.02],[.62,-.30]].forEach(([x,z],i)=>I.push([c(.125,.125,.30,x,.15,z,16),0x8cc4e4],[c(.05,.125,.10,x,.35,z,16),0x8cc4e4],[c(.045,.045,.05,x,.42,z,12),0x2f66b8],...[.08,.16,.24].map(y=>[new G.TorusGeometry(.126,.007,5,18).rotateX(Math.PI/2).translate(x,y,z),0x74aed0])));
+  const e=Folk.solid(I);e.position.set(Rx,0,fz);e.rotation.y=face;ST.add(e);pl(Rx-out*.08*(-1),.33,fz+out*.263,.56,.26,label('น้ำแข็ง','#e9f3fb','#1f4f9a','ถุงละ 10.-'),face);obst(Rx,fz,.5)}
  else if(/กาแฟ|เบเกอรี่/.test(T)){const lean=(y,z,w,h,d,k,e)=>{const o=bx(L,y,fz+out*z,w,h,d,k);o.rotation.set(-.16*e,face,0,'YXZ');return o};lean(.5,-.13,.58,1,.04,0x6b4122,-1);lean(.5,.08,.62,1.04,.05,0x8a5a30,1);   /* an A-board: back leg, front frame, and the picture lying flat on it */
   const pc=pl(L,.5+.0265*Math.sin(.16),fz+out*(.08+.0265*Math.cos(.16)),.53,.93,label(T.includes('กาแฟ')?'☕ MENU':'🥐 FRESH','#1f2937','#fef3c7',T.includes('กาแฟ')?'ลาเต้ 55.-':'ครัวซองต์ 35.-'));pc.rotation.set(-.16,face,0,'YXZ');obst(L,fz,.32);
   bx(Rx,.73,fz,.6,.04,.6,0xf5f0e6);bx(Rx,.36,fz,.06,.72,.06,0x374151);[-1,1].forEach(s=>{bx(Rx+s*.5,.4,fz,.36,.04,.36,0x0f766e);bx(Rx+s*.5,.2,fz,.05,.4,.05,0x374151)});obst(Rx,fz,.7)}
@@ -149,4 +156,4 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-prev)/
  people.forEach(p=>{if(!p.f.g.visible)return;p.t+=dt;if(p.do.seat){p.act=null;p.at=9}Shop.anim(p,dt,false,{});if(p.do.seat)Acts.seat(p.f,p.do.seat);if(p.do.eat)Acts.eat(p,dt,p.do.eat);else Acts.cook(p,dt,p.do.cook)});
  rideTick(dt)}
 requestAnimationFrame(loop);
-return{riders,people,get statics(){return ST.children.length}}})();
+return{riders,people,spot,claim,free,label,SEATS,get statics(){return ST.children.length}}})();

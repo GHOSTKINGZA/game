@@ -229,6 +229,7 @@ function interior(x,fz,w,ID,GH,face,type,shopCol){const g=new THREE.Group(),sgn=
   const ck=new THREE.MeshBasicMaterial({map:CLOCK});P(hw-.7,GH-.55,ID-.035,.32,.32,ck,Math.PI);
   {const pl=Props.plant(['snake','ball','bamboo'][ZONES.length%3],['stone','clay','dark'][(ZONES.length/3|0)%3],.88);pl.position.set(hw-.215,0,.40);pl.rotation.y=0;g.add(pl)}zone.obst.push([x+sgn*(hw-.215),fz+sgn*.40,.2,.2]);   /* slim: 43 cm between the display stand and the side wall */
   P(0,.016,.45,1.2,.6,imt(0x7f1d1d),0,-Math.PI/2);P(-hw+.012,GH-.42,ID*.5,ID*.8,.38,STRIPM,Math.PI/2);P(hw-.012,GH-.42,ID*.5,ID*.8,.38,STRIPM,-Math.PI/2)}
+ if(window.ShopFill)try{ShopFill(T,{B,P,PR,imt,g,hw,ID,GH,zone,x,fz,sgn,shopCol,shelfWall})}catch(e){console.warn('shop fill',T,e)}   /* fill.js: the goods and tools of each trade */
  bakeLight(zone,floor,wm,w,ID,GH,x,fz,sgn,floorC,wallC,T);
  /* shop window: tiered display with this shop's goods, a promo poster on the glass, OPEN sign on the door, colour band along the glass foot */
  {const C=new THREE.Color(shopCol||'#888').getHex(),wx=hw-1.15,ad=SHOPAD[T]||['🛍','ยินดีต้อนรับ'];
@@ -461,10 +462,21 @@ function tree(x,z,s=1){const g=new THREE.Group(),bark=new THREE.MeshStandardMate
 const conc=mt(0xb9b4aa,{roughness:.95}),wireM=mt(0x15161a,{roughness:.8});
 const poles=new THREE.Group();scene.add(poles);   /* one group: perf.js joins them all into one mesh */
 function pole(x,z){const p=new THREE.Mesh(new THREE.CylinderGeometry(.11,.17,9,8),conc);p.castShadow=true;add(p,x,4.5,z,poles);
- [7.9,7.2].forEach(y=>box(x,y,z,.12,.12,1.7,conc,poles));[-.75,-.25,.25,.75].forEach(dz=>box(x,8.0,z+dz,.07,.14,.07,0xe8e8e8,poles,false))}
+ [7.9,7.2].forEach(y=>box(x,y,z,.12,.12,1.7,conc,poles));
+ /* everything a street pole collects: insulators, braces, straps, a coil of spare cable, a joint box, hazard bands, its number, handbills */
+ const o=z<-11?1:-1,ry=o>0?0:Math.PI,add_=(g,c,X=0,Y=0,Z=0)=>{const m=new THREE.Mesh(g,typeof c=='number'?POLEC[c]||(POLEC[c]=mt(c,{roughness:.8})):c);add(m,x+X,Y,z+Z,poles);return m},R=y=>.17-.06*y/9+.004,ring=(y,h,c)=>add_(new THREE.CylinderGeometry(R(y+h/2)+.002,R(y-h/2)+.002,h,8,1,true),c,0,y);
+ [7.9,7.2].forEach(y=>[-.75,-.25,.25,.75].forEach(dz=>{add_(new THREE.CylinderGeometry(.035,.045,.10,8),0xe9e6dc,0,y+.11,dz);add_(new THREE.CylinderGeometry(.052,.052,.022,10),0xd9d4c6,0,y+.10,dz)}));
+ [-1,1].forEach(q=>{const b=add_(new THREE.BoxGeometry(.03,.62,.03),0x8d949c,.07,6.98,q*.24);b.rotation.x=q*.86});
+ [2.35,4.75,5.25,6.55].forEach(y=>ring(y,.045,0x7f868e));for(let i=0;i<4;i++)ring(.62+i*.15,.15,i%2?0x24262b:0xe3b23a);
+ {const n=add_(new THREE.BoxGeometry(.13,.2,.012),0xf2efe4,0,2.05,-o*R(2.05));[0,1,2].forEach(i=>add_(new THREE.BoxGeometry(.075,.03,.004),0x2a2d33,0,2.105-i*.052,-o*(R(2.05)+.008)))}
+ if(((x*10|0)&1)==0||Math.abs(x)>30){[0,1,2,3].forEach(i=>{const c=add_(new THREE.TorusGeometry(.20+.012*i,.012,4,12),0x1b1c20,.15+i*.016,5.62-i*.02,0);c.rotation.y=Math.PI/2;c.rotation.x=.06*i});add_(new THREE.BoxGeometry(.13,.42,.2),0x3a3f46,-.19,5.5,0);add_(new THREE.CylinderGeometry(.018,.018,3.0,6),0x55595f,-.15,3.9,.05)}
+ HB.push([x,z,o])}
+/* handbills on the poles: four of our own on one picture */
+const POLEC={},HB=[];function handbills(){const m=mt(0xffffff,{roughness:.95,map:tex(512,160,(c,W,H)=>{[['#f4e9c9','#7a3a24','บ้านเช่า','ใกล้ตลาด เงียบสงบ'],['#dce9f2','#1f4f7a','ติวคณิต','ป.4 – ม.3 เสาร์อาทิตย์'],['#f6dcdc','#a02a34','หมาหาย','ชื่อโบ้ สีน้ำตาล ใจดี'],['#e2efd9','#2f6a3a','ล้างแอร์','งานสะอาด ตรงเวลา']].forEach(([b,k,t,u],i)=>{const X=i*128;c.fillStyle=b;c.fillRect(X,0,128,H);c.strokeStyle=k;c.lineWidth=5;c.strokeRect(X+6,6,116,H-12);c.fillStyle=k;c.textAlign='center';c.font=`bold 27px ${World.FT}`;c.fillText(t,X+64,44);if(i==2){c.beginPath();c.ellipse(X+64,84,24,20,0,0,7);c.fill();[-1,1].forEach(q=>{c.beginPath();c.ellipse(X+64+q*22,80,8,16,q*.5,0,7);c.fill()});c.fillStyle=b;[-9,9].forEach(q=>{c.beginPath();c.arc(X+64+q,80,3.5,0,7);c.fill()})}else{c.fillRect(X+24,62,80,4);c.fillRect(X+24,74,64,4);c.fillRect(X+24,86,72,4)}c.fillStyle=k;let z=14;do{c.font=`${z}px ${World.FT}`;z--}while(c.measureText(u).width>108&&z>8);c.fillText(u,X+64,124);c.fillStyle='rgba(0,0,0,.35)';for(let j=0;j<8;j++)c.fillRect(X+12+j*13.5,136,1.5,18)})})});
+ HB.forEach(([x,z,o],n)=>[0,1].forEach(k=>{if((n+k)%3==2)return;const i=(n*3+k)%4,g=new THREE.PlaneGeometry(.21,.27),u=g.attributes.uv;for(let v=0;v<4;v++)u.setX(v,(i+u.getX(v))/4);const a=(o>0?Math.PI:0)+(k?.5:-.5),y=1.52+k*.16,r=.172;const p=new THREE.Mesh(g,m);p.rotation.y=a;p.rotation.z=(n%3-1)*.05;add(p,x+Math.sin(a)*r,y,z+Math.cos(a)*r,poles)}))}
 function wire(a,b,sag){const m=a.clone().lerp(b,.5);m.y-=sag;const cv=new THREE.QuadraticBezierCurve3(a,m,b);const t=new THREE.Mesh(new THREE.TubeGeometry(cv,24,.018,4,false),wireM);scene.add(t)}
 const PX=[-38.7,-30.1,-18.2,18.2,30.1,38.7],PF=[-44.4,-32.4,-18,-6,12,24,38.4,46],near=-8.35,far=-15.6;
-PX.forEach(x=>{pole(x,near);SOB.push([x,near,.2])});PF.forEach(x=>{pole(x,far);SOB.push([x,far,.2])});
+PX.forEach(x=>{pole(x,near);SOB.push([x,near,.2])});PF.forEach(x=>{pole(x,far);SOB.push([x,far,.2])});handbills();
 {const top=(x,z,dz,y=8.0)=>new THREE.Vector3(x,y,z+dz);
  for(let i=0;i<PX.length-1;i++)[-.75,-.25,.25,.75].forEach((dz,k)=>wire(top(PX[i],near,dz),top(PX[i+1],near,dz),.35+k*.12+(PX[i+1]-PX[i])*.02));
  PF.forEach((x,i,a)=>{if(i<a.length-1)[-.5,.5].forEach(dz=>wire(top(x,far,dz),top(a[i+1],far,dz),.5))});
@@ -475,7 +487,7 @@ PX.forEach(x=>{pole(x,near);SOB.push([x,near,.2])});PF.forEach(x=>{pole(x,far);S
  wire(top(-18.2,near,.75,7.2),top(-6,far,-.75,7.2),.6);wire(top(18.2,near,.75,7.2),top(12,far,-.75,7.2),.6);
  /* สายพันกันเป็นขด + หม้อแปลง */
  for(let k=0;k<6;k++)wire(top(-18.2,near,RR(-.6,.6),RR(6.6,7.4)),top(18.2,near,RR(-.6,.6),RR(6.6,7.4)),RR(.8,1.6));
- const tf=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.9,12),mt(0x7d838c,{roughness:.6}));tf.position.set(18.2,6.4,near+.4);scene.add(tf)}
+ const tf=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.9,12),mt(0x7d838c,{roughness:.6}));tf.position.set(18.2,6.4,near+.4);scene.add(tf);for(let i=0;i<8;i++){const a=i/8*Math.PI*2,f=box(18.2+Math.cos(a)*.38,6.38,near+.4+Math.sin(a)*.38,.09,.62,.02,0x6b7179,scene,false);f.rotation.y=-a}[-.18,0,.18].forEach(d=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.03,.045,.2,8),mt(0x7a3b2a,{roughness:.4}));b.position.set(18.2+d,6.94,near+.4);scene.add(b)});box(18.2,5.9,near+.22,.9,.06,.8,0x8d949c,scene,false)}
 /* --- ป้ายโฆษณา --- */
 function billboard(x,y,z,w,h,ry,draw){const g=new THREE.Group();const panel=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex(512,Math.round(512*h/w),draw)}));panel.position.y=h/2+1.2;g.add(panel);
  box(0,h/2+1.2,-.08,w+.25,h+.25,.12,0x2b2f36,g,false);[-w/3,w/3].forEach(dx=>box(dx,.6,-.2,.14,1.4,.14,0x3a3d45,g,false));box(0,1.15,-.25,w,.06,.5,0x3a3d45,g,false);
@@ -563,25 +575,9 @@ function fadeOpp(dt){if(pov)OCC.forEach(e=>e.want=1);else if((occT-=dt)<=0){occT
   e.mats.forEach(x=>{const tr=f<.995||x.t;if(tr!==x.m.transparent){x.m.transparent=tr;x.m.needsUpdate=true}x.m.opacity=x.o*f;x.m.depthWrite=f>.95})})}
 /* รถวิ่งผ่าน */
 /* รถยนต์: ตัวถังโค้งจาก ExtrudeGeometry + กระจก + ล้อแม็ก + ไฟหน้า/ท้าย */
-function carMesh(col){const g=new THREE.Group(),paint=mt(col,{roughness:.32,metalness:.55}),glassM=mt(0x1b2a3a,{roughness:.08,metalness:.85}),tire=mt(0x151515,{roughness:.9}),rim=mt(0xd8dde3,{roughness:.25,metalness:.9}),trimM=mt(0x222428,{roughness:.6});
- if(window.CARG){if(!CARG.wheel_tire){const cut=src=>{const P=src.attributes.position,N=src.attributes.normal,I=src.index.array,op=[],on=[];   /* one wheel (front-right) cut out of the baked 4-wheel mesh, centred on its axle */
-   for(let i=0;i<I.length;i+=3){let cx=0,cz=0;for(let k=0;k<3;k++){cx+=P.getX(I[i+k]);cz+=P.getZ(I[i+k])}if(cx<=0||cz<=0)continue;for(let k=0;k<3;k++){const j=I[i+k];op.push(P.getX(j)-.86,P.getY(j)-.3,P.getZ(j)-.56);on.push(N.getX(j),N.getY(j),N.getZ(j))}}
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(op,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(on,3));g.computeBoundingSphere();g.userData.shared=1;return g};CARG.wheel_tire=cut(CARG.car_tire);CARG.wheel_rim=cut(CARG.car_rim)}
-  g.userData.wheels=[[.86,.56],[.86,-.56],[-.86,.56],[-.86,-.56]].map(([x,z])=>{const w=new THREE.Group();w.position.set(x,.3,z);if(z<0)w.scale.z=-1;const a=new THREE.Mesh(CARG.wheel_tire,tire),b=new THREE.Mesh(CARG.wheel_rim,rim);a.castShadow=true;w.add(a,b);g.add(w);return w});   /* wheels spin as the car drives */
-  [['car_body',paint],['car_roof',paint],['car_cabin',glassM],['car_trim',trimM],['car_head',new THREE.MeshBasicMaterial({color:0xfff6d8})],['car_tail',new THREE.MeshBasicMaterial({color:0xe11d48})]].forEach(([n,m])=>{const o=new THREE.Mesh(CARG[n],m);o.castShadow=n=='car_body'||n=='car_cabin'||n=='car_tire';g.add(o)});return g}   /* Blender car (props3d.js) */
- const ext=(pts,depth,m,bev=.06)=>{const sh=new THREE.Shape();pts.forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));sh.closePath();const geo=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:3,curveSegments:8});geo.translate(0,0,-depth/2);const o=new THREE.Mesh(geo,m);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
- ext([[-1.3,.28],[1.3,.28],[1.36,.48],[1.28,.7],[.62,.78],[-1.0,.8],[-1.32,.72],[-1.38,.45]],1.1,paint);                 /* ตัวถังล่าง */
- ext([[.6,.78],[.18,1.18],[-.7,1.2],[-1.02,.8]],1.0,glassM,.04);                                                           /* ห้องโดยสาร (กระจก) */
- ext([[.16,1.17],[-.68,1.19],[-.66,1.24],[.12,1.22]],1.02,paint,.03);                                                       /* หลังคา */
- [[.15,.0],[-.28,0]].forEach(([x])=>{const pl=new THREE.Mesh(new THREE.BoxGeometry(.06,.4,1.06),paint);pl.position.set(x,.99,0);pl.rotation.z=x>0?-.5:0;g.add(pl)});
- B2(g,0,.33,0,2.72,.1,1.2,trimM);                                                                                          /* กันชนล่าง */
- [[-.85,.6],[.85,.6],[-.85,-.6],[.85,-.6]].forEach(([x,z])=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(.29,.29,.2,24).rotateX(Math.PI/2),tire);t.position.set(x,.29,z);t.castShadow=true;g.add(t);
-  const r=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.21,16).rotateX(Math.PI/2),rim);r.position.set(x,.29,z);g.add(r);for(let i=0;i<5;i++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.04,.3,.215),rim);sp.position.set(x,.29,z);sp.rotation.z=i/5*Math.PI;g.add(sp)}});
- [-1,1].forEach(sz=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.12,.06,.1),paint);m.position.set(.5,.86,sz*.62);g.add(m)});      /* กระจกข้าง */
- return g}
 function B2(par,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;par.add(o);return o}
-const cars=[[-14,-9.6,3.2,0xd33a3a],[12,-13.2,-2.5,0x2a6fdb],[-50,-9.6,3,0xf5f5f5],[48,-13.2,-2.8,0x22c55e]].map(([x,z,v,col])=>{const g=new THREE.Group(),body=carMesh(col),fx=v>0?1:-1;body.rotation.y=fx>0?0:Math.PI;g.add(body);
- [-.42,.42].forEach(dz=>{B2(g,fx*1.39,.58,dz,.04,.13,.26,new THREE.MeshBasicMaterial({color:0xfff6c8}));B2(g,-fx*1.42,.6,dz,.04,.11,.24,new THREE.MeshBasicMaterial({color:0xff2a2a}))});
+/* cars.js; near lane (z -9.6) drives to +x, far lane the other way */
+const cars=[[-14,-9.6,3.2,'sedan',0xb8323a],[12,-13.2,-2.5,'song',0x2f6fa8],[-50,-9.6,3,'taxi',0],[48,-13.2,-2.8,'pickup',0xe9ebee],[-33,-9.6,2.9,'van',0xe6e2d8],[31,-13.2,-3,'hatch',0x2f4a66]].map(([x,z,v,kind,col])=>{const g=new THREE.Group(),body=Cars.make(kind,col);body.rotation.y=v>0?0:Math.PI;g.add(body);
  add(g,x,0,z);return{g,v}});
 /* ---------- ตัวร้าน ---------- */
 plane(0,.005,-.25,12,9.5,World.mats.shopFloor,0,-Math.PI/2);
@@ -1043,11 +1039,17 @@ cv.addEventListener('wheel',e=>{if(s.view!='shop')return;e.preventDefault();if(p
 
 /* ---------- ไฟถนน: เสาไฟริมทางเท้าทั้งสองฝั่ง + แสงตกกระทบพื้น (เปิดตอนค่ำ) ---------- */
 const SL={bulb:new THREE.MeshBasicMaterial({color:0x555555})},slG=new THREE.Group();scene.add(slG);   /* one group and shared materials: perf.js joins all the lamps into four meshes */
-{const poleM=mt(0x3f4650,{roughness:.6,metalness:.4}),poolTex=tex(128,128,(c,w,h)=>{const g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,214,150,1)');g.addColorStop(.5,'rgba(255,190,110,.45)');g.addColorStop(1,'rgba(255,170,90,0)');c.fillStyle=g;c.fillRect(0,0,w,h)}),glow={transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false};
+{let LB=0;const hatchM=mt(0x2a2f36,{roughness:.7}),bannM=mt(0xffffff,{roughness:.9,map:tex(384,250,(c,W,H)=>{[['#b8323a','#f6e3bf','ถนนคนเดิน','ทุกเย็นวันเสาร์'],['#1f5f6b','#f2e6c8','ตลาดเก่า','ของกินของใช้'],['#d99a2e','#4a2412','ยินดีต้อนรับ','เที่ยวให้สนุก']].forEach(([b,k,t,u],i)=>{const X=i*128;c.fillStyle=b;c.fillRect(X,0,128,H);c.fillStyle='rgba(255,255,255,.12)';for(let j=0;j<5;j++){c.beginPath();c.arc(X+64,58,14+j*12,0,7);c.lineWidth=4;c.strokeStyle='rgba(255,255,255,.13)';c.stroke()}c.fillStyle=k;c.textAlign='center';for(let a=0;a<8;a++){c.save();c.translate(X+64,58);c.rotate(a*Math.PI/4);c.beginPath();c.ellipse(0,-18,7,16,0,0,7);c.fill();c.restore()}let z=26;do{c.font=`bold ${z}px ${World.FT}`;z--}while(c.measureText(t).width>112);c.fillText(t,X+64,146);z=17;do{c.font=`${z}px ${World.FT}`;z--}while(c.measureText(u).width>112);c.fillText(u,X+64,176);c.fillRect(X+30,196,68,3);c.fillRect(X+44,206,40,3)})})});
+ const poleM=mt(0x3f4650,{roughness:.6,metalness:.4}),poolTex=tex(128,128,(c,w,h)=>{const g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,214,150,1)');g.addColorStop(.5,'rgba(255,190,110,.45)');g.addColorStop(1,'rgba(255,170,90,0)');c.fillStyle=g;c.fillRect(0,0,w,h)}),glow={transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false};
  SL.cone=new THREE.MeshBasicMaterial(Object.assign({color:0xffd59a,side:THREE.DoubleSide},glow));SL.pool=new THREE.MeshBasicMaterial(Object.assign({map:poolTex},glow));
  const put=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);if(m.transparent)o.userData.join=1;return add(o,x,y,z,slG)};
- const lamp=(x,z,dir)=>{put(new THREE.CylinderGeometry(.07,.11,5.4,10),poleM,x,2.7,z).castShadow=true;
-  put(new THREE.BoxGeometry(.07,.07,1.5),poleM,x,5.3,z+dir*.7);put(new THREE.BoxGeometry(.32,.12,.6),poleM,x,5.25,z+dir*1.4);put(new THREE.BoxGeometry(.26,.04,.5),SL.bulb,x,5.17,z+dir*1.4);
+ const lamp=(x,z,dir)=>{put(new THREE.CylinderGeometry(.055,.085,5.0,10),poleM,x,2.5,z).castShadow=true;
+  /* cast base with a hatch, collars, a curved arm, a lamp head with a hood */
+  put(new THREE.LatheGeometry([[.0,0],[.19,0],[.19,.06],[.15,.10],[.135,.42],[.15,.46],[.15,.50],[.10,.58],[.085,.78]].map(p=>new THREE.Vector2(...p)),14),poleM,x,0,z);put(new THREE.BoxGeometry(.012,.2,.12),hatchM,x+(x>0?-1:1)*.142,.27,z);
+  [1.0,2.95,4.55].forEach(y=>put(new THREE.CylinderGeometry(.088,.088,.05,10),poleM,x,y,z));
+  put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0,4.86,0],[0,5.22,.10],[0,5.40,.42],[0,5.42,.85],[0,5.34,1.2]].map(([a,b,c])=>new THREE.Vector3(a,b,c*dir))),10,.036,6),poleM,x,0,z);put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0,4.55,0],[0,4.75,.28],[0,5.05,.42],[0,5.38,.40]].map(([a,b,c])=>new THREE.Vector3(a,b,c*dir))),7,.014,4),poleM,x,0,z);
+  {const h=put(new THREE.SphereGeometry(.5,14,7,0,Math.PI*2,0,Math.PI/2),poleM,x,5.20,z+dir*1.4);h.scale.set(.42,.34,.78)}
+  /* a pair of street banners on every other lamp */if((LB++)%2==0){[0,1].forEach(k=>{const y=4.28-k*1.0;put(new THREE.BoxGeometry(.025,.025,.60),poleM,x,y,z+dir*.33)});const i=(LB>>1)%3,mk=ry=>{const g=new THREE.PlaneGeometry(.50,.98),u=g.attributes.uv;for(let v=0;v<4;v++)u.setX(v,(i+u.getX(v))/3);const b=put(g,bannM,x+(ry>0?.004:-.004),3.78,z+dir*.36);b.rotation.y=ry};mk(Math.PI/2);mk(-Math.PI/2)}put(new THREE.BoxGeometry(.26,.04,.5),SL.bulb,x,5.17,z+dir*1.4);
   put(new THREE.ConeGeometry(2.4,5.1,24,1,true),SL.cone,x,2.6,z+dir*1.4);put(new THREE.PlaneGeometry(6.5,6.5),SL.pool,x,.03,z+dir*1.4).rotation.x=-Math.PI/2;SOB.push([x,z,.14])};
  [-46.8,-32.8,-24.3,-12.2,12.2,24.3,32.8,46.8].forEach(x=>lamp(x,-7.95,-1));[-38.4,-25.3,-12,6,18,30.1,46.8].forEach(x=>lamp(x,-16.1,1))}
 let slOn=-1;function streetLamps(n){const on=n>.4?1:0,k=Math.max(0,(n-.3)/.7);SL.pool.opacity=on*.75*k;SL.cone.opacity=on*.06*k;SL.cone.visible=SL.pool.visible=!!on&&k>0;if(on!==slOn){slOn=on;SL.bulb.color.setHex(on?0xfff1cf:0x555555);SOI_TUBES.forEach(t=>t.material===soiGlowRef[0]?t.visible=!!on:t.material.color.setHex(on?0xe8fbff:0x666666))}}
