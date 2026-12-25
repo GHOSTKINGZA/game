@@ -32,7 +32,7 @@ function judge(k,res){const m=r=>r.r?(k=='pc'?-r.r.t:(r.r.a-r.r.b)*100+r.r.a):-1
 const gathered=pc=>new Promise(ok=>{if(pc.iceGatheringState=='complete')return ok();const t=setTimeout(ok,3000);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState=='complete'){clearTimeout(t);ok()}})});
 const newPC=()=>new RTCPeerConnection({iceServers:ICE});
 const put=(p,v,o)=>Cloud.rest(p,Object.assign({method:v===null?'DELETE':'PUT',body:v===null?undefined:JSON.stringify(v)},o));
-const send=(p,m)=>{try{if(p.r&&p.r.readyState=='open')p.r.send(JSON.stringify(m))}catch(e){}},fast=(p,m)=>{try{if(p.f&&p.f.readyState=='open'&&p.f.bufferedAmount<20000)p.f.send(JSON.stringify(m))}catch(e){}};
+const send=(p,m)=>{try{if(p.r&&p.r.readyState=='open')p.r.send(JSON.stringify(m))}catch(e){}},fast=(p,m)=>{try{if(p.f&&p.f.readyState=='open'&&p.f.bufferedAmount<60000)p.f.send(JSON.stringify(m))}catch(e){}};
 const all=(m,but)=>peers.forEach(p=>{if(p!==but&&p.id)send(p,m)});
 /* each channel is listened to the moment it exists: the first message may come before the second channel */
 function wire(p,c){const got=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m&&typeof m=='object')try{host?fromGuest(p,m):fromHost(m)}catch(x){console.warn('room',x)}};
@@ -63,18 +63,18 @@ async function join(){if(on||busy)return;const c=String($('rmc').value||'').trim
   const me=await hi;code=c;myId=me;on=true;begin()}
  catch(e){if(p){peers.delete('host');try{p.pc.close()}catch(x){}}say(e&&e.full?['ห้องเต็มแล้ว (8 คน)','The room is full (8 people)']:why)}
  if(stop)stop();if(uid)put('rooms/'+c+'/j/'+uid,null).catch(()=>{});busy=false;Menu.refresh()}
-const needNick=()=>{const e=$('rmn');if(e)Online.setNick(e.value);if(nick())return true;say(['ตั้งชื่อเล่นก่อน','Set a nickname first']);return false};
+const needNick=()=>{const e=Menu.isOpen&&$('rmn');if(e)Online.setNick(e.value);if(nick())return true;say(['ตั้งชื่อเล่นก่อน','Set a nickname first']);return false};
 function lost(){if(on)say(['การเชื่อมต่อกับฐานข้อมูลหลุด คนใหม่เข้าห้องไม่ได้จนกว่าจะเปิดห้องใหม่','Lost the database connection: nobody new can join until you open a new room'])}
 /* somebody's connection ended (for a guest: the host's) */
 function gone(p){if(peers.get(p.u)!==p)return;peers.delete(p.u);p.stop&&p.stop();try{p.pc.close()}catch(e){}if(p.no)p.no(0);
  if(!host){if(on){leave();say_(['ห้องปิดแล้ว','The room has closed'])}return}
- if(!p.id)return;if(race)result(p.id,null);list=list.filter(x=>x.id!=p.id);drop(p.id);share();say_([p.n+' ออกจากห้องแล้ว',p.n+' left the room'])}
-function leave(){if(!on)return;const c=code,h=host;on=host=false;s.money-=oth;oth=want=0;sent=null;save();ui();if(h)put('rooms/'+c,null,{keepalive:true}).catch(()=>{});stops.splice(0).forEach(f=>f());
+ if(!p.id)return;if(race)result(p.id,null);list=list.filter(x=>x.id!=p.id);drop(p.id);Party.gone(p.id);share();say_([p.n+' ออกจากห้องแล้ว',p.n+' left the room'])}
+function leave(){if(!on)return;Party.left();const c=code,h=host;on=host=false;s.money-=oth;oth=want=0;sent=null;save();ui();if(h)put('rooms/'+c,null,{keepalive:true}).catch(()=>{});stops.splice(0).forEach(f=>f());
  const l=[...peers.values()];peers.clear();l.forEach(p=>{p.stop&&p.stop();setTimeout(()=>{try{p.pc.close()}catch(e){}},50)});[...mates.keys()].forEach(drop);list=[];log=[];chatOn=true;race=board=null;code='';msg='';chip();Menu.refresh()}
 addEventListener('pagehide',leave);
 
 /* ---------- in the room ---------- */
-function begin(){msg='';race=board=null;own=shown=s.money;if(!s.started){s.started=true;setView('shop')}if(s.view=='shop'&&!Shop.pov)Shop.togglePOV();const h=setInterval(tick,100);stops.push(()=>clearInterval(h));lastB=null;chip();
+function begin(){msg='';race=board=null;own=shown=s.money;if(!s.started){s.started=true;setView('shop')}if(s.view=='shop'&&!Shop.pov&&!Party.busy)Shop.togglePOV();const h=setInterval(tick,100);stops.push(()=>clearInterval(h));lastB=null;chip();
  say_(host?['เปิดห้องแล้ว รหัส '+code,'Room open, code '+code]:['เข้าห้องแล้ว','You are in'])}
 const hasJob=()=>s.job&&!s.job.race;
 const nameOf=id=>{const m=list.find(x=>x.id===id);return m?m.n:'?'};
@@ -82,22 +82,27 @@ function share(){all({t:'list',l:list,c:chatOn});chip();redraw()}
 function fromGuest(p,m){
  if(m.t=='hi'&&!p.id){if(list.length>=MAX){send(p,{t:'full'});setTimeout(()=>gone(p),500);return}
   let id=1;while(list.some(x=>x.id==id))id++;p.id=id;p.n=cleanNick(m.n)||'Player '+id;list.push({id,n:p.n,b:!!m.b});list.sort((a,b)=>a.id-b.id);
-  put('rooms/'+code+'/a/'+p.u,null).catch(()=>{});send(p,{t:'you',id});share();say_([p.n+' เข้าห้องแล้ว',p.n+' joined']);return}
+  put('rooms/'+code+'/a/'+p.u,null).catch(()=>{});send(p,{t:'you',id});share();Party.list();say_([p.n+' เข้าห้องแล้ว',p.n+' joined']);return}
  if(!p.id)return;
  if(m.t=='p'){const a=cleanPos(m.a);if(a){moveTo(p.id,a);peers.forEach(q=>{if(q!==p&&q.id)fast(q,{t:'p',i:p.id,a})})}}
  else if(m.t=='say'||m.t=='act'){const now=performance.now();if(now-(p.st||-9e9)<700)return;p.st=now;const k=int(m.k,0,(m.t=='say'?SAY:ACT).length-1);if(k!=null){show(p.id,m.t,k);all({t:m.t,i:p.id,k},p)}}
  else if(m.t=='chat'){const now=performance.now(),k=cleanChat(m.k);if(!chatOn||!k||now-(p.ct||-9e9)<400)return;p.ct=now;show(p.id,'chat',k);all({t:'chat',i:p.id,k},p)}
  else if(m.t=='m'){const v=cash(m.v);if(v!=null)p.own=v}
  else if(m.t=='b'){const x=list.find(x=>x.id==p.id);if(x&&x.b!==!!m.b){x.b=!!m.b;share()}}
- else if(m.t=='fin'&&race&&m.id===race.id)result(p.id,m.r)}
+ else if(m.t=='fin'&&race&&m.id===race.id)result(p.id,m.r)
+ else if(m.t=='g')pass(p.id,m)}
+/* messages of a game that friends play together (party.js). The host passes them on and says who they are from; to: -1 = everybody */
+function post(to,g,quick){if(!on)return;const m={t:'g',to,g,q:quick?1:0};host?pass(0,m):(quick?fast:send)(peers.get('host')||{},m)}
+function pass(i,m){const to=int(m.to,-1,MAX-1);if(to==null||!m.g||typeof m.g!='object')return;if(i&&(to==0||to==-1))Party.got(i,m.g);const w=m.q?fast:send;peers.forEach(p=>{if(p.id&&p.id!=i&&(to==-1||to==p.id))w(p,{t:'g',i,g:m.g})})}
 function fromHost(m){const p=peers.get('host');
  if(m.t=='you'){const i=int(m.id,1,MAX-1);if(i!=null&&p&&p.hi)p.hi(i)}
  else if(m.t=='full'){if(p&&p.no)p.no({full:1})}
  else if(m.t=='kick'){leave();say_(['เจ้าของห้องให้ออกจากห้อง','The host removed you from the room'])}
- else if(m.t=='list'&&Array.isArray(m.l)){chatOn=m.c!==false;list=m.l.slice(0,MAX).filter(x=>x&&int(x.id,0,MAX-1)!=null).map(x=>({id:x.id,n:cleanNick(x.n)||'?',b:!!x.b}));[...mates.keys()].forEach(i=>{if(!list.some(x=>x.id==i))drop(i)});chip();redraw()}
+ else if(m.t=='list'&&Array.isArray(m.l)){chatOn=m.c!==false;list=m.l.slice(0,MAX).filter(x=>x&&int(x.id,0,MAX-1)!=null).map(x=>({id:x.id,n:cleanNick(x.n)||'?',b:!!x.b}));[...mates.keys()].forEach(i=>{if(!list.some(x=>x.id==i)){drop(i);Party.gone(i)}});chip();redraw()}
  else if(m.t=='p'||m.t=='say'||m.t=='act'){const i=int(m.i,0,MAX-1);if(i==null||i==myId)return;if(m.t=='p'){const a=cleanPos(m.a);if(a)moveTo(i,a)}else{const k=int(m.k,0,(m.t=='say'?SAY:ACT).length-1);if(k!=null)show(i,m.t,k)}}
  else if(m.t=='chat'){const i=int(m.i,0,MAX-1),k=cleanChat(m.k);if(i!=null&&i!=myId&&k)show(i,'chat',k)}
  else if(m.t=='m'){const v=cash(m.o);if(v!=null)want=v}
+ else if(m.t=='g'){const i=int(m.i,0,MAX-1);if(i!=null&&i!=myId)Party.got(i,m.g)}
  else if(m.t=='race'&&RACE[m.k]&&Number.isInteger(m.id)&&Array.isArray(m.who)&&m.who.includes(myId))run(m.k,m.id)
  else if(m.t=='rank'&&RACE[m.k]&&Array.isArray(m.l))ranked({k:m.k,id:+m.id,left:int(m.left,0,MAX)||0,l:m.l.slice(0,MAX).map(x=>({n:cleanNick(x&&x.n)||'?',r:cleanRes(m.k,x&&x.r,x&&x.r?+x.r.t:0)}))})}
 function kick(id){const p=[...peers.values()].find(p=>p.id==id);if(!host||!p)return;send(p,{t:'kick'});setTimeout(()=>gone(p),300)}
@@ -158,7 +163,7 @@ function result(id,r){if(!race||!race.who.includes(id)||race.res.some(x=>x.id==i
  const m={t:'rank',k:race.k,id:race.id,left:race.who.length-race.res.length,l:judge(race.k,race.res).map(x=>({n:x.n,r:x.r}))};if(!m.left)race=null;all(m);ranked(m)}
 let mine=null;   /* the race on this device: {k,id,t0,job} */
 function finish(r){const m=mine;if(!m)return;mine=null;if(!on)return;host?race&&race.id==m.id&&result(0,r):send(peers.get('host'),{t:'fin',id:m.id,r})}
-function run(k,id){unmodal();Menu.isOpen&&Menu.hide();if(typeof PC!='undefined'&&PC.isOpen)PC.close();board=null;const me=mine={k,id,t0:performance.now()+3000,job:null};
+function run(k,id){Party.end();unmodal();Menu.isOpen&&Menu.hide();if(typeof PC!='undefined'&&PC.isOpen)PC.close();board=null;const me=mine={k,id,t0:performance.now()+3000,job:null};
  [3,2,1].forEach((n,i)=>setTimeout(()=>{if(mine===me){toast(L(RACE[k][1])+' … '+n);tone(660,.1,'square',.03)}},i*1000));
  setTimeout(()=>{if(mine!==me)return;tone(990,.25,'square',.04);
   if(k=='pc'){if(hasJob())return finish(null);startJob({mode:'free',race:id,spec:Object.assign(K.defaultSpec(),{hdd:false})});me.job=s.job;say_(['เริ่ม! ประกอบให้เปิดติดก่อนใคร (ประกอบอัตโนมัติไม่นับ)','Go! First machine to boot wins (auto-build does not count)'])}
@@ -173,9 +178,9 @@ function late(){if(!board||mine||document.documentElement.dataset.ball||Menu.isO
  modal(`<div id="rmr"><h2>🏁 ${L(['ผล','Results'])}: ${L(RACE[board.k][1])}</h2>${table()}<div class="center"><button class="go" onclick="unmodal()">${L(['ตกลง','OK'])}</button></div></div>`)}
 
 /* ---------- the page in the menu, the panel (T) and the chip on the picture ---------- */
-function say(t){msg=L(t);const e=$('rmm');if(e)e.textContent=msg}
+function say(t){msg=L(t);const e=$('rmm');if(e)e.textContent=msg;const q=document.querySelector('#pty .ms_');if(q)q.textContent=msg}
 const people=()=>`<ol class="lb">${list.map(x=>`<li class="${x.id==myId?'me':''}"><span class="rk">${x.id==0?'👑':'👤'}</span><span class="nk">${esc(x.n)}${x.id==myId?' ('+L(['คุณ','you'])+')':''}${x.b?' · '+L(['มีงานค้างบนโต๊ะ','has a job on the bench']):''}</span>${host&&x.id?`<button onclick="Room.kick(${x.id})">${L(['ให้ออก','Remove'])}</button>`:''}</li>`).join('')}</ol>`;
-const inside=()=>`<p>${L(['รหัสห้อง','Room code'])} <b style="font-size:30px;letter-spacing:4px;user-select:all">${code}</b> · ${list.length}/${MAX}</p><p class="rmw">${purseText()}</p>${people()}
+const inside=()=>`<p>${L(['รหัสห้อง','Room code'])} <b style="font-size:30px;letter-spacing:4px;user-select:all">${code}</b> · ${list.length}/${MAX}</p><p class="rmw">${purseText()}</p>${people()}${Party.rows()}
  ${host?`<div class="row2">${Object.keys(RACE).map(k=>`<button class="go" onclick="Room.start('${k}')">${RACE[k][0]} ${L(RACE[k][1])}</button>`).join('')}</div><p class="mu">${L(['แข่งบาส: ทุกคนเล่นแมตช์ของตัวเองกับคอมระดับเดียวกัน ใครชนะห่างสุดได้ที่ 1 · แข่งประกอบคอม: สเปคเดียวกัน ใครเปิดเครื่องติดก่อนชนะ','Basketball: everybody plays their own match against the same computer level, the biggest winning margin takes first · Building: the same parts for all, first to boot wins'])}</p>`:`<p class="mu">${L(['เจ้าของห้องเป็นคนเริ่มการแข่ง','The host starts the races'])}</p>`}
  ${board?`<h4>🏁 ${L(RACE[board.k][1])}</h4>${table()}`:''}${host?`<button onclick="Room.setChat(${!chatOn})">${chatOn?'🔇 '+L(['ปิดแชทพิมพ์','Turn typed chat off']):'💬 '+L(['เปิดแชทพิมพ์','Turn typed chat on'])}</button>`:chatOn?'':`<p class="mu">${L(['เจ้าของห้องปิดแชทพิมพ์อยู่','The host has turned typed chat off'])}</p>`}<button onclick="Room.leave()">🚪 ${host?L(['ปิดห้อง','Close the room']):L(['ออกจากห้อง','Leave the room'])}</button>`;
 function page(){const back=`<button class="mback" onclick="Menu.back()">⬅ ${L(['กลับ','Back'])}</button>`,h=`<h2>👥 ${L(['เล่นกับเพื่อน','Play with friends'])}</h2>`;
@@ -193,4 +198,4 @@ const css=document.createElement('style');css.textContent=`#rmb{position:absolut
 const btn=document.createElement('button');btn.id='rmb';btn.onclick=panel;document.querySelector('.stage').appendChild(btn);
 function chip(){btn.classList.toggle('on',on);btn.textContent='💬 '+code+' · '+list.length+'/'+MAX;btn.title=L(['คุยกับเพื่อน (T)','Talk to friends (T)'])}
 addEventListener('keydown',e=>{if(e.code!='KeyT'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!on||/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName)||document.documentElement.dataset.back||typeof PC!='undefined'&&PC.isOpen||typeof Arcade!='undefined'&&Arcade.isOpen)return;e.preventDefault();panel()});
-return{page,create,join,leave,kick,tell,chat,setChat,start,panel,test:{cleanPos,cleanRes,cleanNick,cleanChat,judge,at},get on(){return on},get code(){return code},get list(){return list},get mates(){return mates},get figs(){return figs},get board(){return board},get log(){return log},get extra(){return oth}}})();
+return{page,create,join,leave,kick,tell,chat,setChat,start,panel,post,nameOf,redraw,get id(){return myId},get can(){return can()},get nick(){return nick()},get msg(){return msg},test:{cleanPos,cleanRes,cleanNick,cleanChat,judge,at},get on(){return on},get code(){return code},get list(){return list},get mates(){return mates},get figs(){return figs},get board(){return board},get log(){return log},get extra(){return oth}}})();

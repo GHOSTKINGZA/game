@@ -15,8 +15,10 @@ function note(f,t,d,type='square',v=.15,slide=0,keep){const a=audio();if(!a)retu
  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.02);if(keep)live.push(o)}
 let nbuf=null;function noise(t,d,v=.12,hp=3000,keep){const a=audio();if(!a)return;if(!nbuf){nbuf=a.createBuffer(1,a.sampleRate*.5,a.sampleRate);const c=nbuf.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
  const n=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();n.buffer=nbuf;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);n.connect(f);f.connect(g);g.connect(out);n.start(t);n.stop(t+d+.02);if(keep)live.push(n)}
-const sfx=(f,d,type,v,slide)=>{const a=audio();if(a)note(f,a.currentTime,d,type,v,slide)};
+const sfx=(f,d,type,v,slide)=>{if(seat=='own'&&beeps.length<8)beeps.push([f,d,type,v,slide]);const a=audio();if(a)note(f,a.currentTime,d,type,v,slide)};
 const stopAll=()=>{live.forEach(o=>{try{o.stop()}catch(e){}});live=[]};
+/* a friend at the same cabinet (party.js): the owner's device runs the game and sends the picture and the beeps, the friend sends keys */
+let seat=null,beeps=[],shotT=0,pic=null,small=null;const theirs=new Set();
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 
 /* ---------- ตัวช่วยวาด ---------- */
@@ -268,32 +270,42 @@ function ensure(){if(el)return;el=document.createElement('div');el.id='arc';el.i
  cv=el.querySelector('canvas');ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;el.querySelector('.arcx').onclick=close;
  el.addEventListener('pointerdown',e=>{if(e.target==el)close()});
  try{document.fonts&&document.fonts.load('8px "Press Start 2P"')}catch(e){}}
-function tabs(){el.querySelector('.arctabs').innerHTML=GAMES.map(g=>`<button class="${g===cur?'on':''}" data-g="${g.id}">${g.name}</button>`).join('');
+function tabs(){el.querySelector('.arctabs').innerHTML=seat=='guest'?'':GAMES.map(g=>`<button class="${g===cur?'on':''}" data-g="${g.id}">${g.name}</button>`).join('');
  el.querySelectorAll('.arctabs button').forEach(b=>b.onclick=()=>{select(b.dataset.g);b.blur()});
  const th=typeof L=='function'?L:(a=>a[0]);
- el.querySelector('.arcinfo').innerHTML=`<b>${cur.name}</b> · ${th([cur.th,cur.name])} · ${th(['ปุ่ม','Keys'])}: <kbd>${cur.keys}</kbd> · <kbd>Enter</kbd> ${th(['เริ่ม','start'])} · <kbd>Esc</kbd> ${th(['ออก','exit'])}`;
+ el.querySelector('.arcinfo').innerHTML=`<b>${cur.name}</b> · ${th([cur.th,cur.name])} · ${th(['ปุ่ม','Keys'])}: <kbd>${cur.keys}</kbd> · <kbd>Enter</kbd> ${th(['เริ่ม','start'])} · <kbd>Esc</kbd> ${th(['ออก','exit'])}${seat?' · 👥 '+(cur.two?th(seat=='own'?['คุณคือ P1 เพื่อนคือ P2','You are P1, your friend is P2']:['คุณคือ P2 ใช้ปุ่ม WASD หรือลูกศรก็ได้','You are P2: WASD or the arrow keys']):th(['ช่วยกันกดกับเพื่อน','You and your friend share the buttons'])):''}`;
  const pad=el.querySelector('.arcpad');
  if(cur.pad)pad.innerHTML=cur.pad.map(([t,k,c])=>`<button class="${c||''}" data-k="${k}">${t}</button>`).join('');
  else if(cur.touch=='dpad')pad.innerHTML=[['◀','ArrowLeft'],['▲','ArrowUp'],['▼','ArrowDown'],['▶','ArrowRight']].map(([t,k])=>`<button data-k="${k}">${t}</button>`).join('')+`<span></span><button class="ab" data-k="Space">A</button><button data-k="Enter">START</button>`;
  else pad.innerHTML=cur.touch.map(([t,k])=>`<button class="ln" data-k="${k}">${t}</button>`).join('')+`<span></span><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button><button data-k="Enter">START</button>`;
- pad.querySelectorAll('button').forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();if(!keys[k])pressed[k]=1;keys[k]=1;audio()};const up=()=>{keys[k]=0};b.onpointerup=up;b.onpointerleave=up;b.onpointercancel=up})}
+ pad.querySelectorAll('button').forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();key(k,1);audio()};const up=()=>key(k,0);b.onpointerup=up;b.onpointerleave=up;b.onpointercancel=up})}
 function select(id){if(cur&&cur.stop)cur.stop();cur=GAMES.find(g=>g.id==id)||GAMES[0];const [rw,rh]=cur.res||[W,H];if(cv.width!=rw||cv.height!=rh){cv.width=rw;cv.height=rh}
- el.querySelector('.arcscr').style.aspectRatio=rw+'/'+rh;el.querySelector('.arcbox').classList.toggle('hd',!!cur.hd);cur.init();tabs()}
+ el.querySelector('.arcscr').style.aspectRatio=rw+'/'+rh;el.querySelector('.arcbox').classList.toggle('hd',!!cur.hd);cur.init();theirs.clear();if(seat=='own'&&cur.two)cur.two();tabs()}
+/* with a friend in a two-player game both sets of keys on this keyboard belong to player 1 */
+function key(k,v){if(seat=='guest'){if(!!keys[k]!=!!v){keys[k]=v;Party.send({k,v})}return}if(seat=='own'&&cur.p1)k=cur.p1[k]||k;if(v&&!keys[k])pressed[k]=1;keys[k]=v}
+const CODE=/^(Key[A-Z]|Arrow(Left|Right|Up|Down)|Space|Enter|Shift(Left|Right)|Comma|Period|Slash|Digit\d|Numpad\d)$/;
+function net(i,d){if(seat=='own'){if(typeof d.k!='string'||!CODE.test(d.k)||!cur)return;const k=cur.p2&&cur.p2[d.k]||d.k;if(d.v){if(!keys[k])pressed[k]=1;keys[k]=1;theirs.add(k)}else{keys[k]=0;theirs.delete(k)}}
+ else if(seat=='guest'&&i==Party.owner){if(typeof d.g=='string'&&d.g!=cur.id&&GAMES.some(g=>g.id==d.g))select(d.g);if(typeof d.p=='string'&&d.p.length<200000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.p)){const m=new Image();m.onload=()=>pic=m;m.src=d.p}
+  if(Array.isArray(d.b))d.b.slice(0,8).forEach(b=>{if(Array.isArray(b)&&b[0]>20&&b[0]<9000&&b[1]>0&&b[1]<2&&['square','sine','triangle','sawtooth'].includes(b[2]||'square'))sfx(b[0],b[1],b[2]||'square',Math.min(.15,+b[3]||.1),+b[4]||0)})}}
+function seats(){if(!isOpen)return;const r=Party.role,v=r=='guest'?r:r&&Party.ids.length?'own':null;if(v==seat)return;const was=seat;seat=v;theirs.forEach(k=>keys[k]=0);theirs.clear();if(v=='own'&&cur.two)cur.two();else if(was=='own'&&cur.two)cur.init();tabs()}
+function guest(){pic=null;open('beat');seat='guest';tabs()}
+/* fifteen pictures a second; none while the line is still busy with the last one (room.js drops them) */
+function share(now){if(now-shotT<66)return;shotT=now;const w=Math.min(480,cv.width),h=Math.round(cv.height*w/cv.width);let c=cv;if(w<cv.width){small=small||document.createElement('canvas');if(small.width!=w||small.height!=h){small.width=w;small.height=h}small.getContext('2d').drawImage(cv,0,0,w,h);c=small}Party.send({g:cur.id,p:c.toDataURL('image/jpeg',cur.hd?.55:.8)},1);if(beeps.length)Party.send({b:beeps.splice(0)})}
 function open(id){ensure();audio();isOpen=true;el.className='on';select(id||'beat');for(const k in keys)keys[k]=0;
  if(typeof Music!='undefined'&&Music.playing){Music.pause();open.resume=1}else open.resume=0;
  last=performance.now();acc=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
-function close(){if(!isOpen)return;isOpen=false;el.className='';if(cur&&cur.stop)cur.stop();cancelAnimationFrame(raf);if(open.resume&&typeof Music!='undefined')Music.play();for(const k in keys)keys[k]=0}
+function close(){if(!isOpen)return;isOpen=false;seat=null;pic=null;Party.out('arc');el.className='';if(cur&&cur.stop)cur.stop();cancelAnimationFrame(raf);if(open.resume&&typeof Music!='undefined')Music.play();for(const k in keys)keys[k]=0}
 let TT=0;
-function loop(now){if(!isOpen)return;let dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt;let n=0;
+function loop(now){if(!isOpen)return;if(seat=='guest'){ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';if(pic){ctx.imageSmoothingEnabled=!!cur.hd;ctx.drawImage(pic,0,0,cv.width,cv.height)}else{ctx.fillStyle='#05060f';ctx.fillRect(0,0,cv.width,cv.height)}raf=requestAnimationFrame(loop);return}let dt=Math.min(.1,(now-last)/1000);last=now;acc+=dt;let n=0;
  while(acc>=1/60&&n<6){cur.update(1/60);for(const k in pressed)delete pressed[k];acc-=1/60;n++;TT+=1/60}
- ctx.imageSmoothingEnabled=!!cur.hd;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';cur.draw(ctx,TT);raf=requestAnimationFrame(loop)}
+ ctx.imageSmoothingEnabled=!!cur.hd;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';cur.draw(ctx,TT);if(seat=='own')share(now);raf=requestAnimationFrame(loop)}
 addEventListener('keydown',e=>{if(!isOpen)return;if(e.key=='Escape'){close();e.preventDefault();e.stopImmediatePropagation();return}if(e.ctrlKey||e.metaKey)return;
- if(!keys[e.code])pressed[e.code]=1;keys[e.code]=1;e.preventDefault();e.stopImmediatePropagation()},true);
-addEventListener('keyup',e=>{if(!isOpen)return;keys[e.code]=0},true);
-addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
+ key(e.code,1);e.preventDefault();e.stopImmediatePropagation()},true);
+addEventListener('keyup',e=>{if(!isOpen)return;key(e.code,0)},true);
+addEventListener('blur',()=>{if(isOpen)for(const k in keys)if(keys[k]&&!theirs.has(k))key(k,0)});
 
 /* หน้าจอตู้ในฉาก 3D: วาดฉากโชว์ (attract) ลง canvas เล็ก */
 function attract(id,c,t){const g=GAMES.find(g=>g.id==id);if(!g)return;c.save();c.imageSmoothingEnabled=false;c.scale(c.canvas.width/W,c.canvas.height/H);try{g.attract(c,t)}catch(e){}c.restore()}
 const AX={keys,pressed,held,hit,sfx,note,noise,audio,store,blink,txt,bandSky,W,H,get T(){return TT}};
 function add(f){try{const g=f(AX);if(g&&!GAMES.find(x=>x.id==g.id))GAMES.push(g)}catch(e){console.error('arcade add',e)}}
-return{add,open,close,attract,get isOpen(){return isOpen},get games(){return GAMES.map(g=>({id:g.id,name:g.name,th:g.th}))}}})();
+return{add,open,close,attract,guest,net,seats,get seat(){return seat},get keys(){return keys},get isOpen(){return isOpen},get games(){return GAMES.map(g=>({id:g.id,name:g.name,th:g.th}))}}})();

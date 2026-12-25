@@ -86,7 +86,7 @@ Arcade.add(AX=>{const {keys,pressed,sfx,noise,audio,store}=AX;const W=640,H=400,
   c.save();c.globalCompositeOperation='lighter';for(let i=0;i<14;i++){const x=(i*97+T*12*(1+i%3))%W,y=(i*53+Math.sin(T+i)*20)%240,r=10+(i%4)*8;const rg=c.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,['rgba(34,211,238,.25)','rgba(244,114,182,.22)','rgba(192,132,252,.22)'][i%3]);rg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=rg;c.fillRect(x-r,y-r,r*2,r*2)}c.restore()}
  return{id:'tetro',name:'NEON BLOCKS',th:'ต่อบล็อก (1–2 คน)',keys:'1P: ←→↓ ↑หมุน Space ทิ้ง C เก็บ · 2P: P1 WASD/Space/E · P2 ลูกศร/Shift ขวา/,',res:[W,H],hd:1,
   pad:[['◀','ArrowLeft'],['▼','ArrowDown'],['▶','ArrowRight'],['⟳','ArrowUp','ab'],['⤓','Space','ab'],['HOLD','KeyC'],['START','Enter']],
-  init(){st={ph:'title',sel:0,t:0}},
+  init(){st={ph:'title',sel:0,t:0}},two(){st={ph:'title',sel:1,t:0}},p2:{KeyA:'ArrowLeft',KeyD:'ArrowRight',KeyS:'ArrowDown',KeyW:'ArrowUp',KeyQ:'Period',Space:'Slash',KeyF:'Slash',KeyE:'Comma',KeyC:'Comma',ShiftLeft:'Comma'},p1:{ArrowLeft:'KeyA',ArrowRight:'KeyD',ArrowDown:'KeyS',ArrowUp:'KeyW',KeyC:'KeyE',ShiftRight:'Space',Slash:'Space',Comma:'KeyE',Period:'KeyQ'},
   update(dt){if(st.ph=='title'){st.t+=dt;if(edge(pressed,['ArrowUp','ArrowDown','KeyW','KeyS'])){st.sel=1-st.sel;sfx(660,.05)}
     if(edge(pressed,['Enter','Space'])&&st.t>.3){const vs=st.sel==1;st={ph:'play',vs,t:0};st.ps=vs?[newP(MAPA,34),newP(MAPB,352)]:[newP(MAP1,235)];sfx(880,.2,'square',.08,1.5)}return}
    if(st.ph=='end'){st.t+=dt;if(st.t>1&&edge(pressed,['Enter']))st={ph:'title',sel:st.vs?1:0,t:0};return}
@@ -250,7 +250,7 @@ Arcade.add(AX=>{const {keys,pressed,sfx,noise,audio}=AX;const W=640,H=360,GY=318
   c.fillStyle='rgba(0,0,0,.6)';c.fillRect(0,h+5,160,7);const full=f.en>=50;c.fillStyle=full?(Math.floor(st.time*8)%2?f.c.glow:'#fff'):'#6366f1';c.fillRect(1,h+6,158*f.en/100,5);c.fillStyle='rgba(255,255,255,.6)';c.fillRect(79,h+5,1.5,7);c.restore()}
  return{id:'fight',name:'NEON CLASH',th:'ต่อสู้ 1v1 (เล่น 2 คนได้)',keys:'P1: A D เดิน W กระโดด S ย่อ/ถอยหลัง=กัน F ต่อย G เตะ H ท่าพิเศษ · P2: ลูกศร , . /',res:[W,H],hd:1,
   pad:[['◀','ArrowLeft'],['▲','ArrowUp'],['▼','ArrowDown'],['▶','ArrowRight'],['👊','KeyJ','ab'],['🦵','KeyK','ab'],['🔥','KeyL','ab'],['START','Enter']],
-  init(){st={ph:'title',sel:0,t:0,time:0,parts:[],rings:[],pops:[],f:null}},
+  init(){st={ph:'title',sel:0,t:0,time:0,parts:[],rings:[],pops:[],f:null}},two(){this.init();st.sel=1},p2:{KeyA:'ArrowLeft',KeyD:'ArrowRight',KeyS:'ArrowDown',KeyW:'ArrowUp',KeyF:'Comma',KeyG:'Period',KeyH:'Slash',KeyJ:'Comma',KeyK:'Period',KeyL:'Slash'},p1:{ArrowLeft:'KeyA',ArrowRight:'KeyD',ArrowDown:'KeyS',ArrowUp:'KeyW',KeyJ:'KeyF',KeyK:'KeyG',KeyL:'KeyH',Comma:'KeyF',Period:'KeyG',Slash:'KeyH'},
   update(dt){st.time+=dt;if(st.ph=='title'){st.t+=dt;if(edge(pressed,['ArrowUp','ArrowDown','KeyW','KeyS'])){st.sel=1-st.sel;sfx(660,.05)}if(edge(pressed,['Enter','Space'])&&st.t>.3)startMatch(st.sel==0);return}
    if(st.ph=='end'){st.t+=dt;const [A,B]=st.f;[A,B].forEach((f,i)=>{f.pose=lerpP(f.pose,i==st.winner?PO.win:PO.ko,.1)});if(st.t>1.5&&edge(pressed,['Enter']))st={ph:'title',sel:st.cpu?0:1,t:0,time:0,parts:[],rings:[],pops:[]};return}
    if(st.hitstop>0){st.hitstop--;return}

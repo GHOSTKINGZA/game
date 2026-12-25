@@ -28,6 +28,9 @@ function go(why){if(busy||!Shop.pov)return;busy=1;st.found=1;keep();const door=w
  if(!door){for(let i=0;i<4;i++)tone(300-i*60,.16,'sawtooth',.03,i*.1);if(!calm&&sg.animate)sg.animate([{transform:'none'},{transform:'translateY(-38%) scale(1.12)'}],{duration:620,easing:'cubic-bezier(.6,0,1,.6)'})}
  fadeE().style.opacity=1;setTimeout(()=>load(()=>{try{Backroom.open({why,reward,back:door?home(X+1.0,Z,Math.PI/2):home(.5,-6.3,Math.PI)})}catch(e){busy=0;fadeE().style.opacity=0;throw e}}),door?420:600)}
 
+/* a friend's back room (party.js): the same way in, without the wall */
+function guest(o,bad){if(busy)return bad();if(!Shop.pov)Shop.togglePOV();if(!Shop.pov)return bad();busy=1;fadeE().style.opacity=1;const p=Shop.pov.p.f.g.position,b=home(p.x,p.z,Shop.pov.yaw);setTimeout(()=>load(()=>{try{Backroom.open({why:'door',reward,back:b,guest:o})}catch(e){busy=0;fadeE().style.opacity=0;bad();throw e}}),420)}
+
 /* knocking */
 let n=0,nt=0;const btn=document.createElement('button');btn.className='go';btn.style.display='none';(document.getElementById('acts')||document.body).appendChild(btn);
 const close=()=>{const p=pt();return p&&!busy&&!back.visible&&!(window.Ride&&Ride.on)&&p.x<X+1.45&&Math.abs(p.z-Z)<.8&&Math.sin(Shop.pov.yaw)<-.6&&shut()};   /* only for somebody who turns to look at the wall */
@@ -49,5 +52,5 @@ setInterval(()=>{const c=close();btn.style.display=c?'block':'none';if(c)label()
  /* leaning on the end of the street, or jumping at one wall again and again */
  const edge=Math.abs(p.x)>48.2;if(edge&&v.push>2.6||jumps>=5)warn();if(edge&&v.push>6){v.push=0;go('edge')}else if(jumps>=9){jumps=0;go('wall')}},200);
 addEventListener('newshop',()=>{st.day=-1;keep()});
-window.Glitch={go,st,at:[X+1.0,Z],get busy(){return busy}};
+window.Glitch={go,guest,st,at:[X+1.0,Z],get busy(){return busy}};
 })();
