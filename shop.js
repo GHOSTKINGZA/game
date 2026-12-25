@@ -66,7 +66,7 @@ plane(0,0,-16.55,150,3.1,PAVE,0,-Math.PI/2);   /* up to the shop walls at -18 */
 const facade=(base,win,label,lc)=>tex(256,320,(c,w,h)=>{c.fillStyle=base;c.fillRect(0,0,w,h);for(let r=0;r<4;r++)for(let i=0;i<4;i++){c.fillStyle=(r*3+i*5)%7<2?'#ffe9a8':win;c.fillRect(18+i*59,18+r*55,42,36)}c.fillStyle=lc;c.fillRect(0,240,w,34);c.fillStyle='#fff';c.font=`bold 24px ${World.FT}`;c.textAlign='center';c.fillText(label,w/2,265);c.fillStyle='#2b3440';c.fillRect(20,280,90,40);c.fillRect(146,280,90,40)});
 /* ================= สภาพแวดล้อมรอบร้าน: ตึกแถว ท้องฟ้า เมฆ ต้นไม้ เสาไฟ ป้ายโฆษณา โปรโมชั่น สัตว์ ================= */
 const RR=(a,b)=>a+Math.random()*(b-a),PICK=a=>a[(Math.random()*a.length)|0];
-const SOB=[[-6.2,-8.1,.1],[6.2,-8.1,.1]],ALLEYS=[],SOI_TUBES=[],soiGlowRef=[],DIST=[],distC=fn=>{const n=scene.children.length,r=fn();DIST.push(...scene.children.slice(n));return r};   /* trees/lamps hidden when far from the camera */
+const SOB=[[-6.2,-8.1,.1],[6.2,-8.1,.1]],ALLEYS=[],SOI_TUBES=[],soiGlowRef=[],DIST=[],distC=fn=>{const n=scene.children.length,r=fn();DIST.push(...scene.children.slice(n));return r};   /* lamps hidden when far from the camera */
 const OCC=[];function occ(fn){const n=scene.children.length,r=fn(),mats=new Set(),meshes=[];scene.children.slice(n).forEach(o=>o.traverse(m=>{if(m.isMesh){meshes.push(m);(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>x&&x.colorWrite&&mats.add(x))}}));const e={meshes,mats:[...mats].map(m=>({m,o:m.opacity,t:!!m.transparent})),f:1,want:1,box:meshes.map(m=>{m.updateWorldMatrix(true,false);const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();return g.boundingBox.clone().applyMatrix4(m.matrixWorld)})};meshes.forEach(m=>m.userData.occ=e);OCC.push(e);return r}
 /* --- ตึกแถว --- */
 /* everything that stands out from a wall (frames, balconies, cornices…) is collected as boxes and becomes ONE mesh per building.
@@ -413,51 +413,7 @@ function skyUpdate(h,dayF,dusk){const top=skyMat.uniforms.top.value,bot=skyMat.u
  const mh=((h+6)%24),ma=(mh-6)/12*Math.PI;moonSp.position.set(Math.cos(ma)*-62,Math.sin(ma)*28+6,62);moonSp.visible=dayF<.5&&moonSp.position.y>0;
  stars.material.opacity=Math.max(0,.9-dayF*1.6);cloudMat.color.setRGB(.25+.75*dayF+.1*dusk,.27+.73*dayF-.05*dusk,.35+.65*dayF-.15*dusk);cloudMat.opacity=.55+.4*dayF;
  if(scene.fog)scene.fog.color.copy(bot)}
-/* --- ต้นไม้ใบจริงขึ้น --- */
-const leafTex=tex(128,128,(c,w,h)=>{c.fillStyle='#2f5f27';c.fillRect(0,0,w,h);for(let i=0;i<420;i++){const x=Math.random()*w,y=Math.random()*h,r=2.5+Math.random()*5.5;c.fillStyle=`hsl(${92+Math.random()*34},${42+Math.random()*28}%,${20+Math.random()*30}%)`;c.beginPath();c.ellipse(x,y,r,r*.5,Math.random()*3.14,0,7);c.fill();c.strokeStyle='rgba(20,40,15,.35)';c.lineWidth=.6;c.beginPath();c.moveTo(x-r*.8,y);c.lineTo(x+r*.8,y);c.stroke()}});
-leafTex.wrapS=leafTex.wrapT=THREE.RepeatWrapping;
-const barkTex=tex(64,128,(c,w,h)=>{c.fillStyle='#5a4130';c.fillRect(0,0,w,h);for(let i=0;i<70;i++){c.strokeStyle=`rgba(${Math.random()<.5?'30,20,12':'120,95,70'},.6)`;c.lineWidth=1+Math.random()*2;const x=Math.random()*w;c.beginPath();c.moveTo(x,0);c.lineTo(x+RR(-6,6),h);c.stroke()}});
-const trees=[];
-function blob(r){const g=new THREE.IcosahedronGeometry(r,2),p=g.attributes.position,s1=Math.random()*10;
- for(let k=0;k<p.count;k++){const x=p.getX(k),y=p.getY(k),z=p.getZ(k),f=1+.16*Math.sin(x*6.3/r+s1)*Math.cos(z*5.1/r+y*3.7/r)+.08*Math.sin(y*11/r+s1);p.setXYZ(k,x*f,y*f*.85,z*f)}g.computeVertexNormals();return g}
-/* ต้นไม้สไตล์การ์ตูน: ลำต้นบิดโคนบาน รากแผ่ กิ่งโค้ง พุ่มใบเป็นแผ่นซ้อน (ขอบหยัก) ฐานหิน+หญ้า · มีลมพัดใบไหว และใบไม้ร่วง */
-/* a crown lump: a dark core plus ~90 small leaf sprays standing on it. Every spray is lit as if it were part of the round lump, so it reads as soft foliage */
-const TRK=1.42,leafGeo=seed=>{let q=seed;const rnd=()=>(q=(q*16807)%2147483647)/2147483647,P=[],N=[],C=[],U=[],core=new THREE.IcosahedronGeometry(.8,1),cp=core.attributes.position,n=new THREE.Vector3(),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();
- for(let i=0;i<cp.count;i++){n.fromBufferAttribute(cp,i);P.push(n.x,n.y,n.z);n.normalize();N.push(n.x,n.y,n.z);C.push(.12,.26,.07);U.push(.5,.5)}
- const lump=N_=>{for(let i=0;i<N_;i++){const y=1-2*(i+.5)/N_*.92,r=Math.sqrt(Math.max(0,1-y*y)),t=i*2.39996+rnd()*.5;n.set(Math.cos(t)*r,y,Math.sin(t)*r);const R=.8+rnd()*.22,sz=.30+rnd()*.16;
-   a.set(rnd()-.5,rnd()-.5,rnd()-.5).cross(n).normalize();b.crossVectors(n,a).addScaledVector(n,.25+rnd()*.5).normalize();c.copy(n).multiplyScalar(R);
-   const k=.5+.5*n.y,v=.82+rnd()*.3,col=[(.20+.36*k)*v,(.40+.36*k)*v,(.09+.09*k)*v];
-   [[-1,-1,0,0],[1,-1,1,0],[1,1,1,1],[-1,-1,0,0],[1,1,1,1],[-1,1,0,1]].forEach(([u,w,uu,vv])=>{P.push(c.x+(a.x*u+b.x*w)*sz,c.y+(a.y*u+b.y*w)*sz,c.z+(a.z*u+b.z*w)*sz);N.push(n.x*.8,n.y*.8+.2,n.z*.8);C.push(...col);U.push(uu,vv)})}};lump(70);
- const g=new THREE.BufferGeometry();[['position',P,3],['normal',N,3],['color',C,3],['uv',U,2]].forEach(([k,v,s])=>g.setAttribute(k,new THREE.Float32BufferAttribute(v,s)));return g},
- leafGeos=[7,91,533].map(leafGeo),
- sprayTex=tex(128,128,(c)=>{c.translate(64,64);for(let i=0;i<15;i++){const an=i*2.4,r=i<5?16:40,x=Math.cos(an)*r,y=Math.sin(an)*r;c.save();c.translate(x,y);c.rotate(an+.5);c.fillStyle=['#ffffff','#e6e6e6','#cfcfcf'][i%3];c.beginPath();c.moveTo(-20,0);c.quadraticCurveTo(0,-15,22,0);c.quadraticCurveTo(0,15,-20,0);c.fill();c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=1.5;c.beginPath();c.moveTo(-18,0);c.lineTo(20,0);c.stroke();c.restore()}c.setTransform(1,0,0,1,0,0);c.clearRect(62,62,4,4);c.fillStyle='#fff';c.fillRect(58,58,12,12)}),
- leafM=[0xffffff,0xf4ffe2,0xeaf7cf].map(k=>new THREE.Color(k)),shadeM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}),   /* shadeM: only throws a shadow; draw() takes it away when shadows are off */
- leafSway=s=>{s.uniforms.swT=SWAY.t;s.uniforms.swG=SWAY.g;s.vertexShader='attribute vec4 pad;uniform float swT,swG;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{vec3 q=transformed-pad.xyz;float a=sin(swT*2.1+pad.w)*.06*swG,b=cos(swT*1.7+pad.w*1.3)*.048*swG;transformed+=vec3(-q.y*a,q.x*a-q.z*b+.01*sin(swT*2.4+pad.w),q.y*b);}')};
-const fallLeafGeo=new THREE.CircleGeometry(.07,7).scale(.62,1.2,1);
-function tree(x,z,s=1){const g=new THREE.Group(),bark=new THREE.MeshStandardMaterial({map:barkTex,color:0xb08a6a,roughness:.95}),sway=new THREE.Group();g.add(sway);
- /* ลำต้น: lathe โคนบาน แล้วบิดเกลียวตามความสูง */
- const prof=[[.42,0],[.3,.12],[.22,.4],[.19,.9],[.18,1.5],[.2,2.0],[.26,2.35],[.2,2.5]]  .map(([r,y])=>new THREE.Vector2(r*s,y*s*TRK));
- const tg=new THREE.LatheGeometry(prof,14),tp=tg.attributes.position;for(let i=0;i<tp.count;i++){const y=tp.getY(i),tw=y/s*.62,xx=tp.getX(i),zz=tp.getZ(i),bend=Math.sin(y/s*1.1)*.12*s;tp.setXYZ(i,xx*Math.cos(tw)-zz*Math.sin(tw)+bend,y,xx*Math.sin(tw)+zz*Math.cos(tw))}tg.computeVertexNormals();
- const trunk=new THREE.Mesh(tg,bark);trunk.castShadow=true;sway.add(trunk);
- const rb=Math.min(.78*s,.62);   /* base ring kept inside the 3 m pavement so stones/roots never reach the road */
- for(let i=0;i<5;i++){const a=i*1.26+Math.random()*.4,r=new THREE.Mesh(new THREE.ConeGeometry(.11*s,.6*Math.min(s,1),7),bark);r.position.set(Math.cos(a)*.3*Math.min(s,1),.1*s,Math.sin(a)*.34*s);r.rotation.set(Math.sin(a)*1.25,0,-Math.cos(a)*1.25);sway.add(r)}
- const crown=new THREE.Group();crown.position.y=2.45*s*TRK;sway.add(crown);const pads=[],shade=[];
- const layout=[[0,.95,0,1.05],[.95,.35,.2,.78],[-.9,.4,-.25,.8],[.15,.3,.95,.72],[-.25,.25,-.95,.74],[.62,.85,-.55,.62],[-.6,.9,.55,.6]];
- layout.forEach(([px,py,pz,r],i)=>{const sc=r*s,
-   dv=new THREE.Vector3(px,py+.25,pz).multiplyScalar(s),len=dv.length(),br=new THREE.Mesh(new THREE.CylinderGeometry(.045*s,.1*s,len,6),bark);br.position.set(dv.x/2,dv.y/2-.25*s,dv.z/2);br.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dv.clone().normalize());br.castShadow=true;if(i)crown.add(br);
-   const tone=PICK(leafM),pg=leafGeos[i%3].clone().scale(sc*1.12,sc*.86,sc*1.12).rotateY(Math.random()*6).translate(px*s,py*s,pz*s),ph=Math.random()*6,pc=pg.attributes.color,at=new Float32Array(pc.count*4);
-   for(let k=0;k<pc.count;k++){pc.setXYZ(k,pc.getX(k)*tone.r,pc.getY(k)*tone.g,pc.getZ(k)*tone.b);at.set([px*s,py*s,pz*s,ph],k*4)}pg.setAttribute('pad',new THREE.BufferAttribute(at,4));pads.push(pg);
-   if(i<4)shade.push(new THREE.IcosahedronGeometry(1,1).scale(sc,sc*.7,sc).translate(px*s,py*s,pz*s))});   /* plain lumps throw the shadow, not every leaf */
- {const L=fuse(pads),n=L.attributes.position.count;[['color',3],['pad',4]].forEach(([k,z])=>{const a=new Float32Array(n*z);let o=0;pads.forEach(g=>{a.set(g.attributes[k].array,o);o+=g.attributes[k].array.length});L.setAttribute(k,new THREE.BufferAttribute(a,z))});
-  const lm=new THREE.MeshStandardMaterial({vertexColors:true,map:sprayTex,alphaTest:.45,roughness:.75});lm.onBeforeCompile=leafSway;crown.add(new THREE.Mesh(L,lm));const sh=new THREE.Mesh(fuse(shade),shadeM);sh.castShadow=true;sh.userData.live=1;crown.add(sh)}
- /* ฐานหิน + หญ้า */
- const grass=new THREE.Mesh(new THREE.CircleGeometry(rb-.06,20),mt(0x6dbb3c,{roughness:1}));grass.rotation.x=-Math.PI/2;grass.position.y=.05;g.add(grass);
- const stoneM=mt(0xa8a39a,{roughness:.9});for(let i=0;i<11;i++){const a=i/11*Math.PI*2,st=new THREE.Mesh(new THREE.DodecahedronGeometry(.13*s*(0.8+Math.random()*.5),0),stoneM);st.position.set(Math.cos(a)*rb,.05,Math.sin(a)*rb);st.scale.y=.55;st.rotation.set(Math.random(),Math.random()*3,0);st.castShadow=true;g.add(st)}
- for(let i=0;i<7;i++){const a=Math.random()*6.28,r=.3+Math.random()*.35,t=new THREE.Mesh(new THREE.ConeGeometry(.04*s,.22*s,4),mt(0x7fd14a));t.position.set(Math.cos(a)*r*rb/.78,.13*s,Math.sin(a)*r*rb/.78);g.add(t)}
- /* ใบไม้ร่วง */
- const leaves=[];for(let i=0;i<4;i++){const lm=new THREE.Mesh(fallLeafGeo,new THREE.MeshStandardMaterial({color:PICK([0x8bc34a,0xc0ca33,0xffb74d]),side:THREE.DoubleSide,roughness:.9}));lm.visible=false;g.add(lm);leaves.push({m:lm,t:-Math.random()*8})}
- add(g,x,0,z);trees.push({crown,sway,leaves,s,ph:Math.random()*6});return g}
-[[14,-7.25,1],[-18.75,-7.25,1.15],[19.6,-7.25,1.1],[-24,-16.6,1.2],[-19,-16.6,1],[22,-16.6,1.1],[28,-16.6,1.2],[-36,-7.25,1.1],[36,-7.25,1],[-44.5,-7.25,1.2],[44.5,-7.25,1.05],[-30,-16.6,1.1],[34.5,-16.6,1.2],[-41.5,-16.6,1],[44,-16.6,1.15]].forEach(([x,z,s])=>{SOB.push([x,z,.3*s]);distC(()=>occ(()=>tree(x,z,s)))});
+const shadeM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});   /* only throws a shadow; draw() takes it away when shadows are off */
 /* --- เสาไฟฟ้า + สายไฟ --- */
 const conc=mt(0xb9b4aa,{roughness:.95}),wireM=mt(0x15161a,{roughness:.8});
 const poles=new THREE.Group();scene.add(poles);   /* one group: perf.js joins them all into one mesh */
@@ -531,11 +487,8 @@ const flock=[...Array(7)].map((_,i)=>{const o=Beasts.bird('crow',1.7);o.flap(0);
 let flockX=-70,flockWait=4;
 function envTick(dt,T){
  for(const c of clouds){c.x+=c.v*dt;if(c.x>90)c.x=-90}
- /* ลม: ลำต้นโยกเบา ๆ พุ่มใบแต่ละแผ่นไหวคนละจังหวะ + ลมกระโชกเป็นช่วง ๆ ใบไม้ร่วงหมุนลงพื้น */
+ /* ลม: กระโชกเป็นช่วง ๆ */
  const gust=.6+.4*Math.max(0,Math.sin(T*.23))*Math.sin(T*1.7);
- for(const t of trees){const w=Math.sin(T*.9+t.ph)*gust;t.sway.rotation.z=w*.025;t.sway.rotation.x=Math.cos(T*.7+t.ph)*.015*gust;
-  if(t.leaves)t.leaves.forEach(l=>{l.t+=dt;if(l.t<0)return;const m=l.m;if(!m.visible){m.visible=true;const a=Math.random()*6.28,r=Math.random()*1.1*t.s;m.position.set(Math.cos(a)*r,3.7*t.s,Math.sin(a)*r);l.vx=(Math.random()-.3)*.6}
-   m.position.y-=dt*.55;m.position.x+=Math.sin(l.t*3+t.ph)*dt*.5+l.vx*dt*gust;m.rotation.set(l.t*2.3,l.t*1.7,Math.sin(l.t*4)*.8);const c=camera.position,q=m.parent.position;if(m.position.y<.06||Math.hypot(q.x+m.position.x-c.x,m.position.y-c.y,q.z+m.position.z-c.z)<1.2){m.visible=false;l.t=-(3+Math.random()*9)}})}
  for(const f of flags){const p=f.geo.attributes.position,b=f.base;for(let k=0;k<p.count;k++){const x=b[k*3],y=b[k*3+1];p.setZ(k,Math.sin(T*4+f.ph+x*9+y*1.5)*.05*(x+.25)*2)}p.needsUpdate=true}
  for(const w of SWING)w.o.rotation[w.ax]=(Math.sin(T*w.f+w.ph)+.4*Math.sin(T*w.f*2.3+w.ph*2))*w.a*gust;SWAY.t.value=T;SWAY.g.value=gust;   /* hanging signs and awning fringes in the wind */
  CLIP.draw(T);
@@ -745,10 +698,11 @@ add(Props.screenBody(.86,.484,.44),-2.5,.76,.86);dscr(-2.5,1.2,.8815,.86,.484,0)
 /* ชั้นวางสินค้าซ้าย */
 /* ชั้นวางหน้าร้าน: ล่าง PSU · กลาง การ์ดจอ · บน CPU/แรม พร้อมป้ายหมวด */
 /* two bays per shelf (split by the upright at z -1.4): boxes fill each bay, one label per bay so the upright never cuts a label */
-[[0.55,[[4,'พาวเวอร์ซัพพลาย · PSU'],[4,'พาวเวอร์ซัพพลาย · PSU']],.4,.42],[1.35,[[0,'การ์ดจอ · GPU'],[0,'การ์ดจอ · GPU']],.3,.44],[2.15,[[1,'ซีพียู · CPU'],[2,'แรม · RAM']],.3,.32]].forEach(([y,bays,h,d])=>{box(-5.72,y,-1.4,.5,.06,4.6,0xd9dce2);
- bays.forEach(([k,name],b)=>{const z0=b?-1.34:-3.69,z1=b?.89:-1.46,bw=Math.min(d,.44),n=Math.floor((z1-z0)/(bw+.07)),step=(z1-z0)/n;
-  for(let i=0;i<n;i++){const m=box(-5.72,y+.03+h/2,z0+step*(i+.5),.34,h,bw,World.productMats?World.productMats(k,'+x'):World.productMat(k));if(m&&m.rotation){m.rotation.y=(Math.random()-.5)*.06;infoBox(m,k)}}
-  plane(-5.43,y-.035,(z0+z1)/2,1.5,.12,new THREE.MeshBasicMaterial({map:tex(256,20,(c,w,h2)=>{c.fillStyle='#1f2937';c.fillRect(0,0,w,h2);c.fillStyle='#fde047';c.font='bold 14px "Sign Mitr",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(name,w/2,h2/2+1)})}),Math.PI/2)})});
+const shelfL=[];[[0.55,['PSU','PSU'],.485,.303],[1.35,['GPU','GPU'],.485,.303],[2.15,['CPU','RAM'],.27,.295]].forEach(([y,bays,bw,bh])=>{box(-5.72,y,-1.4,.5,.06,4.6,0xd9dce2);
+ bays.forEach((k,b)=>{const z0=b?-1.34:-3.69,z1=b?.89:-1.46,n=Math.floor((z1-z0)/(bw+.07)),step=(z1-z0)/n;
+  for(let i=0;i<n;i++)shelfL.push([k,bw,bh,k=='RAM'?.16:.32,-5.70,y+.03,z0+step*(i+.5),Math.PI/2+(Math.random()-.5)*.08]);
+  plane(-5.43,y-.035,(z0+z1)/2,1.5,.12,new THREE.MeshBasicMaterial({map:tex(256,20,(c,w,h2)=>{c.fillStyle='#1f2937';c.fillRect(0,0,w,h2);c.fillStyle='#fde047';c.font='bold 14px "Sign Mitr",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText({PSU:'พาวเวอร์ซัพพลาย · PSU',GPU:'การ์ดจอ · GPU',CPU:'ซีพียู · CPU',RAM:'แรม · RAM'}[k],w/2,h2/2+1)})}),Math.PI/2)})});
+World.goods('shop',shelfL,scene).forEach(infoBox);
 sign(-5.96,2.95,-1.4,3.4,.5,Math.PI/2,plate('อุปกรณ์ · COMPONENTS',66),1024,150);
 /* ผนังจอขวา */
 [-3.2,-1.4,.4].forEach((z,i)=>{box(5.95,1.85,z,.07,.96,1.6,0x0c0d10);dscr(5.9,1.85,z,1.5,.86,-Math.PI/2)});
@@ -1008,7 +962,7 @@ addEventListener('pointerup',e=>{if(!drag||s.view!='shop'||e.pointerId!==drag.id
  if(r.intersectObject(backDoor,true).length){goWorkshop();return}
  const xb=r.intersectObjects(btns.map(b=>b.g),true).find(h=>h.object.userData.xbtn);if(xb){pressCross();return}
  const ca=cabHit(r);if(ca&&typeof Arcade!='undefined'){Arcade.open(ca);return}
- const ib=r.intersectObjects(infoBox.l||[],false)[0];if(ib&&ib.distance<7)partInfo(ib.object.userData.pk)});let clickT=0;
+ const ib=r.intersectObjects(infoBox.l||[],false)[0];if(ib&&ib.distance<7)partInfo(...ib.object.userData.items[ib.faceIndex/12|0])});let clickT=0;
 /* shelf boxes you can tap: a short card on what the part is and does */
 const PARTINFO=[
  ['🎮','การ์ดจอ','Graphics card (GPU)','วาดภาพทุกอย่างที่เห็นบนจอ ยิ่งแรง เกมยิ่งลื่นและสวย','Draws everything you see on screen; stronger = smoother, prettier games','เหมือนจิตรกรที่วาดภาพให้ 60 รูปต่อวินาที','Like a painter making 60 pictures a second','เสียบช่อง PCIe x16 ช่องบนสุด และต่อสายไฟ PCIe จาก PSU','Goes in the top PCIe x16 slot and needs PCIe power from the PSU'],
@@ -1017,22 +971,21 @@ const PARTINFO=[
  ['💾','เอสเอสดี','Storage (SSD)','เก็บเกม รูป และวินโดวส์ไว้ถาวร ปิดเครื่องก็ไม่หาย','Keeps Windows, games and photos even when the power is off','เหมือนตู้เก็บของ ยิ่งเร็วยิ่งหยิบของได้ไว','Like a cupboard; faster = quicker to fetch things','M.2 เสียบเอียงแล้วกดลง ขันน็อตตัวเล็กยึด','An M.2 drive slides in at an angle, then press down and screw it in'],
  ['🔌','พาวเวอร์ซัพพลาย','Power supply (PSU)','แปลงไฟบ้านเป็นไฟที่ชิ้นส่วนในคอมใช้ได้','Turns wall power into the power every part can use','เหมือนหัวใจที่สูบเลือดไปเลี้ยงทุกอวัยวะ','Like a heart pumping blood to every organ','เลือกวัตต์ให้เหลือเผื่อราว 20–30% จากที่เครื่องใช้จริง','Pick about 20–30% more watts than the build really draws'],
  ['🌀','พัดลม','Case fan','ดูดลมเย็นเข้า เป่าลมร้อนออก ให้เครื่องไม่ร้อนเกิน','Pulls cool air in and pushes hot air out','เหมือนหน้าต่างที่เปิดให้ลมผ่านห้อง','Like opening windows so air flows through a room','ด้านหน้าดูดเข้า ด้านหลัง/บนเป่าออก ดูลูกศรข้างพัดลม','Front fans pull in, rear/top push out; check the arrow on the frame']];
-function partInfo(k){const d=PARTINFO[k%PARTINFO.length];if(!d||typeof modal!='function')return;const m=(typeof World!='undefined'&&World.MODEL||{})[['GPU','CPU','RAM','SSD','PSU','FAN'][k]]||['',''];
+function partInfo(k,i){const d=PARTINFO[['GPU','CPU','RAM','SSD','PSU','FAN'].indexOf(k)];if(!d||typeof modal!='function')return;const m=ProdArt.row(k,i);
  modal(`<h2>${d[0]} ${L([d[1],d[2]])}</h2><div class="speech"><b>${L(['ทำอะไร?','What does it do?'])}</b><br>${L([d[3],d[4]])}</div>
- <p>💡 ${L([d[5],d[6]])}</p><p>🔧 <b>${L(['ตอนประกอบ:','When building:'])}</b> ${L([d[7],d[8]])}</p>${m[0]?`<p style="opacity:.75">📦 ${m[0]} · ${m[1]}</p>`:''}
+ <p>💡 ${L([d[5],d[6]])}</p><p>🔧 <b>${L(['ตอนประกอบ:','When building:'])}</b> ${L([d[7],d[8]])}</p><p style="opacity:.75">📦 ${m[0]} ${m[1]} · ${m[2]}</p>
  <div class="row"><button class="go" onclick="unmodal()">${L(['เข้าใจแล้ว!','Got it!'])}</button></div>`)}
 /* window-shoppers: walk in, stop at a shelf or the showcase, pick a box up and look it over, maybe try a second spot, then leave */
-const BROWSE=[{via:[[-2.4,-3]],at:[-4.7,-2.9],face:-Math.PI/2,k:[4,0,1]},{via:[[-2.4,-3]],at:[-4.7,-1.4],face:-Math.PI/2,k:[4,0,2]},{via:[[-2.4,-3],[-2.4,-.3]],at:[-4.7,.2],face:-Math.PI/2,k:[4,0,2]},
- {via:[[-2.4,-3],[-2.3,2.2]],at:[-3.3,3.3],face:0,k:[4,0,1,2]},{via:[],at:[2.0,-1.9],face:Math.PI/2,k:null}];
-let browseGeo=null;
+const BROWSE=[{via:[[-2.4,-3]],at:[-4.7,-2.9],face:-Math.PI/2,k:['PSU','GPU','CPU']},{via:[[-2.4,-3]],at:[-4.7,-1.4],face:-Math.PI/2,k:['PSU','GPU','RAM']},{via:[[-2.4,-3],[-2.4,-.3]],at:[-4.7,.2],face:-Math.PI/2,k:['PSU','GPU','RAM']},
+ {via:[[-2.4,-3],[-2.3,2.2]],at:[-3.3,3.3],face:0,k:['PSU','GPU','CPU','RAM']},{via:[],at:[2.0,-1.9],face:Math.PI/2,k:null}];
 function browse(){const from=port(false,side()*16,0,8,-1),sg=Math.sign(from.x),p=spawn('look',from.x,from.z),out=()=>{const to=port(false,-sg*16,0,8);return [...EXIT,[to.x,-6.4],[to.x,to.z]]};let left=Math.random()<.45?2:1,prev=null;
  const visit=()=>{if(!s.open){go(p,out(),()=>remove(p));return}const open=BROWSE.filter(b=>b!==prev&&!people.some(o=>o!==p&&o.spot===b)),b=open[(Math.random()*open.length)|0],back=prev?prev.via.slice().reverse():[];prev=p.spot=b;   /* one visitor to a shelf */
   go(p,[...back,...b.via,b.at],()=>{if(!s.open){go(p,[...b.via.slice().reverse(),...out()],()=>remove(p));return}p.face=b.face;let box=null;
-   if(b.k&&typeof World!='undefined'&&World.productMats){browseGeo=browseGeo||new THREE.BoxGeometry(.3,.2,.24);browseGeo.userData.shared=1;box=new THREE.Mesh(browseGeo,World.productMats(b.k[(Math.random()*b.k.length)|0],'+x'));box.position.set(0,.98,.3);box.rotation.y=Math.PI/2;p.f.g.add(box);p.carry=true}
+   if(b.k){const k=pick(b.k),w=k=='CPU'||k=='RAM'?0:1;box=World.boxed(k,Math.random()*16|0,w?.34:.21,w?.2125:.23,w?.2:.14);box.position.set(0,.98,.3);box.rotation.y=Math.PI;p.f.g.add(box);p.carry=true}
    p.mood=Math.random()<.6?'happy':'neutral';setMood(p.f,p.mood);p.mt=6;p.text=b.k?(Math.random()<.5?'🤔':'😍'):'🤩';p.wait=4+Math.random()*3;
-   p.after=()=>{if(box){p.f.g.remove(box);p.carry=false}p.text='';if(!s.open)left=0;if(--left>0)visit();else go(p,[...b.via.slice().reverse(),...out()],()=>remove(p))}})};
+   p.after=()=>{if(box){p.f.g.remove(box);box.geometry.dispose();p.carry=false}p.text='';if(!s.open)left=0;if(--left>0)visit();else go(p,[...b.via.slice().reverse(),...out()],()=>remove(p))}})};
  go(p,[[from.x,-6.3],[sg,-6.2],ENTER[0]],visit)}
-function infoBox(m,k){m.userData.pk=k;(infoBox.l||(infoBox.l=[])).push(m);return m}   /* hoisted: the shelves call it before this line runs */
+function infoBox(m){(infoBox.l||(infoBox.l=[])).push(m)}   /* shelves of boxed parts that explain themselves on a click; hoisted: called before this line runs */
 addEventListener('pointercancel',()=>drag=null);
 cv.addEventListener('wheel',e=>{if(s.view!='shop')return;e.preventDefault();if(pov){pov.dist=clamp((pov.dist||2.6)*(e.deltaY>0?1.12:.89),1.2,6);if(e.deltaY>0&&!pov.third)pov.third=true;else if(e.deltaY<0&&pov.dist<=1.25)pov.third=false;return}goal.r=clamp(goal.r*(e.deltaY>0?1.1:.9),goal.lim[4],goal.lim[5])},{passive:false});
 
@@ -1322,4 +1275,4 @@ function bake(par,same){const by=new Map();par.children.slice().forEach(o=>{cons
 [scene,upper,...ZONES.map(z=>z.g)].forEach(p=>bake(p));
 /* upload every shader and texture once (behind the menu) instead of freezing the first time something comes into view */
 function warm(then){faceClouds(camera);Ahead.ask([scene],scene,camera,()=>{if(Perf.cull)Perf.cull.reset();const off=[],up=upper.visible;upper.visible=true;scene.traverse(o=>{if(o.frustumCulled){o.frustumCulled=false;off.push(o)}});ren.render(scene,camera);off.forEach(o=>o.frustumCulled=true);upper.visible=up;then&&then()})}
-return{ownObst:OBST,jerseyTex,twoFaced,lamps,bake,PRODS,product,pcModel,canStand,giveWay,stride,corner,bodies,strayed,renav,port,tunnelWait,restTime,spawn,remove,animals,pigeons,get occ(){return OCC},intMats,houseMats,SWING,SWAY,DIST,trees,infoBoxes:()=>infoBox.l||[],shadowEvery:4,setMood,infoBox,browse,get cam(){return camera},unglow:g=>g.traverse(o=>{if(o.material)NPCM.delete(o.material)}),addObst:(x,z,r)=>SOB.push([x,z,r]),get sig(){return SIG.st},XW,get cars(){return cars},get sob(){return SOB},warm,anim,goWorkshop,fromWorkshop,respawn,pressCross,get nearBtn(){return !!nearBtn()},get nearPharm(){return !!nearPharm()},heal,hurtFX,figure,randomLook,get nearCab(){const c=nearCab();return c&&c.id},camBtn,enterPOV,exitPOV,togglePOV,get pov(){return pov},newDay,toggleOpen,closeShop,isNight,get hhmm(){return hhmm()},get everyone(){return[...people,sellerP,...KEEPERS]},scene,camera,update,frame,bubbles,queue,arrive,accept,decline,deliver,clear,setView,get view(){return view},people,get zones(){return ZONES},alleys:ALLEYS,door:BDOOR,home:SELL_HOME}})();
+return{ownObst:OBST,jerseyTex,twoFaced,lamps,bake,PRODS,product,pcModel,canStand,giveWay,stride,corner,bodies,strayed,renav,port,tunnelWait,restTime,spawn,remove,animals,pigeons,get occ(){return OCC},intMats,houseMats,SWING,SWAY,DIST,shadowEvery:4,setMood,infoBox,browse,get cam(){return camera},unglow:g=>g.traverse(o=>{if(o.material)NPCM.delete(o.material)}),addObst:(x,z,r)=>SOB.push([x,z,r]),get sig(){return SIG.st},XW,get cars(){return cars},get sob(){return SOB},warm,anim,goWorkshop,fromWorkshop,respawn,pressCross,get nearBtn(){return !!nearBtn()},get nearPharm(){return !!nearPharm()},heal,hurtFX,figure,randomLook,get nearCab(){const c=nearCab();return c&&c.id},camBtn,enterPOV,exitPOV,togglePOV,get pov(){return pov},newDay,toggleOpen,closeShop,isNight,get hhmm(){return hhmm()},get everyone(){return[...people,sellerP,...KEEPERS]},scene,camera,update,frame,bubbles,queue,arrive,accept,decline,deliver,clear,setView,get view(){return view},people,get zones(){return ZONES},alleys:ALLEYS,door:BDOOR,home:SELL_HOME}})();
