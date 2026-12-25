@@ -269,4 +269,33 @@ function counterSet(){const g=new T.Group(),b=bag(),dk='#262b33',mt_='#c9ced6',c
 /* a neon sign you can read: bent glass letters on a dark plate, with its glow drawn in */
 function neonSign(txt,col,w,h){const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*h/w);const x=c.getContext('2d'),W=c.width,H=c.height,r=H*.16;x.fillStyle='#171a21';x.beginPath();x.moveTo(r,0);x.arcTo(W,0,W,H,r);x.arcTo(W,H,0,H,r);x.arcTo(0,H,0,0,r);x.arcTo(0,0,W,0,r);x.fill();let f=H*.56;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';do{x.font=`700 ${f}px Kanit,"Sign Mitr",sans-serif`;f*=.95}while(x.measureText(txt).width>W*.86);
  x.shadowColor=col;x.strokeStyle=col;for(const [b,l] of [[H*.34,H*.05],[H*.16,H*.05],[H*.07,H*.052]]){x.shadowBlur=b;x.lineWidth=l;x.strokeText(txt,W/2,H*.53)}x.shadowBlur=0;x.lineWidth=H*.016;x.strokeStyle='#fffdf8';x.strokeText(txt,W/2,H*.53);x.lineWidth=H*.012;x.strokeStyle=col;x.shadowColor=col;x.shadowBlur=H*.12;x.strokeRect(H*.09,H*.09,W-H*.18,H*.82);const t=new T.CanvasTexture(c);t.anisotropy=4;const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,transparent:true}));return m}
-return{matIn,tools,counterSet,neonSign,arcade,shrineModel,plant,join,plantGeo,bush,broad,tuft,smallPot,binGeo,acGeo,clothGeo,mesh,mat,geo,bag,put,rbox,lathe,leaf}})();
+
+/* ---------- the door between the shop and the workshop, the same on both sides ----------
+   A painted door with an arched window, brass fittings, a trim with a cornice, a mat and an enamel sign. 12.7 units high, back at z = 0, opens towards +z.
+   o: name [th,en], icon(c) on the sign (76 px about 0,0), plate, view(c,w,h) what shows through the glass. One mesh for what stands still, one for the leaf */
+function door(o,g=new T.Group()){const P=put,R=rbox,Cy=T.CylinderGeometry,ctex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return new T.CanvasTexture(c)},trim='#ead9bb',trim2='#d3bd97',paint='#2f7d74',deep='#245f59',lite='#3a8f85',brass='#d9ac4f',brass2='#b58732';
+ const mk=(b_,par)=>{const m=new T.Mesh(geo(b_),matIn);m.castShadow=m.receiveShadow=true;par.add(m);return m};
+ const arch=(w,y0,y1,rev)=>{const s=rev?new T.Path():new T.Shape(),r=w/2;s.moveTo(-r,y0);s.lineTo(r,y0);s.lineTo(r,y1-r);s.absarc(0,y1-r,r,0,PI,false);s.lineTo(-r,y0);return s},rect=(w,h,rev)=>{const s=rev?new T.Path():new T.Shape();s.moveTo(-w/2,-h/2);s.lineTo(w/2,-h/2);s.lineTo(w/2,h/2);s.lineTo(-w/2,h/2);s.lineTo(-w/2,-h/2);return s};
+ const cut=(q,i,d,bev=0)=>{q.holes.push(i);return new T.ExtrudeGeometry(q,{depth:d-bev*2,bevelEnabled:!!bev,bevelThickness:bev,bevelSize:bev,bevelOffset:-bev,bevelSegments:2,curveSegments:20}).translate(0,0,bev)};
+ /* trim, step, mat */
+ const b=bag();[-1,1].forEach(e=>{P(b,R(.44,12.95,.42,.08),trim,e*2.64,6.48,.12);P(b,R(.18,11.2,.12,.05),trim2,e*2.64,6.9,.36);P(b,R(.54,1.05,.52,.08),trim,e*2.66,.53,.14)});
+ P(b,R(5.76,.62,.46,.08),trim,0,13.08,.14);P(b,R(5.2,.24,.12,.05),trim2,0,13.08,.40);P(b,R(6.0,.20,.66,.07),trim,0,13.47,.20);P(b,new T.BoxGeometry(4.9,.10,.5),'#6b4a2e',0,.05,.2);
+ P(b,R(4.5,.09,2.1,.04),'#a9814f',0,.045,1.75);P(b,R(4.1,.03,1.7,.012),'#8a6437',0,.095,1.75);[-1,1].forEach(e=>P(b,new T.BoxGeometry(4.1,.02,.10),'#e7d3a6',0,.112,1.75+e*.62));
+ /* the sign: an enamel board on two brass arms */
+ P(b,R(5.9,1.30,.20,.16),deep,0,14.55,.34);[-1,1].forEach(e=>{P(b,new Cy(.06,.06,.45,10),brass2,e*2.3,14.55,.06,PI/2);P(b,new T.SphereGeometry(.09,12,8),brass,e*2.72,14.55,.46)});mk(b,g);
+ const tx=(w,h,W,H,fn,x,y,z,par)=>{const m=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map:ctex(w,h,fn),transparent:true}));m.material.map.anisotropy=4;m.position.set(x,y,z);par.add(m);return m},word=(c,s_,x,y,f,k,w)=>{c.font=f+` ${World.FT}`;c.fillStyle=k;c.textAlign='center';c.textBaseline='middle';c.fillText(s_,x,y,w)};
+ tx(768,160,5.6,1.166,(c,w,h)=>{c.strokeStyle='#e8c878';c.lineWidth=5;c.beginPath();c.moveTo(30,8);c.arcTo(w-8,8,w-8,h-8,24);c.arcTo(w-8,h-8,8,h-8,24);c.arcTo(8,h-8,8,8,24);c.arcTo(8,8,w-8,8,24);c.closePath();c.stroke();
+  c.save();c.translate(92,h/2+2);o.icon(c);c.restore();word(c,o.name[0],w/2+48,h*.41,'700 66px','#fff4dc',470);word(c,o.name[1],w/2+48,h*.78,'500 30px','#e8c878',400)},0,14.55,.45,g);
+ /* what one sees through the glass, and behind the open door */
+ const view=new T.Mesh(new T.PlaneGeometry(4.9,12.8),new T.MeshBasicMaterial({map:ctex(256,672,o.view)}));view.position.set(0,6.42,.02);g.add(view);
+ /* the leaf, hinged on the left */
+ const hinge=new T.Group();hinge.position.set(-2.4,0,.15);g.add(hinge);const d=bag(),X=2.4;{const q=new T.Shape();q.moveTo(-2.36,.12);q.lineTo(2.36,.12);q.lineTo(2.36,12.74);q.lineTo(-2.36,12.74);q.lineTo(-2.36,.12);P(d,cut(q,arch(2.96,7.55,11.95,1),.26,.03),paint,X,0,0)}
+ P(d,cut(arch(3.52,7.24,12.23),arch(2.90,7.60,11.90,1),.16,.045),trim,X,0,.22);[[.13,4.3,0,9.75],[2.95,.13,0,8.85],[2.95,.13,0,10.35]].forEach(([w,h,x,y])=>P(d,R(w,h,.12,.03),trim,X+x,y,.17));
+ [-1.05,1.05].forEach(e=>{P(d,cut(rect(1.80,3.05),rect(1.44,2.69,1),.12,.04),lite,X+e,3.35,.24);P(d,new T.BoxGeometry(1.46,2.71,.02),deep,X+e,3.35,.262);P(d,R(1.16,2.41,.12,.05),lite,X+e,3.35,.29)});
+ P(d,R(2.7,.92,.08,.07),brass,X-.42,5.95,.29);[-1.22,1.22].forEach(e=>P(d,new T.SphereGeometry(.05,10,8),brass2,X-.42+e,5.95,.34,0,0,0,1,1,.6));P(d,R(4.3,.92,.05,.05),brass,X,.80,.28);[-2,2].forEach(e=>[-.3,.3].forEach(q=>P(d,new T.SphereGeometry(.045,8,6),brass2,X+e,.80+q,.31,0,0,0,1,1,.6)));
+ /* lever on a long plate */P(d,R(.36,1.5,.07,.10),brass,4.32,5.75,.29);P(d,new Cy(.13,.13,.20,16).rotateX(PI/2),brass2,4.32,6.0,.40);P(d,R(1.0,.16,.15,.07),brass,3.95,6.0,.54);P(d,new Cy(.06,.06,.03,12).rotateX(PI/2),'#3a2a12',4.32,5.42,.33);P(d,new T.BoxGeometry(.05,.16,.03),'#3a2a12',4.32,5.33,.33);
+ [2.2,6.6,11.2].forEach(y=>{P(d,new Cy(.10,.10,.75,12),brass2,.02,y,.27);[-.41,.41].forEach(q=>P(d,new T.SphereGeometry(.10,10,8),brass,.02,y+q,.27))});mk(d,hinge);
+ tx(384,120,2.3,.72,(c,w,h)=>word(c,o.plate,w/2,h/2+3,'700 78px','#4a2f0c',w-24),X-.42,5.95,.335,hinge);
+ const shine=tx(128,192,2.9,4.35,(c,w,h)=>{c.fillStyle='rgba(255,255,255,.20)';c.beginPath();c.moveTo(4,h*.94);c.lineTo(w*.52,h*.10);c.lineTo(w*.72,h*.14);c.lineTo(w*.22,h*.94);c.fill();c.fillStyle='rgba(255,255,255,.12)';c.beginPath();c.moveTo(w*.62,h*.94);c.lineTo(w*.95,h*.38);c.lineTo(w*.97,h*.52);c.lineTo(w*.74,h*.94);c.fill()},X,9.74,.10,hinge);shine.renderOrder=1;
+ g.userData={hinge,open:0,view};return g}
+return{door,matIn,tools,counterSet,neonSign,arcade,shrineModel,plant,join,plantGeo,bush,broad,tuft,smallPot,binGeo,acGeo,clothGeo,mesh,mat,geo,bag,put,rbox,lathe,leaf}})();
