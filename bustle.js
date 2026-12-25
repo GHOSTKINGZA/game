@@ -133,7 +133,7 @@ function rideTick(dt){const sig=Shop.sig,XW=Shop.XW,pv=Shop.pov&&Shop.pov.p&&Sho
   if(XW&&sig!='car'){const dist=(XW.stop[r.d>0?0:1]-front)*r.d;if(dist>-.2&&dist<10&&!(sig=='yellow'&&dist<1))want=Math.min(want,Math.max(0,(dist-.1)*1.4))}
   if(pv&&Math.abs(pv.z-g.position.z)<.9){const gap=(pv.x-g.position.x)*r.d;if(gap>0&&gap<4)want=Math.min(want,Math.max(0,(gap-1.3)*2))}   /* stop for a person in the lane */
   for(const o of riders){if(o===r||o.d!==r.d)continue;const gap=(o.g.position.x-g.position.x)*r.d;if(gap>0&&gap<6)want=Math.min(want,Math.max(0,(gap-1.9)*1.5))}   /* keep a gap to the bike ahead */
-  r.sp+=(want-r.sp)*Math.min(1,dt*(want<r.sp?4:1.5));g.position.x+=r.d*r.sp*dt;if(Math.abs(g.position.x)>56){g.position.x=-r.d*56;r.wait=Shop.restTime()}
+  r.sp+=(want-r.sp)*Math.min(1,dt*(want<r.sp?4:1.5));g.position.x+=r.d*r.sp*dt;if(Math.abs(g.position.x)>75){g.position.x=-r.d*75;r.wait=Shop.restTime()}
   g.wheels.forEach(w=>w.rotation.z+=r.sp*dt/.27);
   /* the rider lives: road bumps, leaning, looking about, bracing when braking, a foot down at the lights */
   const T=r.T=(r.T||Math.random()*9)+dt,f=g.rf,brk=Math.max(0,Math.min(1,(r.sp-want)*.6)),stop=r.stp=(r.stp||0)+((r.sp<.25?1:0)-(r.stp||0))*Math.min(1,dt*4),mv=Math.min(1,r.sp/4);g.position.y=Math.abs(Math.sin(T*9))*.008*mv;g.rotation.x=Math.sin(T*1.3)*.035*mv+stop*.05;

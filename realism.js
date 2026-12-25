@@ -195,10 +195,10 @@ function shopDecor(){if(typeof Shop=='undefined'||!Shop.scene||Shop.scene.userDa
  /* counter top: register, bell, tip jar, tablet, succulent, mug */
  {const mk=(geo,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=true;S.add(o);return o},top=1.08,dk=mt(0x20242d,{roughness:.5}),mtl=mt(0xc9ced8,{metalness:.6,roughness:.3});
   const cs=Props.counterSet();cs.position.set(1.2,top,1.74);S.add(cs)}
- /* tables: price cards + a keyboard & mouse at the demo PC */
+ /* tables: price cards */
  {const card=(x,z,t,ry=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.26,.17),new THREE.MeshBasicMaterial({map:T(128,84,(c,w,h)=>{c.fillStyle='#fff8e0';c.fillRect(0,0,w,h);c.fillStyle='#b3121f';c.fillRect(0,0,w,18);c.fillStyle='#1d1a33';c.font='bold 40px "Sign Mitr",sans-serif';c.textAlign='center';c.fillText(t,w/2,64)})}));m.position.set(x,.84,z);m.rotation.set(-.3,ry,0);S.add(m);bx(.01,.1,.01,0x333333,x,.8,z-.01)};
   [-4.1,-2.7].forEach((x,i)=>card(x,-3.85,['฿24K','฿35K'][i],Math.PI));[2.7,4.1].forEach((x,i)=>card(x,-3.85,['฿42K','฿59K'][i],Math.PI));
-  bx(.5,.025,.17,0x1a1d24,-2.45,.775,1.28);bx(.07,.03,.1,0x1a1d24,-2.0,.78,1.3)}
+  }
  /* stacked PC cartons, floor lamp, wall clock */
  {const carton=(x,y,z,ry,w,h,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85,emissive:0x222222,map:T(128,128,(c,cw,ch)=>{c.fillStyle='#c9a56b';c.fillRect(0,0,cw,ch);c.fillStyle='#8a6a3a';c.fillRect(0,ch/2-5,cw,10);c.fillStyle='#b3121f';c.fillRect(12,12,60,26);c.fillStyle='#fff';c.font='bold 20px "Sign Mitr",sans-serif';c.fillText('PC',24,32);c.fillStyle='rgba(0,0,0,.25)';for(let i=0;i<4;i++)c.fillRect(12,ch-50+i*9,70-i*8,3)})}));m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=true;S.add(m)};
   if(window.Look&&Look.fest){carton(3.6,.4,3.78,-.08,.7,.8,.5);carton(3.62,1.1,3.78,.07,.62,.6,.46)}else{carton(4.5,.4,3.6,.1,.7,.8,.5);carton(3.8,.4,3.7,-.15,.7,.8,.5);carton(4.15,1.1,3.65,.05,.7,.6,.5)}   /* at Christmas the tree needs that corner */
