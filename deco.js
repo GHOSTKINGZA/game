@@ -38,10 +38,10 @@ function mascot(o){const g=grp(o.x,o.y,o.z,o.ry);g.scale.setScalar(o.s);const bo
  const eyeM=new THREE.MeshStandardMaterial({color:0x17131b,emissive:o.eye,emissiveIntensity:.2,roughness:.12}),eyes=[-1,1].map(s=>{const e=new THREE.Group();e.position.set(s*.235,.035,pen?.555:.525);e.rotation.y=s*.30;head.add(e);const m=new THREE.Mesh(Sp,eyeM);m.scale.set(.082,.108,.045);e.add(m);const h=Props.bag();el(h,'#ffffff',.026,.042,.040,.028,.034,.012);el(h,'#ffffff',-.028,-.038,.040,.014,.016,.010);const q=new THREE.Mesh(Props.geo(h),new THREE.MeshBasicMaterial({vertexColors:true}));e.add(q);return e});
  if(cat||bear){const tail=new THREE.Group();tail.position.set(0,.25,-.55);body.add(tail);const t=Props.bag();if(cat){for(let i=0;i<9;i++)el(t,i>6?B_:i%3==2?dkr:A,Math.sin(i*.28)*.10,i*.115,-.10-Math.sin(i*.35)*.14,.115-.003*i,.10,.115-.003*i)}else el(t,A,0,0,0,.17,.17,.17);mk(t,tail);o.tail=tail}
  const m={g,body,head,arms,eyes,eyeM,o,hop:0,look:0,base:o.ry,name:o.name,lines:o.lines};g.traverse(x=>x.userData.click=()=>poke(m));clickers.push(g);mascots.push(m);return m}
-mascot({x:-8.5,y:TOP,z:-3.9,ry:.42,s:.98,kind:'coon',col:0xb99a7c,col2:0xf3e6d3,eye:0x38bdf8,tag:'RAM-RAM',name:'แรมแรม',lines:[['แรมแรมขอเตือน: แรม 2 แท่งให้ใส่ช่อง 2 กับ 4 นะ','Ram-Ram says: two sticks go in slots 2 and 4'],['อย่าลืมเสียบสาย EPS 8 พินด้วยล่ะ','Don\'t forget the 8-pin EPS cable']]});
-mascot({x:-6.95,y:TOP,z:-4.4,ry:.25,s:.84,kind:'peng',col:0x3a4a63,col2:0xf8fafc,eye:0xf472b6,tag:'PIXEL',name:'พิกเซล',lines:[['พิกเซลชอบไฟ RGB ที่สุดเลย!','Pixel loves RGB lights!'],['ซิลิโคนแค่เม็ดถั่วก็พอนะ','A pea of thermal paste is enough']]});
-const big=mascot({x:-15.2,y:F,z:-8.4,ry:.6,s:2.35,kind:'cat',col:0xe99146,col2:0xfcebd2,eye:0x4ade80,tag:'O.C.',name:'โอเวอร์คล็อก',lines:[['โอเวอร์คล็อกเฝ้าร้านตอนกลางคืนเอง','Overclock guards the shop at night'],['เมี้ยว… ประกอบเสร็จแล้วกดเปิดเครื่องสิ','Meow… done? Press power!']]});
-const BIG_SPOTS=[[-15.2,-8.4,.6],[-14.2,.8,1.1],[-13.6,-9.2,.4]];let bigSpot=0;
+mascot({x:-7.45,y:TOP,z:2.5,ry:.4,s:.95,kind:'coon',col:0xb99a7c,col2:0xf3e6d3,eye:0x38bdf8,tag:'RAM-RAM',name:'แรมแรม',lines:[['แรมแรมขอเตือน: แรม 2 แท่งให้ใส่ช่อง 2 กับ 4 นะ','Ram-Ram says: two sticks go in slots 2 and 4'],['อย่าลืมเสียบสาย EPS 8 พินด้วยล่ะ','Don\'t forget the 8-pin EPS cable']]});
+mascot({x:-6.88,y:TOP,z:-4.4,ry:.25,s:.84,kind:'peng',col:0x3a4a63,col2:0xf8fafc,eye:0xf472b6,tag:'PIXEL',name:'พิกเซล',lines:[['พิกเซลชอบไฟ RGB ที่สุดเลย!','Pixel loves RGB lights!'],['ซิลิโคนแค่เม็ดถั่วก็พอนะ','A pea of thermal paste is enough']]});
+const big=mascot({x:-8.55,y:TOP,z:-3.95,ry:.42,s:1.08,kind:'cat',col:0xe99146,col2:0xfcebd2,eye:0x4ade80,tag:'O.C.',name:'โอเวอร์คล็อก',lines:[['โอเวอร์คล็อกเฝ้าร้านตอนกลางคืนเอง','Overclock guards the shop at night'],['เมี้ยว… ประกอบเสร็จแล้วกดเปิดเครื่องสิ','Meow… done? Press power!']]});
+const BIG_TURN=[.42,1.15,-.4];let bigTurn=0;   /* it sits on the workbench; at night it has turned round whenever you look again */
 function poke(m){m.hop=.7;const night=!!s.dim;
  if(night){m.flare=1.2;if(typeof FX!='undefined'&&FX.hiss){m.o.kind=='cat'?(FX.hiss(),setTimeout(FX.meow,520)):FX.hiss()}else[180,140,110].forEach((f,i)=>tone(f,.18,'sawtooth',.06,i*.08));say2('👀 '+m.name+' จ้องมองคุณในความมืด…','👀 '+(m.name)+' is staring at you in the dark…');
   if(Settings.st.fx){const f=$('flash');if(f){f.className='on';setTimeout(()=>f.className='',120)}}}
@@ -75,7 +75,7 @@ let fanOn=true,fanSpin=0;
  S(rotor,0,0,.05,.15,0x1f2937);items.fan.userData={head,rotor};g.traverse(x=>x.userData.click=()=>{fanOn=!fanOn;tone(fanOn?700:400,.05,'square',.04);say2(fanOn?'🌀 เปิดพัดลม':'🌀 ปิดพัดลม',fanOn?'🌀 Fan on':'🌀 Fan off')});clickers.push(g)}
 
 /* ---------- นาฬิกาแขวน (บอกเวลาในเกม) ---------- */
-{const g=items.clock=grp(-14.5,5.2,-11.85);const face=new THREE.Mesh(new THREE.CircleGeometry(1.3,40),new THREE.MeshStandardMaterial({map:ctex(256,256,(c,w)=>{c.fillStyle='#fff';c.beginPath();c.arc(128,128,124,0,7);c.fill();c.lineWidth=14;c.strokeStyle='#111827';c.stroke();
+{const g=items.clock=grp(-14.15,5.2,-11.85);const face=new THREE.Mesh(new THREE.CircleGeometry(1.3,40),new THREE.MeshStandardMaterial({map:ctex(256,256,(c,w)=>{c.fillStyle='#fff';c.beginPath();c.arc(128,128,124,0,7);c.fill();c.lineWidth=14;c.strokeStyle='#111827';c.stroke();
   c.fillStyle='#111827';c.font='bold 28px "Sign Mitr",sans-serif';c.textAlign='center';c.textBaseline='middle';for(let i=1;i<=12;i++){const a=i/12*Math.PI*2;c.fillText(i,128+Math.sin(a)*92,128-Math.cos(a)*92)}c.fillStyle='#b3121f';c.font='bold 18px "Sign Mitr",sans-serif';c.fillText('.COM',128,170)}),roughness:.6}));g.add(face);
  const hand=(len,w,col)=>{const p=new THREE.Group();p.position.z=.03;g.add(p);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,len),new THREE.MeshBasicMaterial({color:col}));m.position.y=len/2-.1;p.add(m);return p};
  items.clock.userData={h:hand(.7,.09,0x111827),m:hand(1.05,.06,0x111827),sec:hand(1.1,.025,0xe11d48)}}
@@ -91,18 +91,43 @@ const leds=[];let ledI;const ledC=new THREE.Color();
 const neons=[];
 function neon(x,y,z,ry,w,h,txt,col){const p=Props.neonSign(txt,col,w,h);p.position.set(x,y,z);p.rotation.y=ry;sc.add(p);neons.push(p.material);return p}
 neon(14.5,5.2,-11.8,0,6,1.5,'LEVEL UP','#f472b6');neon(-21.85,5.9,9,Math.PI/2,6,1.4,'GAME ON','#22d3ee');neon(21.85,5.3,6.2,-Math.PI/2,6,1.4,'OPEN 24/7','#a3e635');
-[[-14.5,1.2,'#7c3aed','NIGHT SHIFT','มาสคอตเฝ้าร้าน'],[14.5,1.6,'#0ea5e9','BUILD · BOOT · PLAY','ประกอบเอง ภูมิใจเอง']].forEach(([x,y,col,a,b])=>{const g=grp(x,y,-11.88);B(g,0,0,0,3.4,4.4,.08,mat(0x111111));
+[[-14.15,1.2,'#7c3aed','NIGHT SHIFT','มาสคอตเฝ้าร้าน'],[14.5,1.6,'#0ea5e9','BUILD · BOOT · PLAY','ประกอบเอง ภูมิใจเอง']].forEach(([x,y,col,a,b])=>{const g=grp(x,y,-11.88);B(g,0,0,0,3.4,4.4,.08,mat(0x111111));
  const p=new THREE.Mesh(new THREE.PlaneGeometry(3.1,4.1),new THREE.MeshStandardMaterial({map:ctex(310,410,(c,w,h)=>{const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,col);gr.addColorStop(1,'#0f172a');c.fillStyle=gr;c.fillRect(0,0,w,h);
   c.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<12;i++){c.beginPath();c.arc(Math.random()*w,Math.random()*h*.6,8+Math.random()*30,0,7);c.fill()}
   c.fillStyle='#fff';c.textAlign='center';c.font='900 34px "Sign Mitr",sans-serif';c.fillText(a,w/2,h-120,w-28);c.font='bold 22px "Sign Mitr",sans-serif';c.fillText(b,w/2,h-80);c.font='60px "Sign Mitr",sans-serif';c.fillText(x<0?'🌙':'🛠',w/2,140)}),roughness:.7}));p.position.z=.05;g.add(p)});
 [[-12.3,-9.7,'broad','clay',4.4],[11.9,-10.2,'cone','stone',3.6]].forEach(([x,z,k,q,sz])=>{const m=Props.mesh(Props.plantGeo(k,q),{material:Props.matIn});m.position.set(x,F,z);m.scale.setScalar(sz);sc.add(m)})
 
 /* ---------- ประตูกลับหน้าร้าน (ผนังหลังซ้าย) ---------- */
-{const g=items.door=grp(-18.8,F,-11.85);const fr=mat(0x3b2a1e,{roughness:.6});B(g,-2.6,6.6,0,.4,13.2,.4,fr);B(g,2.6,6.6,0,.4,13.2,.4,fr);B(g,0,13.3,0,5.6,.4,.4,fr);
- const hinge=new THREE.Group();hinge.position.set(-2.4,0,.15);g.add(hinge);
- const pm=World.doorMat('หน้าร้าน',12.8/4.8);
-  B(hinge,2.4,6.4,0,4.8,12.8,.3,pm);{const bk=new THREE.Mesh(new THREE.PlaneGeometry(4.9,12.9),new THREE.MeshBasicMaterial({color:0x000000}));bk.position.set(0,6.45,.02);g.add(bk)}{const brass=mat(0xd4af37,{metalness:.85,roughness:.25});B(hinge,4.25,4.95,.2,.42,1.5,.1,brass);S(hinge,4.25,5.3,.38,.16,brass);B(hinge,3.75,5.3,.45,1.15,.2,.16,brass)}items.door.userData={hinge,open:0};
- const sgn=new THREE.Mesh(new THREE.PlaneGeometry(6,1.3),new THREE.MeshBasicMaterial({map:ctex(512,110,(c,w,h)=>{c.fillStyle='#14181f';c.fillRect(0,0,w,h);c.fillStyle='#4fd1c5';c.font='bold 52px "Sign Mitr",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('🚪 ไปหน้าร้าน →',w/2,h/2)})}));sgn.position.set(0,14.4,.25);g.add(sgn);
+/* a painted door with an arched window you can see the shop through, brass fittings, a trim with a cornice, a mat, and a sign above. One mesh for what stands still, one for the leaf */
+{const g=items.door=grp(-18.8,F,-11.85),P=Props.put,R=Props.rbox,PI=Math.PI,La=Props.lathe,Cy=THREE.CylinderGeometry,trim='#ead9bb',trim2='#d3bd97',paint='#2f7d74',deep='#245f59',lite='#3a8f85',brass='#d9ac4f',brass2='#b58732';
+ const mk=(b,par)=>{const m=new THREE.Mesh(Props.geo(b),Props.matIn);m.castShadow=m.receiveShadow=true;par.add(m);return m};
+ const arch=(w,y0,y1,rev)=>{const s=rev?new THREE.Path():new THREE.Shape(),r=w/2;s.moveTo(-r,y0);s.lineTo(r,y0);s.lineTo(r,y1-r);s.absarc(0,y1-r,r,0,PI,false);s.lineTo(-r,y0);return s},rect=(w,h,rev)=>{const s=rev?new THREE.Path():new THREE.Shape();s.moveTo(-w/2,-h/2);s.lineTo(w/2,-h/2);s.lineTo(w/2,h/2);s.lineTo(-w/2,h/2);s.lineTo(-w/2,-h/2);return s};
+ const cut=(o,i,d,bev=0)=>{o.holes.push(i);return new THREE.ExtrudeGeometry(o,{depth:d-bev*2,bevelEnabled:!!bev,bevelThickness:bev,bevelSize:bev,bevelOffset:-bev,bevelSegments:2,curveSegments:20}).translate(0,0,bev)};
+ /* trim, step, mat */
+ const b=Props.bag();[-1,1].forEach(e=>{P(b,R(.44,12.95,.42,.08),trim,e*2.64,6.48,.12);P(b,R(.18,11.2,.12,.05),trim2,e*2.64,6.9,.36);P(b,R(.54,1.05,.52,.08),trim,e*2.66,.53,.14)});
+ P(b,R(5.76,.62,.46,.08),trim,0,13.08,.14);P(b,R(5.2,.24,.12,.05),trim2,0,13.08,.40);P(b,R(6.0,.20,.66,.07),trim,0,13.47,.20);P(b,new THREE.BoxGeometry(4.9,.10,.5),'#6b4a2e',0,.05,.2);
+ P(b,R(4.5,.09,2.1,.04),'#a9814f',0,.045,1.75);P(b,R(4.1,.03,1.7,.012),'#8a6437',0,.095,1.75);[-1,1].forEach(e=>P(b,new THREE.BoxGeometry(4.1,.02,.10),'#e7d3a6',0,.112,1.75+e*.62));
+ /* the sign: an enamel board on two brass arms */
+ P(b,R(5.9,1.30,.20,.16),deep,0,14.55,.34);[-1,1].forEach(e=>{P(b,new Cy(.06,.06,.45,10),brass2,e*2.3,14.55,.06,PI/2);P(b,new THREE.SphereGeometry(.09,12,8),brass,e*2.72,14.55,.46)});mk(b,g);
+ const tx=(w,h,W,H,fn,x,y,z,par)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:ctex(w,h,fn),transparent:true}));m.material.map.anisotropy=4;m.position.set(x,y,z);par.add(m);return m},word=(c,s_,x,y,f,k,w)=>{c.font=f+` ${World.FT}`;c.fillStyle=k;c.textAlign='center';c.textBaseline='middle';c.fillText(s_,x,y,w)};
+ tx(768,160,5.6,1.166,(c,w,h)=>{c.strokeStyle='#e8c878';c.lineWidth=5;c.beginPath();c.moveTo(30,8);c.arcTo(w-8,8,w-8,h-8,24);c.arcTo(w-8,h-8,8,h-8,24);c.arcTo(8,h-8,8,8,24);c.arcTo(8,8,w-8,8,24);c.closePath();c.stroke();
+  /* a little shop front */c.save();c.translate(92,h/2+2);c.fillStyle='#fff4dc';c.fillRect(-38,-6,76,44);c.fillStyle='#245f59';c.fillRect(-28,6,24,18);c.fillRect(6,6,20,32);for(let i=0;i<5;i++){c.fillStyle=i%2?'#fff4dc':'#e4664f';c.beginPath();c.moveTo(-42+i*16.8,-36);c.lineTo(-25.2+i*16.8,-36);c.lineTo(-25.2+i*16.8,-10);c.arc(-33.6+i*16.8,-10,8.4,0,PI);c.closePath();c.fill()}c.restore();
+  word(c,'ไปหน้าร้าน',w/2+48,h*.41,'700 66px','#fff4dc',470);word(c,'To the shop',w/2+48,h*.78,'500 30px','#e8c878',400)},0,14.55,.45,g);
+ /* what one sees through the glass, and behind the open door: our shop, warm and out of focus */
+ const view=new THREE.Mesh(new THREE.PlaneGeometry(4.9,12.8),new THREE.MeshBasicMaterial({map:ctex(256,672,(c,w,h)=>{const q=c.createLinearGradient(0,0,0,h);[['#ffe2ac',0],['#ffd08a',.42],['#d99a5a',.66],['#7a4a2c',.70],['#a87044',1]].forEach(([k,p])=>q.addColorStop(p,k));c.fillStyle=q;c.fillRect(0,0,w,h);
+  c.fillStyle='#fff3cf';c.fillRect(66,h*.30,124,h*.27);c.fillStyle='#d9483b';c.fillRect(54,h*.27,148,h*.045);c.fillStyle='#bfe0ea';c.fillRect(74,h*.33,50,h*.20);c.fillRect(132,h*.33,50,h*.20);
+  for(let r=0;r<5;r++){[0,1].forEach(e=>{const X=e?w-52:0;c.fillStyle='#8a5a34';c.fillRect(X,h*(.24+r*.085),52,6);['#e4664f','#4a86c5','#58a06e','#f0b545'].forEach((k,i)=>{c.fillStyle=k;c.fillRect(X+4+i*12,h*(.24+r*.085)-24,10,24)})})}
+  for(let i=0;i<9;i++){const x=16+i*28,y=h*(.13+.018*Math.sin(i*1.6)),G=c.createRadialGradient(x,y,0,x,y,16);G.addColorStop(0,'#fffbe6');G.addColorStop(.35,'#ffe9a8cc');G.addColorStop(1,'#ffe9a800');c.fillStyle=G;c.fillRect(x-16,y-16,32,32)}})}));view.position.set(0,6.42,.02);g.add(view);
+ /* the leaf, hinged on the left */
+ const hinge=new THREE.Group();hinge.position.set(-2.4,0,.15);g.add(hinge);const d=Props.bag(),X=2.4;{const o=new THREE.Shape();o.moveTo(-2.36,.12);o.lineTo(2.36,.12);o.lineTo(2.36,12.74);o.lineTo(-2.36,12.74);o.lineTo(-2.36,.12);P(d,cut(o,arch(2.96,7.55,11.95,1),.26,.03),paint,X,0,0)}
+ P(d,cut(arch(3.52,7.24,12.23),arch(2.90,7.60,11.90,1),.16,.045),trim,X,0,.22);[[.13,4.3,0,9.75],[2.95,.13,0,8.85],[2.95,.13,0,10.35]].forEach(([w,h,x,y])=>P(d,R(w,h,.12,.03),trim,X+x,y,.17));
+ [-1.05,1.05].forEach(e=>{P(d,cut(rect(1.80,3.05),rect(1.44,2.69,1),.12,.04),lite,X+e,3.35,.24);P(d,new THREE.BoxGeometry(1.46,2.71,.02),deep,X+e,3.35,.262);P(d,R(1.16,2.41,.12,.05),lite,X+e,3.35,.29)});
+ P(d,R(2.7,.92,.08,.07),brass,X-.42,5.95,.29);[-1.22,1.22].forEach(e=>P(d,new THREE.SphereGeometry(.05,10,8),brass2,X-.42+e,5.95,.34,0,0,0,1,1,.6));P(d,R(4.3,.92,.05,.05),brass,X,.80,.28);[-2,2].forEach(e=>[-.3,.3].forEach(q=>P(d,new THREE.SphereGeometry(.045,8,6),brass2,X+e,.80+q,.31,0,0,0,1,1,.6)));
+ /* lever on a long plate */P(d,R(.36,1.5,.07,.10),brass,4.32,5.75,.29);P(d,new Cy(.13,.13,.20,16).rotateX(PI/2),brass2,4.32,6.0,.40);P(d,R(1.0,.16,.15,.07),brass,3.95,6.0,.54);P(d,new Cy(.06,.06,.03,12).rotateX(PI/2),'#3a2a12',4.32,5.42,.33);P(d,new THREE.BoxGeometry(.05,.16,.03),'#3a2a12',4.32,5.33,.33);
+ [2.2,6.6,11.2].forEach(y=>{P(d,new Cy(.10,.10,.75,12),brass2,.02,y,.27);[-.41,.41].forEach(q=>P(d,new THREE.SphereGeometry(.10,10,8),brass,.02,y+q,.27))});mk(d,hinge);
+ tx(384,120,2.3,.72,(c,w,h)=>word(c,'หน้าร้าน',w/2,h/2+3,'700 78px','#4a2f0c',w-24),X-.42,5.95,.335,hinge);
+ const shine=tx(128,192,2.9,4.35,(c,w,h)=>{c.fillStyle='rgba(255,255,255,.20)';c.beginPath();c.moveTo(4,h*.94);c.lineTo(w*.52,h*.10);c.lineTo(w*.72,h*.14);c.lineTo(w*.22,h*.94);c.fill();c.fillStyle='rgba(255,255,255,.12)';c.beginPath();c.moveTo(w*.62,h*.94);c.lineTo(w*.95,h*.38);c.lineTo(w*.97,h*.52);c.lineTo(w*.74,h*.94);c.fill()},X,9.74,.10,hinge);shine.renderOrder=1;
+ items.door.userData={hinge,open:0,view};
  g.traverse(x=>x.userData.click=()=>{items.door.userData.until=performance.now()+1500;if(typeof Shop!='undefined')Shop.fromWorkshop()});clickers.push(g)}
 /* ---------- คลิกของในห้อง ---------- */
 let down=null;
@@ -139,13 +164,13 @@ function frame(dt,T){const night=!!s.dim;if(window.Den)Den.tick();camKeys(dt);tr
   let want=0;if(night){v.copy(cam.position);g.worldToLocal(v);want=Math.max(-1.2,Math.min(1.2,Math.atan2(v.x,v.z)))}
   m.look+=(want-m.look)*Math.min(1,dt*(night?.8:3));m.head.rotation.y=m.look;m.head.rotation.z=night?Math.sin(T*.7+i)*.08:Math.sin(T*1.1+i)*.04;
   m.flare=Math.max(0,(m.flare||0)-dt);m.eyeM.emissiveIntensity=(night?1.3+Math.sin(T*3+i)*.3:.15)+m.flare*3});
- /* กะดึก: ตัวใหญ่แอบย้ายที่ตอนไม่มีใครสังเกต */
- if(night&&!PC.isOpen){if((creepT-=dt)<=0){creepT=14+Math.random()*16;bigSpot=(bigSpot+1)%BIG_SPOTS.length;const [x,z,ry]=BIG_SPOTS[bigSpot];big.g.position.set(x,F,z);big.g.rotation.y=ry;if(typeof FX!='undefined'&&FX.meow)FX.meow();else tone(60,.6,'sine',.06)}}
- else if(bigSpot!==0){bigSpot=0;const [x,z,ry]=BIG_SPOTS[0];big.g.position.set(x,F,z);big.g.rotation.y=ry}
+ /* กะดึก: ตัวส้มแอบหันไปทางอื่นตอนไม่มีใครสังเกต */
+ if(night&&!PC.isOpen){if((creepT-=dt)<=0){creepT=14+Math.random()*16;bigTurn=(bigTurn+1)%BIG_TURN.length;big.g.rotation.y=BIG_TURN[bigTurn];if(typeof FX!='undefined'&&FX.meow)FX.meow();else tone(60,.6,'sine',.06)}}
+ else if(bigTurn){bigTurn=0;big.g.rotation.y=BIG_TURN[0]}
  /* ตู้เย็น */
  const fu=items.fridge.userData;if(fridgeOpen>0)fridgeOpen-=dt;fu.door.rotation.y+=((fridgeOpen>0?-1.6:0)-fu.door.rotation.y)*Math.min(1,dt*6);fu.lightIn.material.color.setHex(fridgeOpen>0?0xeaf6ff:0x64748b);
  if(drinkCD>0)drinkCD-=dt;if(drinkT>0){drinkT-=dt;if(drinkT<=0&&window.screwBoost===1.8){window.screwBoost=1;say2('🥤 หมดฤทธิ์เครื่องดื่มแล้ว','🥤 The drink wore off')}}
- {const du=items.door.userData,op=(walk.on&&du.near)||performance.now()<(du.until||0);du.hinge.rotation.y+=((op?-1.3:0)-du.hinge.rotation.y)*Math.min(1,dt*5);du.hinge.visible=!walk.on||Math.hypot(cam.position.x+21.2,cam.position.z+11.75)>1.2;if(!walk.on)du.near=false}   /* the walk starts in this doorway: the open door must not hang in front of the camera */
+ {const du=items.door.userData;du.view.material.color.setScalar(night?.55:1);const op=(walk.on&&du.near)||performance.now()<(du.until||0);du.hinge.rotation.y+=((op?-1.1:0)-du.hinge.rotation.y)*Math.min(1,dt*5);du.hinge.visible=!walk.on||Math.hypot(cam.position.x+21.2,cam.position.z+11.75)>1.2;if(!walk.on)du.near=false}   /* the walk starts in this doorway: the open door must not hang in front of the camera */
  /* แมว */
  const cu=items.cat.userData;cu.tail.rotation.y=Math.sin(T*(pet>0?6:1.2))*.16;cu.b.scale.y=1+Math.sin(T*(pet>0?3:1.5))*.03;if(pet>0)pet-=dt;
  hearts.forEach((h,i)=>{if(h.t<0)return;h.t+=dt;const k=h.t;h.sp.position.set(Math.sin(k*4+i)*.3,.8+k*.9,0);h.sp.material.opacity=k<1.6?Math.sin(k/1.6*Math.PI):0;if(k>1.6)h.t=-1});
