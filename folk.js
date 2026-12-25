@@ -168,7 +168,7 @@ function build(k,maps,HQ){const f=!!k.female,g=new T3.Group(),long=k.style==2||k
  const lo=parts(0),hi=HQ?parts(1):null,[b,iv]=bones(f),sk=new T3.Skeleton(b,iv);g.add(b[0]);
  const CS=C.map(v=>[1,1,1]);CS[SI.trim]=[.78,.78,.78];   /* the shirt's colour already comes from its picture */
  const mk=(L,H,m,C)=>{const gl=skinGeo(L,C),gh=H?skinGeo(H,C):null,o=new T3.SkinnedMesh(gl,m);o.castShadow=true;o.bind(sk,new T3.Matrix4());o.userData.live=1;o.raycast=boxCast;g.add(o);return[o,gl,gh]};
- const M=softEdge(new T3.MeshStandardMaterial({vertexColors:true,roughness:.82,metalness:0,defines:{STANDARD:'',NOSNOW:'',NODETAIL:''},skinning:true}),.3,1),MS=softEdge(new T3.MeshStandardMaterial({map:maps.shirt,vertexColors:true,roughness:.86,defines:{STANDARD:'',NOSNOW:''},skinning:true}),.3,1),MF=softEdge(new T3.MeshStandardMaterial({map:maps.face,roughness:.62}),.26,0);
+ const M=softEdge(new T3.MeshStandardMaterial({vertexColors:true,roughness:.82,metalness:0,defines:{STANDARD:'',NOSNOW:'',NODETAIL:''},skinning:true}),.3,1),MS=softEdge(new T3.MeshStandardMaterial({map:maps.shirt,vertexColors:true,roughness:.86,defines:{STANDARD:'',NOSNOW:''},skinning:true}),.3,1),MF=softEdge(new T3.MeshStandardMaterial({map:maps.face,roughness:.62,defines:{STANDARD:'',NOSNOW:''}}),.26,0);
  const l1=mk(lo[0],hi&&hi[0],M,C),l2=mk(lo[1],hi&&hi[1],MS,CS),head=b[B.head],face=new T3.Mesh(headGeo(0),MF);face.castShadow=true;face.userData.live=1;face.raycast=()=>{};head.add(face);head.scale.setScalar(1.12);
  const back=new T3.Group();back.position.y=.86-1.17;b[B.chest].add(back);   /* backpack, wings…: measured from the old waist height */
  const arm=n=>{const a=b[B[n]];a.rotation.order='XZY';   /* y = twist of the upper arm */a.userData.fore=b[B[n]+1];return a};

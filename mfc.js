@@ -68,7 +68,7 @@ setInterval(()=>{if(!s.started)return;const acts=document.getElementById('acts')
  near=!!p&&inSoi&&(hall||d<1.5);btn.style.display=near?'block':'none';
  /* silent beyond 16 m, muffled round the corner, full at the counter */
  const k=Math.max(0,1-(hall?Math.min(d,1.5):d)/16),want=quiet()||!p?0:Math.pow(k,1.7)*(inSoi?.85:.5)*Settings.st.master;
- if(want>.003&&!mode)startSong();if(gain&&ac){vol=want;gain.gain.setTargetAtTime(want,ac.currentTime,want?.35:.12);lp.frequency.setTargetAtTime(inSoi?18000:1100,ac.currentTime,.3);if(typeof Music!='undefined'&&'duck' in Music)Music.duck=1-Math.min(.85,want*1.6);
+ if(want>.003&&!mode)startSong();if(gain&&ac){vol=want;gain.gain.setTargetAtTime(want,ac.currentTime,want?.35:.12);lp.frequency.setTargetAtTime(inSoi?18000:1100,ac.currentTime,.3);if(typeof Music!='undefined'&&'duck' in Music)Music.duck=(1-Math.min(.85,want*1.6))*(typeof Homeless!='undefined'&&Homeless.duck||1);
   if(mode=='file'){if(want<.002&&!el.paused&&gain.gain.value<.003)el.pause();else if(want>.003&&el.paused)el.play().catch(()=>{})}}},150);
 
 /* ---------- movement: beckoning "come here" ---------- */
