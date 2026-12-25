@@ -12,9 +12,8 @@ if(typeof Critters!='undefined'&&Critters.all)Critters.all.forEach(o=>skip.add(o
 (Shop.animals||[]).forEach(a=>skip.add(a.o.g));
 [...(Shop.pigeons||[]).map(b=>b.o),...((typeof Life!='undefined'&&Life.flock)||[])].forEach(b=>skip.add(b.g));
 if(typeof Bustle!='undefined'){(Bustle.people||[]).forEach(p=>skip.add(p.f.g));(Bustle.riders||[]).forEach(r=>{(r.g.wheels||[]).forEach(w=>keepLeaf.add(w));r.g.traverse(o=>{if(o!==r.g&&o.isGroup&&o.parent===r.g&&o.children.some(c=>c.isGroup))skip.add(o)})})}
-Shop.trees.forEach(t=>t.leaves.forEach(l=>keepLeaf.add(l.m)));
 S.children.forEach(o=>{if(o.isMesh&&o.geometry.type=='SphereGeometry'&&o.material.isMeshStandardMaterial)keepLeaf.add(o)});   /* balloons bob on their own */
-const DIST=new Set(Shop.DIST),ints=new Set(Shop.intMats),boxes=new Set(Shop.infoBoxes());
+const DIST=new Set(Shop.DIST),ints=new Set(Shop.intMats);
 const vc=(e,int,ds,metal)=>{const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:metal?.35:.8,metalness:metal?.6:.05,side:ds?THREE.DoubleSide:THREE.FrontSide});
  m.emissive.setScalar(1);m.emissiveIntensity=int?1:e;m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive * vColor;')};if(int){m.defines={STANDARD:'',INDOOR:''};Shop.intMats.push(m)}return m};
 const geoOf=(list,withUV,withCol)=>{const n=list.map(o=>o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count).reduce((a,b)=>a+b,0),P=new Float32Array(n*3),N=new Float32Array(n*3),U=withUV?new Float32Array(n*2):null,C=withCol?new Float32Array(n*3):null;let k=0;
@@ -30,7 +29,7 @@ const fader=new Map(),faders=()=>Shop.occ.forEach(e=>e.mats.forEach(x=>fader.set
 const seeThrough=(o,m)=>{const q=fader.get(m);return!o.userData.join&&(q?q.t:m.transparent)};
 const carLamp=new THREE.MeshBasicMaterial({vertexColors:true}),carWheel=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.25});
 function mergeGroup(par){const same=new Map(),plain=new Map(),top=par===S;
- par.children.slice().forEach(o=>{const m=o.material,g=o.geometry;if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||o.children.length||!o.visible||keepLeaf.has(o)||boxes.has(o)||DIST.has(o)||o.onBeforeRender!==THREE.Object3D.prototype.onBeforeRender||Array.isArray(m)||!m||seeThrough(o,m)||m.isShaderMaterial||!g.attributes.position||!g.attributes.normal)return;
+ par.children.slice().forEach(o=>{const m=o.material,g=o.geometry;if(!o.isMesh||o.isSkinnedMesh||o.isInstancedMesh||o.children.length||!o.visible||keepLeaf.has(o)||DIST.has(o)||o.onBeforeRender!==THREE.Object3D.prototype.onBeforeRender||Array.isArray(m)||!m||seeThrough(o,m)||m.isShaderMaterial||!g.attributes.position||!g.attributes.normal)return;
   const occ=o.userData.occ||(fader.get(m)||{}).e,cell=top&&!occ?Math.round(o.position.x/14):'',tag=[o.castShadow,o.receiveShadow,o.renderOrder,fxSet.has(o),cell].join();
   const isPlain=m.type=='MeshStandardMaterial'&&!m.map&&!m.normalMap&&!m.emissiveMap&&!m.roughnessMap&&!m.vertexColors&&!m.flatShading&&!m.alphaTest&&(!m.emissive.getHex()||m.emissive.getHex()==m.color.getHex())&&!(m.metalness>.7);
   const map=isPlain?plain:same,int=ints.has(m),k=isPlain?[tag,int,int?1:m.emissive.getHex()?+m.emissiveIntensity.toFixed(2):0,m.side===THREE.DoubleSide,m.metalness>.4].join():tag+m.uuid;
@@ -38,16 +37,11 @@ function mergeGroup(par){const same=new Map(),plain=new Map(),top=par===S;
  plain.forEach((byK,occ)=>byK.forEach(list=>{if(list.length<2)return;const m=list[0].material,int=ints.has(m),mat=vc(m.emissive.getHex()?m.emissiveIntensity:0,int,m.side===THREE.DoubleSide,m.metalness>.4),fx=fxSet.has(list[0]),M=put(par,list,geoOf(list,false,'mat'),mat);
   if(occ){occ.mats.push({m:mat,o:1,t:false});occ.meshes.push(M);occ.f=.5}if(fx)Realism.items.push(M)}));
  same.forEach(byK=>byK.forEach(list=>{if(list.length<2)return;const m=list[0].material,fx=fxSet.has(list[0]),M=put(par,list,geoOf(list,!!(m.map||m.normalMap||m.emissiveMap),m.vertexColors?'geo':false),m);if(fx)Realism.items.push(M)}))}
-/* the stocked shelf boxes: six materials each = six draws per box. Regroup by material across all boxes; the originals keep answering taps */
-function mergeBoxes(){const by=new Map();boxes.forEach(b=>{b.updateMatrixWorld();const g=b.geometry.toNonIndexed();[].concat(b.material).forEach((m,i)=>{const o={matrix:b.matrix,updateMatrix(){b.updateMatrix()},material:m,geometry:null},sub=new THREE.BufferGeometry();
-   for(const n of ['position','normal','uv']){const a=g.attributes[n],q=b.geometry.groups[i];sub.setAttribute(n,new THREE.BufferAttribute(a.array.slice(q.start*a.itemSize,(q.start+q.count)*a.itemSize),a.itemSize))}o.geometry=sub;by.has(m)?by.get(m).push(o):by.set(m,[o])});b.parent&&b.parent.remove(b)});
- by.forEach((list,m)=>{const M=new THREE.Mesh(geoOf(list,true),m);M.receiveShadow=true;M.matrixAutoUpdate=false;S.add(M)})}
 const count=()=>{let n=0;S.traverse(o=>{if(o.isMesh)n+=Array.isArray(o.material)?o.material.length:1});return n};
 const before=count();S.updateMatrixWorld(true);
 /* a mesh with a list of materials is one draw per group: put the groups that share a material next to each other (raised letters had two draws per letter) */
-[S,typeof sc=='undefined'?null:sc].forEach(r=>r&&r.traverse(o=>{const m=o.material,g=o.geometry;if(!o.isMesh||!Array.isArray(m)||g.groups.length<=new Set(m).size||boxes.has(o))return;const by=new Map();g.groups.forEach(q=>{const k=m[q.materialIndex];by.has(k)||by.set(k,[]);for(let i=q.start;i<q.start+q.count;i++)by.get(k).push(g.index?g.index.getX(i):i)});
+[S,typeof sc=='undefined'?null:sc].forEach(r=>r&&r.traverse(o=>{const m=o.material,g=o.geometry;if(!o.isMesh||!Array.isArray(m)||g.groups.length<=new Set(m).size)return;const by=new Map();g.groups.forEach(q=>{const k=m[q.materialIndex];by.has(k)||by.set(k,[]);for(let i=q.start;i<q.start+q.count;i++)by.get(k).push(g.index?g.index.getX(i):i)});
  const G=g.clone(),ix=[],ms=[];G.clearGroups();by.forEach((a,k)=>{G.addGroup(ix.length,a.length,ms.length);for(const i of a)ix.push(i);ms.push(k)});G.setIndex(ix);o.geometry=G;o.material=ms}));
-try{mergeBoxes()}catch(e){console.warn('perf boxes',e)}
 (function walk(o){if(skip.has(o))return;o.children.slice().forEach(c=>{if(!c.isMesh||c.children.length)walk(c)});if(!o.isMesh)try{mergeGroup(o)}catch(e){console.warn('perf',e)}})(S);
 /* motorbike riders hold one fixed pose: collapse each bike + rider (wheels aside) to one mesh per material */
 function flatten(root,keep){root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),by=new Map(),src=[];root.traverseVisible(o=>{if(!o.isMesh||keep.has(o)||o.isSkinnedMesh||Array.isArray(o.material)||o.material.transparent||!o.geometry.attributes.normal)return;src.push(o)});
@@ -64,7 +58,7 @@ if(typeof Bustle!='undefined')(Bustle.riders||[]).forEach(r=>{try{flatten(r.g,ke
  const a=fuse(g,L,inv);if(a){const m=new THREE.Mesh(a,carLamp);g.add(m)}W.forEach(([w,k])=>{const c=k.some(o=>o.castShadow);k.forEach(o=>o.updateMatrix());const m=new THREE.Mesh(fuse(w,k),carWheel);m.castShadow=c;w.add(m)})});
 function joinStreet(){faders();S.updateMatrixWorld(true);const parts=[],has=(set,o)=>{for(;o&&o!==S;o=o.parent)if(set.has(o))return true;return false},zoneOf=new Map(Shop.zones.map(z=>[z.g,z])),swing=new Map(Shop.SWING.map(w=>[w.o,w])),house=new Set(Shop.houseMats),I=new Set(Shop.intMats),all=new Set();
  Shop.occ.forEach(e=>e.meshes.forEach(o=>all.add(o)));Shop.zones.forEach(z=>z.g.traverse(o=>{if(o.isMesh)all.add(o)}));
- all.forEach(o=>{const m=o.material,g=o.geometry,w=swing.get(o);let q=o,z=null,ok=o.isMesh&&!o.isSkinnedMesh&&!o.isInstancedMesh&&!o.children.length&&!Array.isArray(m)&&/^Mesh(Standard|Basic)Material$/.test(m.type)&&g.attributes.position&&g.attributes.normal&&!fxSet.has(o)&&!boxes.has(o)&&!m.normalMap&&!m.roughnessMap&&!m.alphaMap&&m.blending==THREE.NormalBlending&&o.onBeforeRender===THREE.Object3D.prototype.onBeforeRender;
+ all.forEach(o=>{const m=o.material,g=o.geometry,w=swing.get(o);let q=o,z=null,ok=o.isMesh&&!o.isSkinnedMesh&&!o.isInstancedMesh&&!o.children.length&&!Array.isArray(m)&&/^Mesh(Standard|Basic)Material$/.test(m.type)&&g.attributes.position&&g.attributes.normal&&!fxSet.has(o)&&!m.normalMap&&!m.roughnessMap&&!m.alphaMap&&m.blending==THREE.NormalBlending&&o.onBeforeRender===THREE.Object3D.prototype.onBeforeRender;
   for(;ok&&q&&q!==S;q=q.parent){const h=zoneOf.get(q);if(h)z=h;else if(!q.visible||q.userData.live&&!w||skip.has(q)||DIST.has(q))ok=false}if(!ok||!q||o.matrixWorld.determinant()<0)return;
   const f=fader.get(m)||{},t=f.e?f.t:m.transparent,hm=house.has(m),e=o.userData.occ||f.e||null;if(t&&!hm&&!m.alphaTest)return;const im=m.map&&m.map.image,r=m.map&&m.map.repeat,uv=g.attributes.uv;if(im&&(!uv||m.map.rotation||m.emissiveMap&&!hm&&m.emissiveMap!==m.map))return;
   const tiled=im&&(r.x!=1||r.y!=1||uv.array.some(v=>v<-.001||v>1.001)||im.width>1024||im.height>520);
