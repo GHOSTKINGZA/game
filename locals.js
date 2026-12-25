@@ -16,7 +16,7 @@ const hand=(o,i,k,dt,v=6)=>{const c=o.hk[i]||(o.hk[i]={w:k.w.clone(),d:k.d.clone
 const attach=(o,n,make,par)=>{const m=o[n]||(o[n]=make());if(m.parent!==par)par.add(m);return m};
 
 /* ---------- motorcycle taxis at the mouth of Soi 2: a sign, two bikes, two riders in numbered vests ---------- */
-{const z=-7.5,a=Bustle.spot(-28.2,z,.80,-3,6);if(a!=null){Bustle.claim(a,z,.62);const b=Bustle.spot(a+1.75,z,.80,-.3,5),sx=Bustle.spot(a-1.0,z,.2,-2.5,1);
+{const z=-8.15,a=Bustle.spot(-28.2,z,.80,-3,6);if(a!=null){Bustle.claim(a,z,.62);const b=Bustle.spot(a+1.75,z,.80,-.3,5),sx=Bustle.spot(a-1.0,z,.2,-2.5,1);
  const bike=(x,c,ry)=>{const g=Folk.scooter(c);g.position.set(x,0,z);g.rotation.y=ry;g.rotation.z=0;S.add(g);Shop.DIST.push(g)};bike(a,0x2f5f8a,PI+.08);
  if(b!=null){Bustle.claim(b,z,.62);bike(b,0xa8323a,PI-.10)}
  if(sx!=null){Bustle.claim(sx,z,.2);const g=new T.Group();g.add(solid([[cy(.022,.022,2.2,0,1.1,0),0x8f98a3],[cy(.17,.20,.08,0,.04,0,16),0x5a626b],[bx(0,1.86,0,.90,.56,.03),0xe07a22],[bar([-.32,.95,.03],[.32,.95,.03],.012),0x8f98a3]]));
@@ -26,10 +26,10 @@ const attach=(o,n,make,par)=>{const m=o[n]||(o[n]=make());if(m.parent!==par)par.
  const vest=(n)=>()=>look(false,{shirt:n?0x3f5f7a:0x59636e,style:n?0:6,coat:0xe8741c,jacket:1,pants:0x2c3340,shoe:0x24262b,hair:0x1c1512,hs:n?1:0,stub:n?0:1,h:n?.97:1,lines:n?0:1});
  /* one waits sideways on his seat with his phone, the other stands telling a story */
  person('win1',a+.10,z+.02,0,[6,22],vest(0),(o,dt)=>{const f=o.p.f;o.p.act='phone';o.p.at=9;Shop.anim(o.p,dt,false,{});Acts.seat(f,.80);f.legs.forEach((l,i)=>{l.rotation.set(-1.02+(i?0:.10),0,(i?1:-1)*.10);f.knees[i].rotation.x=.72-(i?0:.16);f.feet[i].rotation.x=.28});f.g.position.y=.0;o.p.top=1.95},[['ไปไหนครับ ในซอยสิบบาท','Where to? Ten baht within the soi'],['ว่างอยู่ครับ ขึ้นได้เลย','I am free. Hop on']]);
- person('win2',a+.62,-6.98,-2.75,[6,22],vest(1),(o,dt)=>{o.p.act=Math.sin(o.p.t*.35)>.4?'cross':'hips';o.p.at=9;Shop.anim(o.p,dt,false,{talk:Math.sin(o.p.t*.35)<.1})},[['วันนี้ลูกค้าเยอะ ยังไม่ได้กินข้าวเลย','So many riders today, no time for lunch'],['ร้านคอมเหรอ ตรงไปเลยครับ','The computer shop? Straight on']]);Bustle.claim(a+.62,-6.98,.22)}}
+ person('win2',a+.62,-7.63,-2.75,[6,22],vest(1),(o,dt)=>{o.p.act=Math.sin(o.p.t*.35)>.4?'cross':'hips';o.p.at=9;Shop.anim(o.p,dt,false,{talk:Math.sin(o.p.t*.35)<.1})},[['วันนี้ลูกค้าเยอะ ยังไม่ได้กินข้าวเลย','So many riders today, no time for lunch'],['ร้านคอมเหรอ ตรงไปเลยครับ','The computer shop? Straight on']]);Bustle.claim(a+.62,-7.63,.22)}}
 
 /* ---------- garlands by the shrine at Soi 5: a rack of jasmine, a tray, the maker threading the next one ---------- */
-{const z=-15.42,c=[33.2,28.6,26.6].map(q=>Bustle.spot(q,z,.62,-1.2,1.2)).find(q=>q!=null);if(c!=null){Bustle.claim(c,z-.45,.62);const L=[],W=0xf7f4e6,Y=0xf0b429,G=0x5f9a4a,R=0xc93a4a;
+{const z=-14.82,c=[33.2,28.6,26.6].map(q=>Bustle.spot(q,z,.62,-1.2,1.2)).find(q=>q!=null);if(c!=null){Bustle.claim(c,z-.45,.62);const L=[],W=0xf7f4e6,Y=0xf0b429,G=0x5f9a4a,R=0xc93a4a;
  /* frame of reference: +z is towards the houses (customers), the maker sits at -z by the kerb */
  L.push([bx(0,.70,0,1.15,.035,.52),0xb98a54],...[[-.52,-.2],[.52,-.2],[-.52,.2],[.52,.2]].map(([x,q])=>[bx(x,.34,q,.04,.68,.04),0x8a6238]),[bx(0,.735,0,1.10,.012,.48),0xd9e6c8]);
  [[-.56,.72,1.72],[.56,.72,1.72]].forEach(([x,a,b])=>L.push([bar([x,a,.10],[x,b,.10],.014),0x8a6238]));L.push([bar([-.6,1.70,.10],[.6,1.70,.10],.014),0x8a6238],[bar([-.6,1.34,.10],[.6,1.34,.10],.010),0x8a6238]);
@@ -44,7 +44,7 @@ const attach=(o,n,make,par)=>{const m=o[n]||(o[n]=make());if(m.parent!==par)par.
 
 
 /* ---------- the street sweeper: walks the longest clear stretch of kerb, back and forth ---------- */
-{const z=-15.38;let best=[0,0],from=null;for(let x=-43;x<=43;x+=.2){const ok=Bustle.free(x,z,.34);if(ok&&from==null)from=x;if(!ok||x+.2>43){if(from!=null&&x-from>best[1]-best[0])best=[from,x];from=null}}
+{const z=-14.75;let best=[0,0],from=null;for(let x=-43;x<=43;x+=.2){const ok=Bustle.free(x,z,.34);if(ok&&from==null)from=x;if(!ok||x+.2>43){if(from!=null&&x-from>best[1]-best[0])best=[from,x];from=null}}
  if(best[1]-best[0]>3){const [A,B]=[best[0]+.4,Math.min(best[1]-.4,best[0]+9)],BL=1.30;
  /* a bamboo handle and a bundle of coconut-leaf ribs, bound twice: origin where the upper hand holds, the ribs end BL below */
  const broom=()=>solid([[cy(.0135,.0145,1.08,0,-.42,0,8),0xc9a05c],...[-.05,-.30,-.55,-.80].map(y=>[cy(.0165,.0165,.012,0,y,0,8),0xa67c3e]),[cy(.024,.034,.13,0,-.93,0,12),0xb98a45],[cy(.031,.032,.022,0,-.905,0,12),0xa8322c],[cy(.034,.035,.022,0,-.965,0,12),0xa8322c],
@@ -62,7 +62,7 @@ const attach=(o,n,make,par)=>{const m=o[n]||(o[n]=make());if(m.parent!==par)par.
   hand(o,1,hold(1,at(.0),V(-.80,.12,.55),up),dt,20);hand(o,0,hold(0,at(.21),V(.80,.05,.55),up),dt,20)},[['กวาดเสร็จ หิมะก็ตกอีกแล้ว','I sweep, and it snows again'],['ถนนสะอาด คนเดินก็สบายใจ','A clean street makes a good walk']]);o.dir=1}}
 
 /* ---------- an old couple on the bench by the pharmacy: he reads the paper, she watches the street ---------- */
-{const B=[16.8,-7.5],H=.45;let NEWS=null;const paper=()=>{NEWS=NEWS||words(256,180,(c,w,h,F)=>{c.fillStyle='#efe9db';c.fillRect(0,0,w,h);c.fillStyle='#2a2723';c.textAlign='center';[0,1].forEach(q=>{const X=q*128;c.font=`bold 19px ${F}`;c.fillText(q?'กีฬา':'ข่าวเช้า',X+64,26);c.fillRect(X+12,34,104,2);c.fillStyle='#8a8378';c.fillRect(X+12,44,q?104:48,q?44:52);c.fillStyle='#5a554c';for(let i=0;i<(q?9:6);i++)c.fillRect(X+(q?12:66),(q?98:46)+i*9,q?104-(i%3)*14:50-(i%3)*8,3);if(!q)for(let i=0;i<7;i++)c.fillRect(12,106+i*9,104-(i%3)*16,3);c.fillStyle='#2a2723'});c.fillStyle='rgba(0,0,0,.14)';c.fillRect(126,0,3,h)});
+{const B=[16.8,-8.2],H=.45;let NEWS=null;const paper=()=>{NEWS=NEWS||words(256,180,(c,w,h,F)=>{c.fillStyle='#efe9db';c.fillRect(0,0,w,h);c.fillStyle='#2a2723';c.textAlign='center';[0,1].forEach(q=>{const X=q*128;c.font=`bold 19px ${F}`;c.fillText(q?'กีฬา':'ข่าวเช้า',X+64,26);c.fillRect(X+12,34,104,2);c.fillStyle='#8a8378';c.fillRect(X+12,44,q?104:48,q?44:52);c.fillStyle='#5a554c';for(let i=0;i<(q?9:6);i++)c.fillRect(X+(q?12:66),(q?98:46)+i*9,q?104-(i%3)*14:50-(i%3)*8,3);if(!q)for(let i=0;i<7;i++)c.fillRect(12,106+i*9,104-(i%3)*16,3);c.fillStyle='#2a2723'});c.fillStyle='rgba(0,0,0,.14)';c.fillRect(126,0,3,h)});
   const g=new T.PlaneGeometry(.52,.36,8,1),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,-Math.abs(p.getX(i))*.28+.01*Math.sin(p.getX(i)*30));g.computeVertexNormals();const m=new T.Mesh(g,NEWS);m.castShadow=true;m.userData.live=1;return m};
  const sit=(o,dt,h)=>{o.p.act=null;o.p.at=9;Shop.anim(o.p,dt,false,o.talk?{talk:true}:{});Acts.seat(o.p.f,h);o.p.top=1.62};
  person('grandpa',B[0]-.34,B[1]+.05,PI,[7,11.8],()=>look(false,{shirt:0xe3d9c2,style:6,coat:0x7a5f45,jacket:1,pants:0x4f4a42,hair:0xdad7d0,hs:5,stache:1,lines:1,h:.93,shoe:0x3a2a20}),(o,dt)=>{sit(o,dt,H);const f=o.p.f,m=attach(o,'news',paper,f.g),y=.93+.008*Math.sin(o.p.t*.9);m.position.set(0,y,.40);m.rotation.set(-.42,PI,0);[0,1].forEach(i=>{const q=i?1:-1;hand(o,i,K(V(q*.245,y-.10,.28),V(-q*.12,.62,.76),V(-q*.75,.55,-.1),.8),dt,10)});if(o.dist>2.6){f.head.rotation.x=.24;f.neck.rotation.x=.10;f.head.rotation.y=Math.sin(o.p.t*.33)*.16;f.neck.rotation.y*=.2}},[['ข่าวเขาว่าการ์ดจอราคาลงแล้วนะ','The paper says graphics cards got cheaper'],['สมัยตาคอมเครื่องเท่าตู้เย็น','In my day a computer was as big as a fridge']]);
@@ -72,7 +72,7 @@ const attach=(o,n,make,par)=>{const m=o[n]||(o[n]=make());if(m.parent!==par)par.
 const N=11,birdG=(fly)=>{const B=0x7a5a3e,L=0xd9c7a8,D=0x4a3526,l=[[new T.SphereGeometry(1,8,6).scale(.030,.032,.052).translate(0,.034,0),B],[new T.SphereGeometry(1,8,6).scale(.024,.024,.040).translate(0,.022,.012),L],[new T.SphereGeometry(.023,8,6).translate(0,.066,.040),0x6b4a30],[new T.ConeGeometry(.007,.02,5).rotateX(PI/2).translate(0,.064,.068),0x2a2420],[new T.BoxGeometry(.022,.006,.055).translate(0,.034,-.068),D]];
  if(fly)[-1,1].forEach(q=>l.push([new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([q*.02,.045,.03,q*.13,.085,.01,q*.02,.045,-.03, q*.02,.045,-.03,q*.13,.085,.01,q*.12,.082,-.035],3)),D]));else[-1,1].forEach(q=>l.push([new T.SphereGeometry(1,7,5).scale(.010,.022,.046).translate(q*.028,.036,-.008),D]));
  l.forEach(([g])=>{if(!g.attributes.normal)g.computeVertexNormals()});return Folk.solid(l).geometry};
-const flock=[false,true].map(f=>{const m=new T.InstancedMesh(birdG(f),MD,N);m.frustumCulled=false;m.userData.live=1;m.visible=false;S.add(m);return m}),seatOf=i=>{const t=.20+.055*i+(i%3)*.008;return V(lp(-6,12,t),8.005-2*t*(1-t)*.5,-15.6+(i%4==3?-.5:.5))},birds=[...Array(N)].map((_,i)=>({s:seatOf(i),a:(Math.random()-.5)*.7+(i%4==0?PI:0),ph:Math.random()*9,hop:0,p:V(),q:V()}));
+const flock=[false,true].map(f=>{const m=new T.InstancedMesh(birdG(f),MD,N);m.frustumCulled=false;m.userData.live=1;m.visible=false;S.add(m);return m}),seatOf=i=>{const t=.20+.055*i+(i%3)*.008;return V(lp(-6,12,t),8.005-2*t*(1-t)*.5,-14.65+(i%4==3?-.5:.5))},birds=[...Array(N)].map((_,i)=>({s:seatOf(i),a:(Math.random()-.5)*.7+(i%4==0?PI:0),ph:Math.random()*9,hop:0,p:V(),q:V()}));
 let trip=null,next=14;const X=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),SC=V(1.25,1.25,1.25);
 function birdTick(dt,now){const c=Shop.camera.position,on=!Shop.isNight()&&Math.hypot(c.x-3,c.z+15.6)<34;flock[0].visible=on&&!trip;flock[1].visible=on&&!!trip;if(!on){trip=null;return}const t=now/1000;
  if(!trip&&(next-=dt)<0){trip={t:0,T:9+Math.random()*4,r:7+Math.random()*3,h:3+Math.random()*2.5,d:Math.random()<.5?1:-1};next=22+Math.random()*30}

@@ -50,7 +50,7 @@ function catTick(c,dt,T){if(near(c.g.position,2.2))voice(c,'meow',9000);else if(
  c.look-=dt;if(c.look<0){c.look=R(2,6);c.tgt=R(-.8,.8)}c.head.rotation.y+=((c.tgt||0)-c.head.rotation.y)*Math.min(1,dt*3)}
 
 /* ---------- นกเอี้ยงเกาะคานเสาไฟ ---------- */
-const perches=[];[[-38.7,-8.35],[-30.1,-8.35],[-18.2,-8.35],[18.2,-8.35],[30.1,-8.35],[38.7,-8.35],[-18,-15.6],[12,-15.6],[38.4,-15.6]].forEach(([x,z])=>[-.55,.1,.6].forEach(dz=>{if(Math.random()<.6)perches.push(new THREE.Vector3(x,8.05,z+dz))}));
+const perches=[];[[-38.7,-8.4],[-30.1,-8.4],[-18.2,-8.4],[18.2,-8.4],[30.1,-8.4],[38.7,-8.4],[-18,-14.65],[12,-14.65],[38.4,-14.65]].forEach(([x,z])=>[-.55,.1,.6].forEach(dz=>{if(Math.random()<.6)perches.push(new THREE.Vector3(x,8.05,z+dz))}));
 const birds=perches.map(p=>{const b=Beasts.bird('myna',.85);b.g.position.copy(p);b.g.rotation.y=R(-.4,.4)+(Math.random()<.5?Math.PI/2:-Math.PI/2);return add(Object.assign(b,{kind:'bird',home:p,st:'sit',t:R(1,4),v:new THREE.Vector3()}))});
 function birdTick(b,dt,T){const g=b.g;
  if(b.st=='sit'){b.t-=dt;if(b.t<0){b.t=R(1,4);g.rotation.y+=R(-.6,.6)}b.h.rotation.y=Math.sin(T*.8+b.home.x)*.7;

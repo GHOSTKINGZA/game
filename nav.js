@@ -35,7 +35,7 @@ const open=(x,z,up,close)=>{if(!ready)return true;const k=at(x,z);if(k<0)return 
 const clear=(a,b)=>{let i=ix(a[0]),j=iz(a[1]);const dx=b[0]-a[0],dz=b[1]-a[1],si=dx>0?1:-1,sj=dz>0?1:-1,ex=dx?C/Math.abs(dx):1/0,ez=dz?C/Math.abs(dz):1/0;let tx=dx?(X0+(i+(dx>0?1:0))*C-a[0])/dx:1/0,tz=dz?(Z0+(j+(dz>0?1:0))*C-a[1])/dz:1/0;
  for(let n=Math.abs(ix(b[0])-i)+Math.abs(iz(b[1])-j);;n--){if(solid(cx(i),cz(j)))return false;if(n<=0)return true;if(tx<tz){tx+=ex;i+=si}else{tz+=ez;j+=sj}}};
 function free(x,z,rmax=1.6){if(!solid(x,z))return[x,z];for(let r=C;r<=rmax;r+=C)for(let k=0;k<16;k++){const a=k*Math.PI/8,p=[x+Math.cos(a)*r,z+Math.sin(a)*r];if(!solid(p[0],p[1]))return p}return null}
-const road=j=>{const z=cz(j);return z<-8.1&&z>-15.1};
+const road=j=>{const z=cz(j);return z<-8.8&&z>-14.2};
 /* A* from a to b; returns the corner points after a (b last), or null when there is no way */
 const G=new Float32Array(N),from=new Int32Array(N),stamp=new Uint16Array(N),shut=new Uint16Array(N);let gen=0;
 function route(a,b){if(!ready)return[b.slice()];const s=free(a[0],a[1]),e=free(b[0],b[1]);if(!s||!e)return null;const head=s[0]===a[0]&&s[1]===a[1]?[]:[s];if(clear(s,e))return[...head,e];

@@ -48,7 +48,7 @@ const signT=(()=>{const c=document.createElement('canvas');c.width=256;c.height=
  x.lineWidth=9;x.lineCap=x.lineJoin='round';x.beginPath();x.arc(78,150,36,0,7);x.moveTo(214,150);x.arc(178,150,36,0,7);x.moveTo(78,150);x.lineTo(108,92);x.lineTo(160,92);x.lineTo(178,150);x.moveTo(108,92);x.lineTo(132,150);x.lineTo(78,150);x.moveTo(132,150);x.lineTo(160,92);x.lineTo(154,72);x.lineTo(174,68);x.moveTo(94,78);x.lineTo(120,78);x.stroke();
  x.fillStyle='#fdf6e6';x.textAlign='center';x.font='700 42px "Sign Mitr",sans-serif';x.fillText('จักรยานเมือง',128,238);x.font='700 27px "Sign Mitr",sans-serif';x.fillText('CITY BIKE',128,278);const t=new T.CanvasTexture(c);t.anisotropy=4;return t})();
 const plate=new T.MeshStandardMaterial({map:signT,roughness:.6,transparent:true,alphaTest:.5}),floor=new T.MeshStandardMaterial({color:0x5fae97,roughness:.9});
-const ST=[[4.7,-7.5,1],[-42,-7.5,1],[39,-7.5,-1],[12,-15.55,-1]].map(([x0,z,d])=>{let x=x0;for(let i=0;i<40&&!clear(x,z);i++)x=x0+(i%2?-1:1)*(1+(i>>1))*.25;
+const ST=[[4.7,-8.15,1],[-42,-8.15,1],[39,-8.15,-1],[12,-14.9,-1]].map(([x0,z,d])=>{let x=x0;for(let i=0;i<40&&!clear(x,z);i++)x=x0+(i%2?-1:1)*(1+(i>>1))*.25;
  const out=z>-11?-1:1,q=Folk.solid([[tube([[x-.27,0,z+out*.2],[x-.27,.42,z+out*.2],[x,.62,z+out*.2],[x+.27,.42,z+out*.2],[x+.27,0,z+out*.2]],.02,24),STEEL],[bar([x-d*.95,0,z+out*.2],[x-d*.95,1.95,z+out*.2],.024),DARK],[new T.CylinderGeometry(.09,.1,.03,18).translate(x-d*.95,.015,z+out*.2),DARK]]);q.userData.live=0;S.add(q);
  [1,-1].forEach(k=>{const p=new T.Mesh(new T.PlaneGeometry(.44,.55),plate);p.position.set(x-d*.95+k*.03,1.66,z+out*.2);p.rotation.y=k*PI/2;S.add(p)});
  const f=new T.Mesh(new T.PlaneGeometry(1.75,.62).rotateX(-PI/2),floor);f.position.set(x,.024,z);f.receiveShadow=true;S.add(f);
@@ -121,12 +121,12 @@ function sit(f,g,go){if(!f.hero||!bone(g,'LeftUpLeg')){if(f.legs){f.legs.forEach
 const btn=document.createElement('button');btn.className='go rideb';btn.style.display='none';document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'body.riding #acts button:not(.rideb){display:none!important}'}));(document.getElementById('acts')||document.body).appendChild(btn);
 let hit=null;
 function look(){const P=me();if(!P||!mine())return null;if(G.visible&&!on&&Math.hypot(P.x-G.position.x,P.z-G.position.z)<1.7)return G;return ST.find(q=>q.m.visible&&Math.hypot(P.x-q.x,P.z-q.z)<1.7)||null}
-function use(){if(on){off();return}const t=hit||look();if(!t)return;if(t===G)mount(G.position.x-Math.sin(G.rotation.y)*.23,G.position.z-Math.cos(G.rotation.y)*.23,G.rotation.y,home);else mount(t.x,t.z+(t.z>-11?-1.1:1.1),t.d*PI/2,t)}
+function use(){if(on){off();return}const t=hit||look();if(!t)return;if(t===G)mount(G.position.x-Math.sin(G.rotation.y)*.23,G.position.z-Math.cos(G.rotation.y)*.23,G.rotation.y,home);else mount(t.x,t.z+(t.z>-11?-.9:.9),t.d*PI/2,t)}
 btn.onclick=use;
 const key=e=>{if(s.view!='shop'||cz()||e.repeat||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.code=='KeyF'&&(on||hit)){e.preventDefault();e.stopImmediatePropagation();use()}else if(on&&e.code=='Space'){e.preventDefault();e.stopImmediatePropagation();bell()}};   /* called from game.js, ahead of every other F: on the bike F always means get off */
 /* the button in the bar: a bike right away, wherever you are */
 function go(){if(on){off();return}if(!pv()){const p=hero();if(!p)return;Shop.enterPOV(p)}else if(!mine()){toast(L(['กลับมาเป็นตัวเอกก่อน ถึงจะปั่นได้','Switch back to the main character to ride']));return}
- const P=me(),near=ST.slice().sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];if(!indoors(P.x,P.z)&&ok(P.x,P.z)&&mount(P.x,P.z,Shop.pov.yaw,near))return;mount(near.x,near.z+(near.z>-11?-1.1:1.1),near.d*PI/2,near)}
+ const P=me(),near=ST.slice().sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0];if(!indoors(P.x,P.z)&&ok(P.x,P.z)&&mount(P.x,P.z,Shop.pov.yaw,near))return;mount(near.x,near.z+(near.z>-11?-.9:.9),near.d*PI/2,near)}
 setInterval(()=>{document.body.classList.toggle('riding',on);const live=s.view=='shop'&&s.started&&!cz()&&!!pv();if(on&&(s.view!='shop'||!Shop.pov||Shop.pov.dead||!mine()))off(!!(Shop.pov&&Shop.pov.dead));
  if(G.visible&&!on){const P=me()||{x:Shop.home[0],z:Shop.home[1]};if(Math.hypot(P.x-G.position.x,P.z-G.position.z)>26){G.visible=false;Life_(false);if(home)home.m.visible=true;home=null}}
  hit=live&&!on?look():null;const t=live&&on?`🚲 ${Math.round(Math.abs(v)*3.6)} ${L(['กม./ชม. · ลงจากจักรยาน (F)','km/h · get off (F)'])}`:hit?'🚲 '+L(['ขี่จักรยาน (F)','Ride the bike (F)']):'';if(btn.dataset.t!=t){btn.dataset.t=t;btn.textContent=t;btn.style.display=t?'block':'none'}},150);

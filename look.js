@@ -77,7 +77,7 @@ else if(fest){const c=T.ShaderChunk;c.normal_fragment_maps+=`
     float nf = mix( mix( SH( ir ), SH( ir + vec2( 1., 0. ) ), fr.x ), mix( SH( ir + vec2( 0., 1. ) ), SH( ir + vec2( 1., 1. ) ), fr.x ), fr.y );
     float a = 1.;
     a = mix( a, smoothstep( .42, .95, ns * .26 + nf * .30 + smoothstep( .10, .62, lane ) * .62 ) * .8, road );
-    a = mix( a, smoothstep( .3, .75, ns * .8 + smoothstep( 1.15, 1.75, abs( abs( wp.z + 11.5 ) - 4.9 ) + .55 ) * .4 ) * .85, pave );
+    a = mix( a, smoothstep( .3, .75, ns * .8 + smoothstep( 1.15, 1.75, abs( abs( wp.z + 11.5 ) - 4.75 ) + .55 ) * .4 ) * .85, pave );
     a *= up * open;
     diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .90, .94, 1. ) * ( .93 + .07 * ns ), a );
     roughnessFactor = mix( roughnessFactor, .78, a ); metalnessFactor *= 1. - a;

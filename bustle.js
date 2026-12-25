@@ -17,8 +17,8 @@ const obst=(x,z,r)=>Shop.addObst(x,z,r);
 const AL=Shop.alleys||[];
 const OCC=(Shop.sob||[]).map(o=>o.slice());
 /* ม้านั่ง ถังขยะ ลูกโป่ง ป้ายโปรหน้าร้านเรา (realism.js / shop.js) ยังไม่อยู่ในรายการสิ่งกีดขวาง: ใส่ให้ ผู้เล่นจะได้เดินทะลุไม่ได้ด้วย */
-[-9.6,9.6,16.8].forEach(x=>[-.55,0,.55].forEach(d=>{OCC.push([x+d,-7.45,.45]);obst(x+d,-7.45,.3)}));   /* kerb benches: OCC a bit wider so parked bikes keep a step away */
-[-11,11].forEach(x=>{OCC.push([x,-7.5,.25]);obst(x,-7.5,.25)});
+[-9.6,9.6,16.8].forEach(x=>[-.55,0,.55].forEach(d=>{OCC.push([x+d,-8.15,.45]);obst(x+d,-8.15,.3)}));   /* kerb benches: OCC a bit wider so parked bikes keep a step away */
+[-11,11].forEach(x=>{OCC.push([x,-8.2,.25]);obst(x,-8.2,.25)});
 [[-2.55,-5.95,.25],[2.55,-5.95,.25],[-4.4,-5.6,.4],[-5.6,-5.55,.15],[5.6,-5.55,.15],[-1.8,-5.55,.32],[1.8,-5.55,.32]].forEach(k=>{OCC.push(k);obst(...k)});
 [-3.42,3.42].forEach(x=>[-1.4,-.47,.47,1.4].forEach(d=>OCC.push([x+d,-5.32,.3])));   /* flower boxes under our shop windows */
 for(let i=0;i<10;i++){const cx=-27+i*6;[-2.3,2.3].forEach(dx=>{OCC.push([cx+dx,-17.7,.3]);obst(cx+dx,-17.7,.25)});if(i%3==1){const tx=({1:-12,4:0,7:6})[i];   /* between shop doors (every 6 m at x=…-15,-9,-3,3…): a table in front of a door blocked walking in */OCC.push([tx,-16.5,1.15]);obst(tx,-16.5,1.05)}}   /* realism.js: flower pots + café tables across the road */
@@ -68,20 +68,20 @@ function front(z){if(z.type=='ร้านตู้เกม')return;const out=z
 /* ---------- มอเตอร์ไซค์จอดริมทาง ---------- */
 const WHEEL=new THREE.CylinderGeometry(.27,.27,.1,14);WHEEL.rotateX(Math.PI/2);
 const bike=(par,col)=>{const g=Folk.scooter(col);par.add(g);return g};   /* model: folk.js; front wheel is at -x (handlebar side) */
-const PARKED=[[-34,-7.55],[-26.5,-7.55],[33.6,-7.55],   /* x 25.2 removed: blocked the pavement by the bookshop */
- [-29.5,-15.4],[14,-15.4],[36,-15.4]];
+const PARKED=[[-34,-8.2],[-26.5,-8.2],[33.6,-8.2],   /* x 25.2 removed: blocked the pavement by the bookshop */
+ [-29.5,-14.8],[21,-14.8],[36,-14.8]];
 function parkBikes(){PARKED.forEach(([x0,z])=>{const x=spot(x0,z,.55,-3,3);if(x==null)return;claim(x,z,.55);const g=bike(ST,PICK([0xb91c1c,0x1d4ed8,0x111827,0xf5f5f5,0x15803d]));g.position.set(x,0,z);g.rotation.y=R(-.3,.3)+(Math.random()<.5?0:Math.PI);
  /* bake merges top-level meshes only: lift the bike's parts into ST */
  g.updateMatrixWorld(true);g.children.slice().forEach(o=>{o.applyMatrix4(g.matrix);ST.add(o)});ST.remove(g)})}
 
 /* ---------- ธงราวข้ามถนน ---------- */
 {const flagM=COLS.slice(0,6).map(c=>new THREE.MeshStandardMaterial({color:c,side:THREE.DoubleSide,roughness:.8}));
- [[-16.5,-6],[16.5,10],[-28,-22],[28,26]].forEach(([xa,xb])=>{const a=new THREE.Vector3(xa,6.6,-8.35),b=new THREE.Vector3(xb,6.6,-15.6);for(let i=1;i<16;i++){const t=i/16,p=a.clone().lerp(b,t);p.y-=Math.sin(t*Math.PI)*.7;
+ [[-16.5,-6],[16.5,10],[-28,-22],[28,26]].forEach(([xa,xb])=>{const a=new THREE.Vector3(xa,6.6,-8.4),b=new THREE.Vector3(xb,6.6,-14.65);for(let i=1;i<16;i++){const t=i/16,p=a.clone().lerp(b,t);p.y-=Math.sin(t*Math.PI)*.7;
   const f=new THREE.Mesh(new THREE.PlaneGeometry(.26,.3),flagM[i%6]);f.position.set(p.x,p.y-.16,p.z);f.rotation.y=Math.atan2(b.x-a.x,b.z-a.z)+Math.PI/2;ST.add(f)}})}
 
 /* ---------- รถเข็นขายอาหาร + แม่ค้า + ลูกค้า ---------- */
 const people=[];
-const CARTS=[[24.5,-7.1,'หมูปิ้ง','10 บาท','#b91c1c',-1],[-9.5,-16.8,'ไก่ทอด','20.-','#ea580c',1],[14,-16.8,'ผลไม้','20.-','#15803d',1]];
+const CARTS=[[22.6,-7.7,'หมูปิ้ง','10 บาท','#b91c1c',-1],[-9.5,-16.8,'ไก่ทอด','20.-','#ea580c',1],[14,-16.8,'ผลไม้','20.-','#15803d',1]];
 const CARTFOOD={'หมูปิ้ง':[20,30,'🍢','Grilled pork'],'ไก่ทอด':[20,30,'🍗','Fried chicken'],'ผลไม้':[20,18,'🍉','Fruit']};
 CARTS.forEach(c=>{const x=spot(c[0],c[1],1.0,-5,5);if(x==null){c[0]=FAR;return}c[0]=x;claim(x,c[1],1.0)});
 CARTS.filter(c=>c[0]!=FAR).forEach(([x,z,t,p,col,side])=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=side>0?0:Math.PI;S.add(g);
@@ -134,7 +134,7 @@ function rider(col){const g=new THREE.Group();const b=bike(g,col);
  if(f.body)f.body.rotation.x=.12;const hm=new THREE.Mesh(new THREE.SphereGeometry(.215,20,12,0,Math.PI*2,0,Math.PI*.6),m(PICK([0xffffff,0x111827,0xfacc15,0xef4444,0x2563eb])));hm.position.set(0,.025,-.012);hm.rotation.x=-.22;f.head.add(hm);   /* head is r .19, hair cap r .2: the helmet sits over both */
  const vz=new THREE.Mesh(new THREE.SphereGeometry(.22,14,6,-Math.PI*.32,Math.PI*.64,Math.PI*.36,Math.PI*.12),new THREE.MeshStandardMaterial({color:0x1f2937,side:THREE.DoubleSide}));vz.position.copy(hm.position);f.head.add(vz);
  g.wheels=b.wheels;g.rf=f;[0,1].forEach(i=>Folk.grip(f,i,1));return g}
-[[-30,-8.45,1,5.6],[36,-14.55,-1,6]].forEach(([x,z,d,v])=>{const g=rider(PICK([0xb91c1c,0x1d4ed8,0x111827,0xf5f5f5]));g.position.set(x,0,z);g.rotation.y=d>0?Math.PI:0;S.add(g);riders.push({g,d,v,sp:v})});
+[[-30,-9.08,1,5.6],[36,-13.92,-1,6]].forEach(([x,z,d,v])=>{const g=rider(PICK([0xb91c1c,0x1d4ed8,0x111827,0xf5f5f5]));g.position.set(x,0,z);g.rotation.y=d>0?Math.PI:0;S.add(g);riders.push({g,d,v,sp:v})});
 function rideTick(dt){const sig=Shop.sig,XW=Shop.XW,pv=Shop.pov&&Shop.pov.p&&Shop.pov.p.f.g.position;
  for(const r of riders){if(Shop.tunnelWait(r,riders,r.d,dt))continue;const g=r.g,front=g.position.x+r.d*.8;let want=r.v;
   if(XW&&sig!='car'){const dist=(XW.stop[r.d>0?0:1]-front)*r.d;if(dist>-.2&&dist<10&&!(sig=='yellow'&&dist<1))want=Math.min(want,Math.max(0,(dist-.1)*1.4))}
