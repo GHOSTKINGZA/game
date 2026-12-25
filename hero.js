@@ -45,7 +45,7 @@ function make(){if(!ready)return null;const g=new THREE.Group(),m=clone(tpl);g.a
  return{g,hero:h,legs:[O(),O()],knees:[O(),O()],arms:[arm(),arm()],head:O(),body:O(),torso,hips:O(),face:null}}
 /* เลือกท่าตามสถานะ แล้วอัปเดต mixer */
 function anim(p,dt,moving,o){const h=p.f.hero;let n='idle',ts=1;
- if(o.air)n='jump';else if(o.crouch)n=moving?'crouchwalk':'crouch';else if(moving)n=o.run?'run':'walk';else if(o.type)n='type';else if(o.wave)n='wave';
+ if(o.air)n='jump';else if(o.crouch)n=moving?'crouchwalk':'crouch';else if(moving)n=o.run?'run':'walk';else if(o.type)n='type';else if(o.wave)n='wave';else if(o.cheer)n='cheer';
  if(n=='jump')ts=2.2;   /* คลิปกระโดด 1.9 วิ -> เร่งให้พอดีเวลาลอยจริง */
  if(n=='walk')ts=Math.max(.6,Math.min(1.6,(p.v||1.4)/1.5));
  h.play(n,n=='jump'?.12:.22,ts);h.mixer.update(dt);
@@ -72,12 +72,13 @@ const POSE=[...both('Arm','ForeArm',.2,-.98,0),...both('ForeArm','Hand',.08,-.98
 const POSES={idle:POSE,
  type:[['RightArm','RightForeArm',-.22,-.86,.46],['RightForeArm','RightHand',-.1,-.22,1],['LeftArm','LeftForeArm',.22,-.86,.46],['LeftForeArm','LeftHand',.1,-.22,1],['neck','Head',0,1,.12],['Head','head_end',0,.9,.42],...LEGS],
  wave:[['RightArm','RightForeArm',-.85,.5,.12],['RightForeArm','RightHand',-.08,1,.1],['LeftArm','LeftForeArm',.2,-.98,0],['LeftForeArm','LeftHand',.08,-.98,.16],['neck','Head',.05,1,0],['Head','head_end',.11,1,.04],...LEGS],
+ cheer:[...both('Arm','ForeArm',.5,.85,.1),...both('ForeArm','Hand',.12,1,.05),['neck','Head',0,1,0],['Head','head_end',0,1,-.05],...LEGS],
  crouch:POSE,crouchwalk:POSE};
 const va=new THREE.Vector3(),vb=new THREE.Vector3(),q1=new THREE.Quaternion(),q2=new THREE.Quaternion(),q3=new THREE.Quaternion();
 function pose(g,h,dt,kind='idle',w=h.cur&&h.cur.getEffectiveWeight()||0){h.b=h.b||{};h.t=(h.t||0)+dt;h.w=Math.min(1,w);
  for(const [a,c,x0,y0,z] of POSES[kind]){let x=x0,y=y0;
   if(kind=='type'&&a.endsWith('ForeArm'))y+=.07*Math.sin(h.t*12+(a[0]=='R'?0:1.9));   /* fingers tapping */
-  if(kind=='wave'&&a=='RightForeArm')x+=.55*Math.sin(h.t*7);const bone=h.b[a]||(h.b[a]=g.getObjectByName(a)),tip=h.b[c]||(h.b[c]=g.getObjectByName(c));if(!bone||!tip)continue;
+  if(kind=='wave'&&a=='RightForeArm')x+=.55*Math.sin(h.t*7);if(kind=='cheer'&&a.endsWith('ForeArm'))x+=.35*Math.sin(h.t*9);const bone=h.b[a]||(h.b[a]=g.getObjectByName(a)),tip=h.b[c]||(h.b[c]=g.getObjectByName(c));if(!bone||!tip)continue;
   bone.updateWorldMatrix(true,true);bone.getWorldPosition(va);tip.getWorldPosition(vb).sub(va).normalize();
   if(kind=='idle'&&a.endsWith('Arm'))x+=Math.sign(x)*.014*Math.sin(h.t*1.8);
   va.set(x,y,z).normalize().applyQuaternion(g.getWorldQuaternion(q1));

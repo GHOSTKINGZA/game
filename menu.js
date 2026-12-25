@@ -23,9 +23,11 @@ function render(){let body;
   ${li(['ลูกเล่นบนโต๊ะ: เป็ดยางให้คำใบ้ · แก้วกาแฟทำให้ขันสกรูเร็วขึ้น · โคมไฟ · ถ่ายรูป · หมุนโชว์ · ดูลมในเคส','Desk toys: the duck gives hints · coffee speeds up screws · lamp · photo · turntable · airflow view'])}
   </ol><button class="mback" onclick="Menu.back()">⬅ ${L(['กลับ','Back'])}</button>`}
  else if(page=='online')body=Online.page();
+ else if(page=='room')body=Room.page();
  else body=`<div class="board"><h1 class="sgn" aria-label="PC BUILD SIMULATOR 3D"><b data-t="PC BUILD" aria-hidden="true">PC BUILD</b><i data-t="SIMULATOR 3D" aria-hidden="true">SIMULATOR 3D</i></h1><span class="tag">${L(['ร้าน .COM','.COM PC Shop'])}</span></div>
   <div class="desk"><div class="keybd">${s.started?key('go','Menu.hide()','▶',['เล่นต่อ','Resume'])+key('wide','Menu.play()','🏪',['เลือกโหมด หรือเริ่มใหม่','Modes, or a new game']):key('go','Menu.play()','▶',['เล่น','Play'])}
   ${key('wide',"Menu.show('online')",'🌐',['ออนไลน์','Online'],['อันดับ แบบประเมิน และเซฟ','Ranks, survey and saves'])}
+  ${key('wide',"Menu.show('room')",'👥',['เล่นกับเพื่อน','Play with friends'],['สร้างห้อง หรือใส่รหัส 4 หลัก','Open a room, or type a 4-digit code'])}
   ${key('',"Menu.show('settings')",'⚙',['ตั้งค่า','Settings'])}${key('',"Menu.show('help')",'❓',['วิธีเล่น','How to play'])}${key('',"s.lang=s.lang=='th'?'en':'th';save();Menu.refresh();ui();renderDock()",'🌐',['English','ภาษาไทย'])}</div>
   ${Online.menuNote()}<small class="ver">v3.3 · ${L(['คุณภาพภาพ','Graphics'])}: ${L({low:['ต่ำ','Low'],medium:['ปานกลาง','Medium'],high:['สูง','High'],custom:['กำหนดเอง','Custom']}[Settings.st.q])}</small></div>`;
  const keep=el().querySelector('.spane'),top=keep?keep.scrollTop:0;

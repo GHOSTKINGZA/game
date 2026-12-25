@@ -38,9 +38,22 @@ async function checkCloud(){const r=gameRef();if(!r)return;try{const d=await r.g
 async function download(){if(s.job){toast(L(['ส่งมอบหรือยกเลิกงานที่ทำอยู่ก่อน','Finish or cancel the current job first']));return}
  const r=gameRef();if(!r)return;try{const d=await r.get();cloud=d.exists?d.data():null}catch(e){toast(why(e));return}
  if(!cloud||typeof cloud.save!='string'){toast(L(['ยังไม่มีเซฟบนคลาวด์','No cloud save yet']));return}
- try{JSON.parse(cloud.save)}catch(e){toast(L(['เซฟบนคลาวด์เสียหาย','Cloud save is damaged']));return}
+ useSave(cloud)}
+function useSave(cloud){try{JSON.parse(cloud.save)}catch(e){toast(L(['เซฟบนคลาวด์เสียหาย','Cloud save is damaged']));return false}
+ if(window.Room)Room.leave();   /* puts this player's own money back and saves, so before the new save is written */
  store.set(SAVE,cloud.save);if(cloud.best>0)LS.set('pcsim2_best',String(cloud.best));LS.set('pcsim2_saveAt',String(cloud.at||Date.now()));
- pending=null;load();s.started=true;save();ui();if(typeof Menu!='undefined')Menu.refresh();toast('⬇ '+L(['โหลดเซฟจากคลาวด์แล้ว','Loaded your cloud save']));redraw()}
+ pending=null;load();s.started=true;save();ui();if(typeof Menu!='undefined')Menu.refresh();toast('⬇ '+L(['โหลดเซฟจากคลาวด์แล้ว','Loaded your cloud save']));redraw();return true}
+/* Firebase gives every device its own ID, so a save changes device with a one-time code, good for 24 hours */
+let moveCode='';
+async function moveOut(){const j=store.get(SAVE);if(!j){toast(L(['ยังไม่มีเซฟให้ย้าย','No save to move yet']));return}
+ const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',c=[...crypto.getRandomValues(new Uint32Array(10))].map(n=>A[n%A.length]).join('');
+ try{await Cloud.rest('moves/'+c,{method:'PUT',body:JSON.stringify({save:j,at:Date.now(),best:+(LS.get('pcsim2_best')||0),t:{'.sv':'timestamp'}})});moveCode=c;redraw()}catch(e){toast(why(e))}}
+async function moveIn(){const c=String($('mvc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!=10){toast(L(['รหัสมี 10 ตัว','The code has 10 characters']));return}
+ if(s.job){toast(L(['ส่งมอบหรือยกเลิกงานที่ทำอยู่ก่อน','Finish or cancel the current job first']));return}
+ let v=null;try{v=await Cloud.rest('moves/'+c)}catch(e){if(e.code!='denied'){toast(why(e));return}}
+ if(!v||typeof v.save!='string'){toast(L(['ไม่พบรหัสนี้ หรือหมดอายุแล้ว','Code not found or expired']));return}
+ if(useSave(v))Cloud.rest('moves/'+c,{method:'DELETE'}).catch(()=>{})}
+const moveBox=()=>`<div class="nickbox"><b>📲 ${L(['ย้ายเซฟไปเครื่องอื่น','Move your save to another device'])}</b>${moveCode?`<span>${L(['พิมพ์รหัสนี้ในอีกเครื่อง ภายใน 24 ชั่วโมง ใช้ได้ครั้งเดียว','Type this on the other device within 24 hours. It works once'])}: <code style="user-select:all;font-size:20px">${esc(moveCode)}</code></span>`:`<button onclick="Online.moveOut()">${L(['ขอรหัสย้ายเครื่อง','Get a code'])}</button>`}<label>${L(['มีรหัสจากเครื่องเดิมแล้ว (จะเขียนทับเซฟในเครื่องนี้)','I have a code (replaces the save on this device)'])}<input id="mvc" maxlength="12" autocomplete="off" autocapitalize="characters"></label><button onclick="Online.moveIn()">⬇ ${L(['โหลดด้วยรหัส','Load with the code'])}</button></div>`;
 function menuNote(){if(!pending)return '';return `<div class="cloudnote">☁ ${L(['พบเซฟบนคลาวด์ที่ใหม่กว่า','A newer cloud save was found'])} (${baht(+pending.money||0)} · ${L(['งาน','jobs'])} ${+pending.jobs||0}) <button onclick="Online.download()">⬇ ${L(['โหลด','Load'])}</button> <button onclick="Online.dismiss()">✕</button></div>`}
 
 /* ---------- 1) อันดับผู้เล่น ---------- */
@@ -51,7 +64,7 @@ async function score(manual){
  if(!nick){if(manual)toast(L(['ตั้งชื่อเล่นก่อนส่งคะแนน','Set a nickname first']));return}
  const ref=db.doc('scores/'+uid),best=+(LS.get('pcsim2_best')||0);
  try{const d=await ref.get(),v=d.exists?d.data():{},pl=Object.assign({},v&&v.players||{}),k=nkey(nick),o=pl[k]||{};
-  pl[k]={nick,money:Math.max(+o.money||0,s.money|0),rep:Math.max(+o.rep||0,s.rep|0),jobs:Math.max(+o.jobs||0,s.jobs|0),
+  pl[k]={nick,money:Math.max(+o.money||0,myMoney()|0),rep:Math.max(+o.rep||0,s.rep|0),jobs:Math.max(+o.jobs||0,s.jobs|0),
    best:best>0&&(!(o.best>0)||best<o.best)?Math.round(best*10)/10:(+o.best||0),at:Date.now()};
   await ref.set({players:pl});if(manual)toast('🏆 '+L(['ส่งคะแนนแล้ว','Score sent']))}
  catch(e){if(e&&e.code=='invalid_argument')readOnly=true;if(manual)toast(why(e))}}
@@ -104,7 +117,7 @@ const level=m=>m>=4.51?'มากที่สุด':m>=3.51?'มาก':m>=2.51
 const stat=a=>{const n=a.length;if(!n)return{n,m:0,sd:0};const m=a.reduce((x,y)=>x+y,0)/n;const sd=n>1?Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/(n-1)):0;return{n,m,sd}};
 async function loadResults(){sumMsg=L(['กำลังโหลด…','Loading…']);redraw();
  let recs=localSv().map(r=>Object.assign({src:'local'},r)),err='';
- if(isOn()){try{const sn=await db.collection('survey').get();sn.docs.forEach(d=>{const v=d.data();if(v&&Array.isArray(v.list))v.list.forEach(r=>recs.push(Object.assign({src:'cloud'},r)))})}catch(e){err=why(e)}}
+ if(isOn()){try{const sn=fb&&!admin?{docs:[await db.doc('survey/'+uid).get()]}:await db.collection('survey').get();   /* Firebase shows everybody's answers to admins only */sn.docs.forEach(d=>{const v=d.data();if(v&&Array.isArray(v.list))v.list.forEach(r=>recs.push(Object.assign({src:'cloud'},r)))})}catch(e){err=why(e)}}
  recs=recs.filter(r=>r&&Array.isArray(r.a)&&r.a.length==QS.length&&r.a.every(v=>v>=1&&v<=5));
  sum={recs};sumMsg=err||(isOn()&&!admin?L(['คุณเห็นเฉพาะคำตอบของบัญชีคุณ เจ้าของลิงก์จะเห็นของทุกคน','You see only your own answers; the link owner sees everyone’s']):'');redraw()}
 function resultHtml(){
@@ -177,7 +190,7 @@ function acctHtml(){
  <div class="kv"><span>${L(['เซฟในเครื่องนี้','This device'])}</span><b>${baht(s.money)} · ⭐${s.rep} · ${s.jobs} ${L(['งาน','jobs'])}</b>
  <span>${L(['เซฟบนคลาวด์','Cloud'])}</span><b>${c?baht(+c.money||0)+' · ⭐'+(+c.rep||0)+' · '+(+c.jobs||0)+' '+L(['งาน','jobs'])+'<br><small>'+new Date(cloud.at).toLocaleString(s.lang=='th'?'th-TH':'en-GB')+'</small>':L(['ยังไม่มี','none yet'])}</b></div>
  <div class="row2"><button class="go" onclick="Online.upload()">☁ ${L(['บันทึกขึ้นคลาวด์','Upload now'])}</button><button onclick="Online.download()">⬇ ${L(['โหลดจากคลาวด์','Load from cloud'])}</button></div>
- <small class="mu">${L(['เซฟบนคลาวด์เป็นของบัญชีคุณคนเดียว คนอื่นมองไม่เห็น · การโหลดจะเขียนทับเซฟในเครื่องนี้','The cloud save is private to your account · loading replaces this device’s save'])}</small>`+nickBox()}
+ <small class="mu">${L(['เซฟบนคลาวด์เป็นของบัญชีคุณคนเดียว คนอื่นมองไม่เห็น · การโหลดจะเขียนทับเซฟในเครื่องนี้','The cloud save is private to your account · loading replaces this device’s save'])}</small>`+(fb?moveBox():'')+nickBox()}
 
 /* ---------- หน้าเมนู ---------- */
 function body(){if(tab=='board'){watchBoard();return boardHtml()}if(tab=='survey')return surveyHtml();if(tab=='result')return resultHtml();if(tab=='parts')return partsHtml();return acctHtml()}
@@ -188,7 +201,7 @@ function page(){const t=(k,n)=>`<button class="${tab==k||tab=='result'&&k=='surv
 function redraw(){const e=document.getElementById('onl');if(!e||tab=='survey')return;const y=e.scrollTop;e.innerHTML=body();e.scrollTop=y;
  const h=e.parentNode&&e.parentNode.querySelector('h2 .st');if(h){h.className='st '+state;h.textContent=state=='on'?'● '+L(['เชื่อมต่อแล้ว','online']):state=='wait'?'…':'○ '+L(['ออฟไลน์','offline'])}}
 init();
-return{page,menuNote,saved,score,upload,download,submit,loadResults,csv,savePart,resetPart,addPart,setNick,
+return{page,moveOut,moveIn,menuNote,saved,score,upload,download,submit,loadResults,csv,savePart,resetPart,addPart,setNick,
  dismiss(){pending=null;Menu.refresh()},
  tab(t){tab=t;if(typeof Menu!='undefined')Menu.refresh()},by(k){by=k;redraw()},pcat(c){pcat=c;redraw()},
  get state(){return state},get admin(){return admin}}})();
