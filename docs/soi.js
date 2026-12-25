@@ -28,7 +28,7 @@ function step(o,dt){const p=o.p,g=p.f.g,P=Shop.pov&&!Shop.pov.dead&&Shop.pov.p.f
  if(o.st=='warn'){if(o.t<=0||d<1.1)o.st='chase';return}
  if(d<.85){p.path=[];if(o.cd<=0)hit(o,P)}else if(o.cd<=0||d>1.6)p.path=Nav.trip([g.position.x,g.position.z],[[P.x,P.z]])}
 let prev=performance.now();
-setInterval(()=>{const now=performance.now(),dt=Math.min(.3,(now-prev)/1000);prev=now;if(!s.started||s.view!='shop')return;
+setInterval(()=>{const now=performance.now(),dt=Math.min(.3,(now-prev)/1000);prev=now;if(!s.started||s.view!='shop'||document.documentElement.dataset.back)return;
  const n=isNight();if(n!==on){on=n;slots.forEach(drop);slots=[];if(on)roll()}
  const c=Shop.camera.position;for(const o of slots){const near=Math.hypot(c.x-(o.a.x0+o.a.x1)/2,c.z-o.a.zA)<24;if(near&&!o.p)make(o);else if(!near&&o.p&&o.st=='idle')drop(o);if(o.p)step(o,dt)}},100);
 return{get slots(){return slots},roll}})();

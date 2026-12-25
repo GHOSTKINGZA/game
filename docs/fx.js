@@ -29,7 +29,7 @@ function crickets(){const ac=audio(),o=ac.createOscillator(),m=ac.createOscillat
 function ambience(){if(amb||typeof AC=='undefined'||!AC||AC.state!='running')return;try{amb={street:loopNode(420,'lowpass',.7),rain:loopNode(2600,'bandpass',.5),night:crickets()}}catch(e){amb={}}}
 const ramp=(g,v)=>{if(g)g.gain.setTargetAtTime(v,AC.currentTime,.4)};
 let chirpT=3,honkT=15;
-function ambTick(dt){ambience();if(!amb||!amb.street)return;const away=document.hidden||(document.getElementById('menu')||{}).className=='on',k=away?0:G(),inShop=s.view=='shop',out=inShop&&typeof Shop!='undefined'&&(Shop.view=='outside'||Shop.pov),night=typeof Shop!='undefined'&&Shop.isNight&&Shop.isNight(),rain=typeof Life!='undefined'&&Life.raining;
+function ambTick(dt){ambience();if(!amb||!amb.street)return;const away=document.hidden||document.documentElement.dataset.back||(document.getElementById('menu')||{}).className=='on',k=away?0:G(),inShop=s.view=='shop',out=inShop&&typeof Shop!='undefined'&&(Shop.view=='outside'||Shop.pov),night=typeof Shop!='undefined'&&Shop.isNight&&Shop.isNight(),rain=typeof Life!='undefined'&&Life.raining;
  const lvl=!inShop?.15:out?1:.45;
  ramp(amb.street,k*.05*lvl);ramp(amb.rain,rain?k*(out?.09:inShop?.025:.012):0);ramp(amb.night,night&&!rain?k*.006*lvl:0);
  if(!inShop||!k)return;if(!night&&!rain&&(chirpT-=dt)<0){chirpT=R(3,9);if(out||Math.random()<.4)sfx.chirp()}
