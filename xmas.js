@@ -59,10 +59,17 @@ const TREE=[5.2,-16.55];plant(TREE[0],TREE[1],4.6,1.05,7);Shop.addObst(TREE[0],T
 plant(4.66,3.9,2.2,.62,5);Shop.addObst(4.66,3.9,.7);
 
 /* ---------- snowman ---------- */
-{const b=new T3.SphereGeometry(1,24,16),w='#f6f9ff',l=[[b,w,[0,.36,0],null,[.42,.38,.42]],[b,w,[0,.92,0],null,[.3,.29,.3]],[b,w,[0,1.34,0],null,[.21,.205,.21]],[new T3.ConeGeometry(.035,.24,10),'#f08a24',[0,1.34,.3],[Math.PI/2,0,0]],[new T3.CylinderGeometry(.15,.16,.2,20),'#20242c',[0,1.62,0]],[new T3.CylinderGeometry(.25,.25,.02,24),'#20242c',[0,1.52,0]],[new T3.CylinderGeometry(.163,.163,.05,20),'#c62632',[0,1.56,0]],[new T3.TorusGeometry(.2,.05,10,24),'#c62632',[0,1.16,0],[Math.PI/2,0,0]],[new T3.BoxGeometry(.1,.34,.05),'#c62632',[.12,1.0,.24],[-.25,0,.15]]];
- [[-.075,1.4],[.075,1.4]].forEach(([x,y])=>l.push([b,'#15181d',[x,y,.185],null,[.024,.028,.02]]));[-.08,-.045,0,.045,.08].forEach((x,i)=>l.push([b,'#15181d',[x,1.27-(2-Math.abs(i-2))*.012,.195],null,[.012,.012,.012]]));[.98,.86,.74].forEach(y=>l.push([b,'#15181d',[0,y,.29],null,[.022,.022,.022]]));
- [-1,1].forEach(k=>l.push([new T3.CylinderGeometry(.014,.022,.52,6),'#5a3c26',[k*.46,1.05,0],[0,0,-k*1.0]],[new T3.CylinderGeometry(.008,.012,.16,5),'#5a3c26',[k*.64,1.22,.03],[.5,0,-k*.3]]));
- const m=joined(l,{roughness:.75});m.position.set(-7.0,0,-16.9);m.rotation.y=.25;S.add(m);Shop.addObst(-7.0,-16.9,.45)}
+{const S_=new T3.SphereGeometry(1,40,28),b=new T3.SphereGeometry(1,10,8),w='#f6f9ff',red='#c62632',dk='#a01c27',coal='#15181d',MID=[.92,.3,.29],HEAD=[1.34,.21,.205],
+  on=([cy,r,ry],x,y)=>r*Math.sqrt(Math.max(0,1-((y-cy)/ry)**2-(x/r)**2)),   /* the front of a ball at x, y: what is worn lies on it */
+  drape=(x0,wd,y0,y1,t,sl=0)=>{const g=new T3.BoxGeometry(wd,y0-y1,t,3,10,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=(y0+y1)/2+p.getY(i),x=x0+p.getX(i)+sl*(y0-y);p.setXYZ(i,x,y,on(MID,x,y)+t/2+p.getZ(i))}g.computeVertexNormals();return g};
+ const snow=[[S_,w,[0,.36,0],null,[.42,.38,.42]],[S_,w,[0,MID[0],0],null,[.3,.29,.3]],[S_,w,[0,HEAD[0],0],null,[.21,.205,.21]],[new T3.CylinderGeometry(.15,.16,.2,28),'#20242c',[0,1.62,0]],[new T3.CylinderGeometry(.25,.25,.02,32),'#20242c',[0,1.52,0]]];
+ [-1,1].forEach(k=>snow.push([new T3.CylinderGeometry(.014,.022,.52,6),'#5a3c26',[k*.46,1.05,0],[0,0,-k*1.0]],[new T3.CylinderGeometry(.008,.012,.16,5),'#5a3c26',[k*.64,1.22,.03],[.5,0,-k*.3]]));
+ /* what the snow does not settle on: a scarf wound twice round the neck with two loose ends, carrot, coal */
+ const l=[[new T3.CylinderGeometry(.163,.163,.05,28),red,[0,1.56,0]],[new T3.ConeGeometry(.035,.24,12),'#f08a24',[0,1.34,.3],[Math.PI/2,0,0]],[new T3.TorusGeometry(.172,.056,12,44),red,[0,1.15,0],[Math.PI/2+.05,0,0]],[new T3.TorusGeometry(.160,.044,12,44),dk,[0,1.205,.004],[Math.PI/2-.09,.05,0]],[b,red,[.105,1.14,.205],null,[.05,.052,.04]],
+  [drape(.085,.082,1.14,.84,.026,-.03),dk],[drape(.125,.086,1.14,.79,.030,.10),red],[drape(.1465,.088,.905,.875,.034,.10),'#f4f1ea'],[drape(.1525,.088,.845,.815,.034,.10),'#f4f1ea']];
+ [-.03,-.01,.01,.03].forEach(d=>l.push([drape(.160+d,.010,.79,.765,.016,.10),red]));
+ [[-.075,1.4],[.075,1.4]].forEach(([x,y])=>l.push([b,coal,[x,y,on(HEAD,x,y)],null,[.024,.028,.016]]));[-.08,-.045,0,.045,.08].forEach((x,i)=>{const y=1.27-(2-Math.abs(i-2))*.012;l.push([b,coal,[x,y,on(HEAD,x,y)],null,[.012,.012,.012]])});[1.03,.93,.83].forEach(y=>l.push([b,coal,[-.02,y,on(MID,-.02,y)],null,[.022,.022,.016]]));
+ [snow,l].forEach((q,i)=>{const m=joined(q,{roughness:i?.85:.75});if(i)m.material.defines=Object.assign({},m.material.defines,{NOSNOW:''});m.position.set(-7.0,0,-16.9);m.rotation.y=.25;S.add(m)});Shop.addObst(-7.0,-16.9,.45)}
 
 /* build the bulbs and their wires */
 {const g=new T3.BufferGeometry(),c=new T3.Color(),C=[],Q=[];bulbs.forEach(b=>{c.set(b[3]);C.push(c.r,c.g,c.b);Q.push(rnd()*6.28)});g.setAttribute('position',new T3.Float32BufferAttribute(bulbs.flatMap(b=>b.slice(0,3)),3));g.setAttribute('col',new T3.Float32BufferAttribute(C,3));g.setAttribute('q',new T3.Float32BufferAttribute(Q,1));

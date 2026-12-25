@@ -22,7 +22,7 @@ const OCC=(Shop.sob||[]).map(o=>o.slice());
 [[-2.55,-5.95,.25],[2.55,-5.95,.25],[-4.4,-5.6,.4],[-5.6,-5.55,.15],[5.6,-5.55,.15],[-1.8,-5.55,.32],[1.8,-5.55,.32]].forEach(k=>{OCC.push(k);obst(...k)});
 [-3.42,3.42].forEach(x=>[-1.4,-.47,.47,1.4].forEach(d=>OCC.push([x+d,-5.32,.3])));   /* flower boxes under our shop windows */
 for(let i=0;i<10;i++){const cx=-27+i*6;[-2.3,2.3].forEach(dx=>{OCC.push([cx+dx,-17.7,.3]);obst(cx+dx,-17.7,.25)});if(i%3==1){const tx=({1:-12,4:0,7:6})[i];   /* between shop doors (every 6 m at x=…-15,-9,-3,3…): a table in front of a door blocked walking in */OCC.push([tx,-16.5,1.15]);obst(tx,-16.5,1.05)}}   /* realism.js: flower pots + café tables across the road */
-if(typeof Critters!='undefined'&&Critters.all)Critters.all.filter(o=>o.kind=='dog').forEach(o=>OCC.push([o.g.position.x,o.g.position.z,.45]));
+if(typeof Critters!='undefined'&&Critters.all)Critters.all.filter(o=>o.kind=='dog').forEach(o=>OCC.push([o.g.position.x,o.g.position.z,.62]));
 const DOORS=[[0,-5],...(Shop.zones||[]).map(z=>[z.x,z.fz])];
 const free=(x,z,r)=>Math.abs(x)<47.5&&!OCC.some(o=>Math.hypot(o[0]-x,o[1]-z)<o[2]+r+.08)&&!DOORS.some(([dx,dz])=>Math.abs(x-dx)<.95+r&&Math.abs(z-dz)<1.6)&&!AL.some(a=>x>a.x0-.3-r&&x<a.x1+.3+r&&Math.abs(z-a.zA)<1.4+r);
 const claim=(x,z,r)=>{OCC.push([x,z,r]);obst(x,z,r)};

@@ -35,9 +35,11 @@ function pet(o){const k=KIND[o.kind];if(!k)return;if(o.kind=='mon'){bite(o);retu
 /* click / tap: the animal nearest the pointer on screen (small ones are hard to hit exactly), unless a wall or a person is in front of it */
 const cv=document.getElementById('cv'),ray=new THREE.Raycaster(),v=new THREE.Vector3();let down=null;
 const shown=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
+/* how far on screen from a point to an animal, and how far away it is; null when the point is not on it */
+function on(o,cx,cy,cam,r){o.g.getWorldPosition(v);v.y+=o.kind=='dog'?.3:.12;const d=v.distanceTo(cam.position);if(d>(Shop.pov?10:45))return null;v.project(cam);if(v.z>1)return null;
+ const px=Math.hypot((v.x+1)/2*r.width-cx,(1-v.y)/2*r.height-cy),lim=Math.max(26,(o.kind=='dog'||o.kind=='mon'?.5:.28)*r.height/(d*2*Math.tan(cam.fov*Math.PI/360)));return px<lim?{px,d}:null}
 function pick(cx,cy){const cam=Shop.cam,r=cv.getBoundingClientRect();let best=null,bd=1e9;
- for(const o of list()){o.g.getWorldPosition(v);v.y+=o.kind=='dog'?.3:.12;const d=v.distanceTo(cam.position);if(d>(Shop.pov?10:45))continue;v.project(cam);if(v.z>1)continue;
-  const px=Math.hypot((v.x+1)/2*r.width-cx,(1-v.y)/2*r.height-cy),lim=Math.max(26,(o.kind=='dog'||o.kind=='mon'?.5:.28)*r.height/(d*2*Math.tan(cam.fov*Math.PI/360)));if(px<lim&&px<bd){bd=px;best={o,d}}}
+ for(const o of list()){const q=on(o,cx,cy,cam,r);if(q&&q.px<bd){bd=q.px;best={o,d:q.d}}}
  if(!best)return null;ray.setFromCamera({x:cx/r.width*2-1,y:1-cy/r.height*2},cam);
  const wall=ray.intersectObjects(Shop.scene.children,true).find(h=>h.object.isMesh&&shown(h.object)&&![].concat(h.object.material).some(m=>m.transparent));
  return wall&&wall.distance<best.d-1?null:best.o}
@@ -45,10 +47,13 @@ cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
 cv.addEventListener('pointerup',e=>{if(!down||s.view!='shop')return;const mv=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(mv>8||!Shop.cam)return;const r=cv.getBoundingClientRect(),o=pick(e.clientX-r.left,e.clientY-r.top);if(o)pet(o)});
 
 /* walking up to one shows a button; F does the same */
-const btn=document.createElement('button');btn.className='go';btn.style.cssText='display:none';let nearA=null;
+const btn=document.createElement('button');btn.className='go petb';btn.style.cssText='display:none';let nearA=null;
+/* one key, one button: next to a door or a cart as well, F is for the animal only while you look at it. A bicycle always comes first (ride.js) */
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'#acts.petting button:not(.petb){display:none!important}'}));
 btn.onclick=()=>nearA&&pet(nearA);
 setInterval(()=>{const st=$('acts');if(st&&!btn.parentNode)st.appendChild(btn);nearA=null;const P=Shop.pov;
  if(P&&P.p&&!P.dead&&s.view=='shop'&&document.getElementById('cz').className!='on'){const me=P.p.f.g.position;let bd=1.7;for(const o of list()){o.g.getWorldPosition(v);if(v.y>2.2)continue;const d=Math.hypot(v.x-me.x,v.z-me.z);if(d<bd){bd=d;nearA=o}}}
+ let other=false;if(nearA&&st){const l=[...st.children].filter(b=>b!==btn&&b.tagName=='BUTTON'&&b.style.display=='block');other=l.length>0;const r=cv.getBoundingClientRect();if(other&&(l.some(b=>b.classList.contains('rideb'))||!on(nearA,r.width/2,r.height/2,Shop.cam,r)))nearA=null}if(st)st.classList.toggle('petting',!!nearA&&other);
  btn.style.display=nearA?'block':'none';if(nearA){const k=KIND[nearA.kind],t=k[0]+' '+(nearA.kind=='mon'?L(['จับตัวเงินตัวทอง ⚠️','Touch the monitor lizard ⚠️']):L(['ลูบ'+k[1],'Pet the '+k[2]]))+' (F)';if(btn.textContent!=t)btn.textContent=t}},200);
 addEventListener('keydown',e=>{if(!nearA||s.view!='shop'||(typeof keyName=='function'?keyName(e):e.key.toLowerCase())!='f'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName)||document.getElementById('cz').className=='on')return;e.preventDefault();e.stopImmediatePropagation();pet(nearA)},true);
 window.Pets={pet,list,pick}})();

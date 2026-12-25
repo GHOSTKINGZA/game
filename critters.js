@@ -35,8 +35,9 @@ function ratTick(r,dt){const g=r.g,L=r.lane;r.t-=dt;
  if(!can&&r.st!='flee'){r.st='hide';r.t=R(5,10)}}
 
 /* ---------- หมาวัดนอนข้างทาง ---------- */
-const sleepyDog=(...a)=>{const d=Beasts.sleepyDog(...a);d.g.rotation.y=R(0,6.28);return d};
-const dogs=[[-12.4,-16.9],[33.2,-16.8],[-6.8,-17.45]].map(([x,z],i)=>{const d=sleepyDog(...[[0xc08a4c,0xf6e6cc],[0x8b5a2b,0xf4ead8,{patch:9}],[0x35302c,0xd9b98a,{up:1}]][i]);d.g.position.set(x,0,z);return add(Object.assign(d,{kind:'dog',ph:R(0,6),up:0,tw:R(2,6)}))});
+/* 1.14 m long: they lie along the wall, clear of pots, tables, shop doors and the snowman (xmas.js), and people and presents keep off them */
+const sleepyDog=(...a)=>{const d=Beasts.sleepyDog(...a);d.g.rotation.y=PICK([-1,1])*Math.PI/2+R(-.1,.1);return d};
+const dogs=[[-13.15,-17.0],[32.9,-16.9],[-5.75,-16.95]].map(([x,z],i)=>{const d=sleepyDog(...[[0xc08a4c,0xf6e6cc],[0x8b5a2b,0xf4ead8,{patch:9}],[0x35302c,0xd9b98a,{up:1}]][i]);d.g.position.set(x,0,z);[-.3,.3].forEach(k=>Shop.addObst(x+k,z,.2));return add(Object.assign(d,{kind:'dog',ph:R(0,6),up:0,tw:R(2,6)}))});
 const voice=(o,fn,cd)=>{if(typeof FX=='undefined'||!FX[fn]||!Shop.pov)return;const n=performance.now();if(n<(o.vcd||0))return;o.vcd=n+cd;const q=Shop.pov.p.f.g.position;if(Math.hypot(q.x-o.g.position.x,q.z-o.g.position.z)<8)FX[fn]()};
 function dogTick(d,dt,T){d.body.scale.y=1+Math.sin(T*1.6+d.ph)*.04;const want=near(d.g.position,1.6)?1:0;if(want&&d.up<.1)voice(d,'woof',7000);d.up+=(want-d.up)*Math.min(1,dt*3);d.eyes(d.up>.3);d.head.rotation.x=-.3*d.up;d.head.position.y=.1+.08*d.up;
  d.tw-=dt;if(d.tw<0){d.tw=R(2,7);d.ears.forEach(e=>e.rotation.x=-.6)}else d.ears.forEach(e=>e.rotation.x*=.9);const wg=d.up>.3;d.tail.rotation.y=.8+Math.sin(T*(wg?9:.7)+d.ph)*(wg?.35:.1);Beasts.wave(d,T+d.ph,wg?9:.7,wg?.3:.08);d.head.rotation.y=d.up*Math.sin(T*.8+d.ph)*.4;d.head.rotation.z=(1-d.up)*Math.sin(T*1.6+d.ph)*.015}
